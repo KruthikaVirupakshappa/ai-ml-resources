@@ -4,20 +4,190 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI/ML Resources</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      color: #1f2937;
+      background: #f4f7fb;
+    }
+
+    header {
+      background: linear-gradient(135deg, #172554, #2563eb);
+      color: white;
+      padding: 70px 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 42px;
+      margin-bottom: 12px;
+    }
+
+    header p {
+      font-size: 18px;
+      color: #dbeafe;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 45px auto;
+      padding: 0 20px;
+    }
+
+    .intro {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .intro h2 {
+      font-size: 30px;
+      color: #172554;
+      margin-bottom: 10px;
+    }
+
+    .intro p {
+      color: #64748b;
+    }
+
+    .resource-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 5px 15px rgba(15, 23, 42, 0.06);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 25px rgba(15, 23, 42, 0.12);
+    }
+
+    .card h3 {
+      color: #1d4ed8;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      color: #64748b;
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+
+    .card a {
+      display: inline-block;
+      color: white;
+      background: #2563eb;
+      padding: 9px 15px;
+      border-radius: 7px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .card a:hover {
+      background: #1d4ed8;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px 20px;
+      margin-top: 50px;
+      color: #64748b;
+      font-size: 14px;
+    }
+  </style>
 </head>
+
 <body>
-  <h1>AI/ML Resources</h1>
 
-  <h2>Deep Learning and Generative AI Artifacts</h2>
+  <header>
+    <h1>AI/ML Resources</h1>
+    <p>Visual study materials for Deep Learning and Generative AI</p>
+  </header>
 
-  <ul>
-    <li><a href="ExplainableAI.html">ExplainableAI</a></li>
-    <li><a href="CNN Calculations.html">Convolutional Neural Networks</a></li>
-    <li><a href="VideoSense Field Guide.html">VideoSense</a></li>
-    <li><a href="Diffusion Models.html">Diffusion Models</a></li>
-    <li><a href="Multimodal AI.html">Multimodal AI</a></li>
-    <li><a href="RAG.html">RAG</a></li>
-    <li><a href="Self-Supervised Learning.html">Self-Supervised Learning</a></li>
-  </ul>
+  <main>
+    <section class="intro">
+      <h2>Learning Resources</h2>
+      <p>Explore interactive artifacts, notes, and visual explanations.</p>
+    </section>
+
+    <section class="resource-grid">
+
+      <div class="card">
+        <h3>Explainable AI</h3>
+        <p>Learn about model interpretability, LIME, SHAP, and explainability techniques.</p>
+        <a href="ExplainableAI.html">Explore Resource</a>
+      </div>
+
+      <div class="card">
+        <h3>Convolutional Neural Networks</h3>
+        <p>Understand CNN architecture, convolution operations, and calculations.</p>
+        <a href="CNN%20Calculations.html">Explore Resource</a>
+      </div>
+
+      <div class="card">
+        <h3>Transformers</h3>
+        <p>Study the architecture and working principles of Transformer models.</p>
+        <a href="Transformers%20from%20Scratch.pdf">View PDF</a>
+      </div>
+
+      <div class="card">
+        <h3>Activation Functions</h3>
+        <p>Review important activation functions and their use in neural networks.</p>
+        <a href="Activation%20Functions.pdf">View PDF</a>
+      </div>
+
+      <div class="card">
+        <h3>Diffusion Models</h3>
+        <p>Explore the concepts behind diffusion-based generative models.</p>
+        <a href="Diffusion%20Models.html">Explore Resource</a>
+      </div>
+
+      <div class="card">
+        <h3>Multimodal AI</h3>
+        <p>Learn how models process and connect text, images, and other modalities.</p>
+        <a href="Multimodal%20AI.html">Explore Resource</a>
+      </div>
+
+      <div class="card">
+        <h3>Retrieval-Augmented Generation</h3>
+        <p>Understand RAG pipelines, embeddings, retrieval, and generation.</p>
+        <a href="RAG.html">Explore Resource</a>
+      </div>
+
+      <div class="card">
+        <h3>Self-Supervised Learning</h3>
+        <p>Study how models learn useful representations without labeled data.</p>
+        <a href="Self-Supervised%20Learning.html">Explore Resource</a>
+      </div>
+
+      <div class="card">
+        <h3>VideoSense</h3>
+        <p>Explore concepts related to video understanding and multimodal learning.</p>
+        <a href="VideoSense%20Field%20Guide.html">Explore Resource</a>
+      </div>
+
+    </section>
+  </main>
+
+  <footer>
+    <p>Created by Kruthika Virupakshappa | AI/ML Learning Resources</p>
+  </footer>
+
 </body>
 </html>
