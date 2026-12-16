@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CNN Exam Trainer</title>
+<meta name="claude:search" content="An interactive study guide for convolutional neural network exam questions: output sizes, parameter counts, receptive fields, max-pool gradients, MACs, filter dot products, blur noise variance and fully connected layers. Learners move sliders on live grid simulations, reveal worked examples one step at a time and take a scored 25-question multiple-choice quiz. Navy and white with colour-coded symbols, like a lab workbook with a cheat sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: calm, clear, encouraging
+   IDEA a lab workbook of pixel grids: every formula is shown as a grid you can poke
+   PICTURE a live convolution: kernel window sliding over a padded image, output map filling in
+   COLOUR navy band, white/ink-night ground; symbols colour-coded W blue, K red, P gold, S teal, Cin violet, Cout magenta
+   TYPE Red Hat Display 800 + Red Hat Text, Red Hat Mono for formulas
+   LAYOUT hero: title across, simulator left, controls+formula right; phone: title, grids, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0f24);--ink:light-dark(#0b1433,#e6eaff);--mut:light-dark(#4a5378,#a7b0d6);--pan:light-dark(#f2f4fb,#121a3a);--line:light-dark(#d9ddef,#2a3468);--navy:#0b1433;--w:light-dark(#3b4fd8,#8c98ff);--k:light-dark(#d63a22,#ff7a63);--p:light-dark(#8a6d00,#f7e463);--pb:#f7e463;--s:light-dark(#17868b,#4fc1c6);--ci:light-dark(#7446e8,#b79cff);--co:light-dark(#c8124f,#ff6fa3);--good:light-dark(#0f7a46,#46d896);--bad:light-dark(#c62828,#ff8080);--goodbg:light-dark(#e3f6ec,#0f2c20);--badbg:light-dark(#fdeaea,#341418)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .5em}
+h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px;margin-top:1.4em}
+p{max-width:70ch}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.f,code{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:.95em}
+.vW{color:var(--w)}.vK{color:var(--k)}.vP{color:var(--p)}.vS{color:var(--s)}.vCi{color:var(--ci)}.vCo{color:var(--co)}
+b.vW,b.vK,b.vP,b.vS,b.vCi,b.vCo{font-weight:600}
+.pan{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:18px}
+.formula{font-family:"Red Hat Mono",monospace;font-size:clamp(17px,2.4vw,22px);background:var(--pan);border:2px solid var(--ink);border-radius:12px;padding:12px 16px;display:inline-block;max-width:100%;overflow-wrap:anywhere}
+.what{border-inline-start:4px solid var(--s);background:color-mix(in srgb,var(--s) 10%,transparent);padding:10px 14px;border-radius:0 10px 10px 0;margin-top:12px}
+.what b:first-child{display:block}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:600}
+button:hover{background:var(--pan)}button.pri{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--w);outline-offset:2px}
+input[type=number],input[type=text],select{font-size:16px;min-height:44px;padding:6px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+label.n{display:grid;gap:4px;font-size:14px;color:var(--mut);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;align-items:start}
+.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.big{font-family:"Red Hat Display";font-weight:800;font-size:clamp(30px,5vw,48px);line-height:1;white-space:nowrap}
+.nw{white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mut)}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.worked{border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0;background:var(--bg)}
+.worked .wq{font-weight:600;margin-bottom:10px}
+.worked ol{padding-inline-start:1.4em;margin:12px 0 0}.worked li{margin:6px 0}
+.worked .ctl{margin-top:12px}
+.hide{display:none!important}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--pan);border:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 5px}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--navy);color:#eef1ff}
+.hero h1{font-size:clamp(34px,5.5vw,52px);color:#fff;margin-bottom:.3em}
+.hero p{color:#c4cbef}
+.sim{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);margin-top:20px;align-items:start}
+.grids{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.gbox span{display:block;font-size:14px;color:#c4cbef;margin-bottom:6px}
+.grid{display:grid;gap:2px}
+.cell{aspect-ratio:1;border-radius:3px;background:#24306a;display:grid;place-items:center;font-size:11px;color:#9aa6e0;transition:background .15s}
+.cell.pad{background:repeating-linear-gradient(45deg,#5a4c00,#5a4c00 3px,#3a3200 3px,#3a3200 6px)}
+.cell.img{background:#3b4fd8}
+.cell.skip{background:#1a2250;outline:1px dashed #6b76b8}
+.cell.win{background:#e8452c!important;color:#fff}
+.cell.out{background:#1c2658}.cell.done{background:#4fc1c6}.cell.now{background:#f7e463;color:#0b1433}
+.simctl{background:#121c48;border:1px solid #2a3778;border-radius:14px;padding:18px;display:grid;gap:12px}
+.sl{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-weight:600}
+.sl input{accent-color:#f7e463;width:100%;height:28px}
+.sl output{font-family:"Red Hat Mono";min-width:2ch;text-align:right}
+.hero .formula{background:#0b1433;border-color:#4fc1c6;color:#fff;font-size:17px}
+.hero .vW{color:#8c98ff}.hero .vK{color:#ff7a63}.hero .vP{color:#f7e463}.hero .vS{color:#6fe0e4}
+.hero button{border-color:#c4cbef;background:transparent;color:#fff}.hero button:hover{background:#24306a}
+.hero button.pri{background:#f7e463;color:#0b1433;border-color:#f7e463}
+#simMsg{font-size:15px;color:#dfe4ff;min-height:3em}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:#c4cbef}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+@media(max-width:820px){.sim{grid-template-columns:1fr}}
+</style>
+<header class="band hero">
+ <div class="wrap">
+  <h1>How to Solve CNN Exam Questions</h1>
+  <p>Almost every question in this exam is one of nine patterns, and each pattern has one formula. Learn to spot the pattern, write the formula, then plug in numbers. Start here: drag the sliders and watch a kernel (red) slide over an image (blue). Count the output cells, then check the formula agrees.</p>
+  <div class="sim">
+   <div>
+    <div class="grids">
+     <div class="gbox"><span id="inLbl">Input with padding</span><div class="grid" id="gIn"></div></div>
+     <div class="gbox"><span id="outLbl">Output</span><div class="grid" id="gOut"></div></div>
+    </div>
+    <div class="legend" style="margin-top:12px"><span><i style="background:#3b4fd8"></i>image pixel</span><span><i style="background:#8a7400"></i>padding (zeros)</span><span><i style="background:#e8452c"></i>kernel window</span><span><i style="background:#1a2250;outline:1px dashed #6b76b8"></i>never reached</span><span><i style="background:#4fc1c6"></i>output computed</span></div>
+   </div>
+   <div class="simctl">
+    <div class="sl"><span class="vW">W input</span><input type="range" id="sW" min="3" max="10" value="7"><output id="oW">7</output></div>
+    <div class="sl"><span class="vK">K kernel</span><input type="range" id="sK" min="1" max="5" value="3"><output id="oK">3</output></div>
+    <div class="sl"><span class="vP">P padding</span><input type="range" id="sP" min="0" max="2" value="0"><output id="oP">0</output></div>
+    <div class="sl"><span class="vS">S stride</span><input type="range" id="sS" min="1" max="3" value="2"><output id="oS">2</output></div>
+    <div class="formula" id="simF"></div>
+    <div id="simMsg" aria-live="polite"></div>
+    <div class="row"><button class="pri" id="bPlay">Play</button><button id="bStep">Step</button><button id="bReset">Reset</button></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<style>
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.toc .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);white-space:nowrap}
+nav.toc a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;padding:8px 12px;border-radius:8px}
+nav.toc a:hover{background:var(--pan)}
+@media(max-width:900px){nav.toc{position:static}}
+</style>
+<nav class="toc"><div class="scroll">
+ <a href="#map">Question map</a><a href="#s1">1 Basics</a><a href="#s2">2 Output size</a><a href="#s3">3 Parameters</a><a href="#s4">4 Receptive field</a><a href="#s5">5 Max pool</a><a href="#s6">6 FC vs conv</a><a href="#s7">7 MACs</a><a href="#s8">8 Filters</a><a href="#s9">9 Variance</a><a href="#s10">10 FC networks</a><a href="#s11">11 Mistakes</a><a href="#s12">12 Cheat sheet</a><a href="#s13">13 Practice</a><a href="#s14">Exam strategy</a>
+</div></nav>
+
+<section class="band" id="map"><div class="wrap">
+ <h2>Spot the pattern first</h2>
+ <p>Read the question's last sentence. The words it uses tell you which formula to reach for.</p>
+ <div class="scroll"><table>
+  <thead><tr><th>If the question asks…</th><th>It is really asking for</th><th>Formula</th><th>Section</th></tr></thead>
+  <tbody>
+  <tr><td>"output size", "shape", "how many numbers in the output volume"</td><td>Output height × width × channels</td><td class="f">⌊(W−K+2P)/S⌋+1</td><td><a href="#s2">2</a></td></tr>
+  <tr><td>"learnable parameters", "weights" of a conv layer</td><td>Filter weights + biases</td><td class="f">K·K·C<sub>in</sub>·C<sub>out</sub>+C<sub>out</sub></td><td><a href="#s3">3</a></td></tr>
+  <tr><td>"region of the input", "sees", stacked layers</td><td>Receptive field</td><td class="f">1+L(K−1)</td><td><a href="#s4">4</a></td></tr>
+  <tr><td>"gradient", "backpropagation" through max pooling</td><td>Where the gradient goes</td><td>All to the max, 0 elsewhere</td><td><a href="#s5">5</a></td></tr>
+  <tr><td>"how many times more weights" dense vs conv</td><td>A ratio of two weight counts</td><td class="f">(in·out)/(K²·C<sub>in</sub>·C<sub>out</sub>)</td><td><a href="#s6">6</a></td></tr>
+  <tr><td>"multiply-accumulate", "operations", "cost"</td><td>MACs</td><td class="f">H<sub>o</sub>·W<sub>o</sub>·C<sub>out</sub>·K·K·C<sub>in</sub></td><td><a href="#s7">7</a></td></tr>
+  <tr><td>"kernel is slid over the patch", "output of the filter"</td><td>A dot product (multiply, then add)</td><td class="f">Σ kernel × patch</td><td><a href="#s8">8</a></td></tr>
+  <tr><td>"noise", "variance", "blur"</td><td>Variance of an average</td><td class="f">σ²/N</td><td><a href="#s9">9</a></td></tr>
+  <tr><td>"fully connected network", "hidden layer", "class scores"</td><td>Weights + biases per layer</td><td class="f">in·out+out</td><td><a href="#s10">10</a></td></tr>
+  </tbody></table></div>
+</div></section>
+
+<style>
+.alt{background:var(--pan)}
+.alt .worked{background:var(--bg)}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:16px}
+.gl div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
+.gl b{font-family:"Red Hat Display";font-size:18px;display:block;margin-bottom:4px}
+.tensor{width:100%;max-width:420px;height:auto;display:block}
+</style>
+<section class="band alt" id="s1"><div class="wrap">
+ <h2>1. CNN fundamentals</h2>
+ <div class="g2">
+  <div>
+   <h3 style="margin-top:0">An image is a stack of number-sheets</h3>
+   <p>A colour photo is three grids of numbers stacked on top of each other: one for red, one for green, one for blue. Each number says how bright that colour is at that spot (usually 0 to 255). We write the size as <b>height × width × channels</b>. A 32 × 32 × 3 image has 32 rows, 32 columns and 3 sheets, so it holds 32 × 32 × 3 = 3,072 numbers. This 3-D block of numbers is called a <b>tensor</b>.</p>
+   <p>A grayscale image has 1 channel. Inside a network, the "image" between layers can have 64 or 256 channels; each channel is a feature map made by one filter.</p>
+  </div>
+  <figure style="margin:0">
+   <svg class="tensor" viewBox="0 0 420 300" role="img" aria-label="Three stacked grids labelled red, green and blue">
+    <g id="tens"></g>
+   </svg>
+   <figcaption style="font-size:14px;color:var(--mut)">Height × width × channels: three sheets (R, G, B), each a grid of brightness numbers.</figcaption>
+  </figure>
+ </div>
+ <div class="gl">
+  <div><b>Filter (kernel)</b>A small grid of weights, like a 3 × 3 stencil. It always has the same depth as its input: on an RGB image a "3 × 3 filter" is really 3 × 3 × 3. Think of it as a pattern detector.</div>
+  <div><b>Feature map</b>The grid you get by sliding one filter over the whole input. One filter → one feature map → one output channel.</div>
+  <div><b>Stride (S)</b>How many pixels the filter jumps each move. Stride 2 skips every other spot, so the output is about half as wide.</div>
+  <div><b>Padding (P)</b>A border of zeros added around the input so the filter can sit on edge pixels. P = 1 adds one ring of zeros on every side.</div>
+  <div><b>Bias</b>One extra learnable number per filter, added after the dot product. It shifts the output up or down, like the "+ b" in y = mx + b.</div>
+  <div><b>Local connectivity</b>Each output number looks only at a small patch (K × K) of the input, not the whole image. Nearby pixels matter most for edges and textures.</div>
+  <div><b>Weight sharing</b>The same filter weights are reused at every position. A vertical-edge detector that works top-left also works bottom-right, so we learn it once.</div>
+  <div><b>Conv vs fully connected</b>A fully connected (dense) layer links every input number to every output number with its own weight. Conv = local + shared, so it needs far fewer weights. See <a href="#s6">section 6</a>.</div>
+ </div>
+</div></section>
+
+<style>
+.mini{display:inline-grid;gap:2px;vertical-align:middle;margin:6px 0}
+.mini i{width:20px;height:20px;border-radius:3px;background:var(--w);opacity:.85}
+.mini i.p{background:var(--pb);opacity:.9}.mini i.k{background:var(--k);opacity:1}
+</style>
+<section class="band" id="s2"><div class="wrap">
+ <h2>2. Output-size calculations</h2>
+ <div class="g2">
+  <div>
+   <div class="formula">Output = ⌊ (<b class="vW">W</b> − <b class="vK">K</b> + 2<b class="vP">P</b>) / <b class="vS">S</b> ⌋ + 1</div>
+   <ul>
+    <li><b class="vW">W</b>: input size (width or height, one side at a time)</li>
+    <li><b class="vK">K</b>: kernel size (a 5 × 5 filter has K = 5)</li>
+    <li><b class="vP">P</b>: padding added to <i>each</i> side, hence 2P</li>
+    <li><b class="vS">S</b>: stride, the jump between positions</li>
+    <li>⌊ ⌋ means <b>floor</b>: round down to a whole number (14.5 → 14)</li>
+   </ul>
+  </div>
+  <div class="pan">
+   <b>Why the formula works</b>
+   <p style="margin:.4em 0">After padding, the row is <span class="f"><b class="vW">W</b>+2<b class="vP">P</b></span> wide. The window is <b class="vK">K</b> wide, so its left edge can start anywhere from 0 up to <span class="f"><b class="vW">W</b>+2<b class="vP">P</b>−<b class="vK">K</b></span>. Starting at 0 and jumping <b class="vS">S</b> each time, the number of jumps that fit is <span class="f">⌊(W+2P−K)/S⌋</span>. Add 1 for the starting position. Like counting fence posts: jumps + 1.</p>
+   <p style="margin:.4em 0">Height uses the same formula. Output <b>depth</b> = number of filters. Total numbers in the output volume = H<sub>out</sub> × W<sub>out</sub> × C<sub>out</sub>.</p>
+  </div>
+ </div>
+
+ <div class="worked" data-steps>
+  <div class="wq">Example A: 7 × 7 input, 3 × 3 kernel, no padding, stride 1.</div>
+  <div class="mini" style="grid-template-columns:repeat(7,20px)" data-mini="7,3,0"></div>
+  <ol>
+   <li>Write the formula: ⌊(W − K + 2P)/S⌋ + 1</li>
+   <li>Substitute: ⌊(<b class="vW">7</b> − <b class="vK">3</b> + 2·<b class="vP">0</b>)/<b class="vS">1</b>⌋ + 1</li>
+   <li>Inside: 7 − 3 + 0 = 4; 4/1 = 4; floor(4) = 4</li>
+   <li>Add 1: 4 + 1 = <b>5</b>. Output is 5 × 5.</li>
+  </ol>
+  <div class="what"><b>What is happening?</b>The 3-wide window can start at columns 0, 1, 2, 3, 4. That is 5 positions. A K × K kernel without padding always shrinks the image by K − 1.</div>
+  <div class="row ctl"><button class="nx pri">Next step</button><button class="al">Show all</button><button class="rs">Reset</button><button class="try" data-try="7,3,0,1">Try in simulator ↑</button></div>
+ </div>
+
+ <div class="worked" data-steps>
+  <div class="wq">Example B: 7 × 7 input, 3 × 3 kernel, padding 1, stride 2.</div>
+  <div class="mini" style="grid-template-columns:repeat(9,20px)" data-mini="7,3,1"></div>
+  <ol>
+   <li>Formula first: ⌊(W − K + 2P)/S⌋ + 1</li>
+   <li>Substitute: ⌊(<b class="vW">7</b> − <b class="vK">3</b> + 2·<b class="vP">1</b>)/<b class="vS">2</b>⌋ + 1</li>
+   <li>Inside: 7 − 3 + 2 = 6; 6/2 = 3; floor(3) = 3</li>
+   <li>Add 1: <b>4</b>. Output is 4 × 4.</li>
+  </ol>
+  <div class="what"><b>What is happening?</b>Padding makes the row 9 wide. The window starts at 0, 2, 4, 6: four positions. Stride 2 roughly halves the size.</div>
+  <div class="row ctl"><button class="nx pri">Next step</button><button class="al">Show all</button><button class="rs">Reset</button><button class="try" data-try="7,3,1,2">Try in simulator ↑</button></div>
+ </div>
+
+ <div class="worked" data-steps>
+  <div class="wq">Example C (the floor trap): 10 × 10 input, 3 × 3 kernel, no padding, stride 2.</div>
+  <ol>
+   <li>Formula first: ⌊(W − K + 2P)/S⌋ + 1</li>
+   <li>Substitute: ⌊(<b class="vW">10</b> − <b class="vK">3</b> + 0)/<b class="vS">2</b>⌋ + 1 = ⌊7/2⌋ + 1</li>
+   <li>7/2 = 3.5. Floor: 3.5 → <b>3</b> (always round <i>down</i>)</li>
+   <li>Add 1: <b>4</b>. Output is 4 × 4.</li>
+  </ol>
+  <div class="what"><b>What is happening?</b>Starts at 0, 2, 4, 6. A start at 8 would need columns 8, 9, 10, but column 10 doesn't exist. The leftover column is simply never used (the dashed cells in the simulator).</div>
+  <div class="row ctl"><button class="nx pri">Next step</button><button class="al">Show all</button><button class="rs">Reset</button><button class="try" data-try="10,3,0,2">Try in simulator ↑</button></div>
+ </div>
+
+ <div class="worked" data-steps>
+  <div class="wq">Example D (whole volume): 96 × 96 × 3 image, 24 filters of 5 × 5 × 3, stride 1, padding 2. How many numbers in the output?</div>
+  <ol>
+   <li>Side: ⌊(<b class="vW">96</b> − <b class="vK">5</b> + 2·<b class="vP">2</b>)/<b class="vS">1</b>⌋ + 1 = 95 + 1 = 96</li>
+   <li>Depth = number of filters = <b class="vCo">24</b> (not 3!)</li>
+   <li>Volume = 96 × 96 × 24 = 9,216 × 24 = <b>221,184</b></li>
+  </ol>
+  <div class="what"><b>What is happening?</b>P = (K − 1)/2 is called "same" padding: it keeps the height and width unchanged at stride 1. Each of the 24 filters produces its own 96 × 96 feature map.</div>
+  <div class="row ctl"><button class="nx pri">Next step</button><button class="al">Show all</button><button class="rs">Reset</button></div>
+ </div>
+</div></section>
+
+<style>
+.cubes{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.cube{border:2px solid var(--ci);border-radius:8px;padding:8px 10px;font-size:13px;font-family:"Red Hat Mono";background:color-mix(in srgb,var(--ci) 10%,transparent);position:relative}
+.cube em{position:absolute;top:-10px;right:-10px;font-style:normal;background:var(--co);color:#fff;border-radius:99px;width:24px;height:24px;display:grid;place-items:center;font-size:12px}
+.res{font-size:15px;line-height:1.9}
+</style>
+<section class="band alt" id="s3"><div class="wrap">
+ <h2>3. Parameters in a convolutional layer</h2>
+ <div class="formula">Params = <b class="vK">K</b> × <b class="vK">K</b> × <b class="vCi">C<sub>in</sub></b> × <b class="vCo">C<sub>out</sub></b> + <b class="vCo">C<sub>out</sub></b></div>
+ <p>Each filter is a block of <b class="vK">K</b> × <b class="vK">K</b> × <b class="vCi">C<sub>in</sub></b> weights: it must cover every input channel. There are <b class="vCo">C<sub>out</sub></b> filters (one per output channel). Each filter gets <b>one</b> bias.</p>
+ <div class="what"><b>Why only one bias per filter?</b>A filter is one detector. It mixes all its K × K × C<sub>in</sub> inputs into one number, then adds its bias once, like adding a single "sensitivity offset" to that detector. The same filter (and same bias) is reused at every position, so the bias count doesn't grow with image size either.</div>
+ <div class="g2" style="margin-top:20px">
+  <div class="pan">
+   <b>Try it</b>
+   <div class="inputs" style="margin-top:10px">
+    <label class="n"><span class="vK">Kernel K</span><input type="number" id="pK" min="1" max="11" value="3"></label>
+    <label class="n"><span class="vCi">Input channels</span><input type="number" id="pCi" min="1" value="3"></label>
+    <label class="n"><span class="vCo">Filters (C<sub>out</sub>)</span><input type="number" id="pCo" min="1" value="4"></label>
+   </div>
+   <div class="res" id="pRes" style="margin-top:12px"></div>
+   <div class="cubes" id="pCubes"></div>
+  </div>
+  <div>
+   <div class="worked" data-steps style="margin-top:0">
+    <div class="wq">Four quick cases</div>
+    <ol>
+     <li><b>One filter, grayscale:</b> 3 × 3 × 1 × 1 + 1 = 9 + 1 = <b>10</b></li>
+     <li><b>One filter, RGB:</b> 3 × 3 × 3 × 1 + 1 = 27 + 1 = <b>28</b> (the filter is 3 deep)</li>
+     <li><b>64 filters on RGB:</b> 3 × 3 × 3 × 64 + 64 = 1,728 + 64 = <b>1,792</b></li>
+     <li><b>5 × 5, 16 → 32 channels:</b> 5 × 5 × 16 × 32 + 32 = 12,800 + 32 = <b>12,832</b></li>
+    </ol>
+    <div class="what"><b>What is happening?</b>Notice what is missing: the image's height and width, the stride and the padding. None of them change the parameter count, because the same filters are reused everywhere.</div>
+    <div class="row ctl"><button class="nx pri">Next step</button><button class="al">Show all</button><button class="rs">Reset</button></div>
+   </div>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.rf{display:inline-grid;gap:2px}
+.rf i{width:clamp(16px,3.4vw,26px);aspect-ratio:1;border-radius:3px;background:var(--pan);border:1px solid var(--line)}
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:"Red Hat Mono";font-size:18px;margin:10px 0}
+.chain span{padding:4px 10px;border-radius:8px;color:#fff}
+</style>
+<section class="band" id="s4"><div class="wrap">
+ <h2>4. Receptive fields</h2>
+ <p>The <b>receptive field</b> is the patch of the original image that one output number "sees". Stack layers and each layer looks at the previous layer's outputs, which already saw a patch, so the view grows. Think of a game of telephone: each person hears 3 neighbours, but those neighbours heard their own neighbours.</p>
+ <div class="g2">
+  <div>
+   <div class="formula">RF = 1 + <b>L</b> × (<b class="vK">K</b> − 1)</div>
+   <p style="font-size:15px;color:var(--mut)">L = number of stacked layers, stride 1. Each layer adds K − 1 (not K) because neighbouring windows overlap.</p>
+   <div class="inputs">
+    <label class="n">Layers L<input type="range" id="rL" min="1" max="4" value="3"></label>
+    <label class="n">Kernel K<select id="rK"><option>3</option><option>5</option></select></label>
+   </div>
+   <div class="chain" id="rChain"></div>
+   <div class="what" id="rWhat"></div>
+  </div>
+  <div style="text-align:center"><div class="rf" id="rGrid"></div><div style="font-size:14px;color:var(--mut);margin-top:8px">Darkest centre = the one output pixel. Each colour ring = what one more layer adds.</div></div>
+ </div>
+ <h3>One 7 × 7 conv vs three stacked 3 × 3 convs</h3>
+ <p>Both see a 7 × 7 patch. Both map C channels to C channels. Which is better?</p>
+ <div class="scroll"><table style="max-width:820px">
+  <thead><tr><th></th><th>One 7 × 7</th><th>Three 3 × 3</th></tr></thead>
+  <tbody>
+   <tr><td>Receptive field</td><td>7</td><td>3 → 5 → 7</td></tr>
+   <tr><td>Weights per layer</td><td class="f">7·7·C·C = 49C²</td><td class="f">3·3·C·C = 9C²</td></tr>
+   <tr><td>Total weights</td><td class="f">49C²</td><td class="f">3 × 9C² = 27C²</td></tr>
+   <tr><td>With C = 64</td><td class="r">200,704</td><td class="r">110,592</td></tr>
+   <tr><td>Nonlinearities (ReLU)</td><td>1</td><td>3</td></tr>
+  </tbody></table></div>
+ <div class="what"><b>What is happening?</b>27/49 ≈ 0.55, so the stack uses about 45% fewer weights for the same view. And each layer is followed by a ReLU, so the stack bends the data three times instead of once. More bends means it can learn more complicated patterns. This is why networks like VGG use only small 3 × 3 kernels. (Some slides write 27C vs 49C, counting per output channel; the ratio is the same.)</div>
+</div></section>
+
+<style>
+.pg{display:inline-grid;grid-template-columns:repeat(4,clamp(40px,8vw,54px));gap:3px}
+.pg div{aspect-ratio:1;display:grid;place-items:center;border-radius:6px;font-family:"Red Hat Mono";font-size:17px;background:var(--pan);border:1px solid var(--line)}
+.pg div.b1{box-shadow:inset 0 0 0 2px var(--w)}.pg div.b2{box-shadow:inset 0 0 0 2px var(--s)}.pg div.b3{box-shadow:inset 0 0 0 2px var(--ci)}.pg div.b4{box-shadow:inset 0 0 0 2px var(--co)}
+.pg div.mx{background:var(--k);color:#fff;font-weight:600}
+.pg div.gz{color:var(--mut)}.pg div.gv{background:var(--good);color:#fff;font-weight:600}
+.po{display:inline-grid;grid-template-columns:repeat(2,clamp(48px,9vw,60px));gap:3px}
+.po div,.po input{aspect-ratio:1;display:grid;place-items:center;border-radius:6px;font-family:"Red Hat Mono";font-size:17px;background:var(--pan);border:1px solid var(--line);text-align:center;padding:0}
+.pstage{display:flex;flex-wrap:wrap;gap:18px;align-items:center}
+.pstage figure{margin:0}.pstage figcaption{font-size:13px;color:var(--mut);margin-bottom:6px}
+.arrow{font-size:26px;color:var(--mut)}
+</style>
+<section class="band alt" id="s5"><div class="wrap">
+ <h2>5. Max pooling and its gradient</h2>
+ <div class="g2">
+  <div>
+   <p><b>Forward pass:</b> slide a 2 × 2 window (stride 2) and keep only the biggest number in each window. A 4 × 4 map becomes 2 × 2. Pooling has <b>no parameters</b>; it just picks.</p>
+   <p><b>Backward pass:</b> a gradient of g arrives at each pooled output. Ask: "if I nudged this input a little, would the output change?" Only for the winner. The losers didn't affect the output at all.</p>
+   <div class="formula" style="font-size:17px">winner gets g · every other cell gets 0</div>
+   <p>Analogy: a talent show where only the winner's score is reported. If the judges change their mind about the result, only the winner is affected. Don't split g (that's <i>average</i> pooling, where each of 4 cells gets g/4).</p>
+  </div>
+  <div class="worked" data-steps style="margin-top:0">
+   <div class="wq">Single window: values 3, 7, 2, 5 (row by row), upstream gradient 4.</div>
+   <ol>
+    <li>Forward: max(3, 7, 2, 5) = <b>7</b>, at position 2.</li>
+    <li>Rule: the full upstream gradient goes to the max's position.</li>
+    <li>Position 2 gets <b>4</b>. Positions 1, 3, 4 get <b>0</b>.</li>
+    <li>Answer in order: <b>0, 4, 0, 0</b></li>
+   </ol>
+   <div class="what"><b>What is happening?</b>Output = 7 exactly. Change the 3 to 3.1 and the output is still 7: slope 0. Change the 7 to 7.1 and the output becomes 7.1: slope 1. Chain rule: 1 × 4 = 4 for the winner, 0 × 4 = 0 for the rest.</div>
+   <div class="row ctl"><button class="nx pri">Next step</button><button class="al">Show all</button><button class="rs">Reset</button></div>
+  </div>
+ </div>
+ <h3>Full 4 × 4 example: forward, then backward</h3>
+ <div class="pstage">
+  <figure><figcaption>Input 4 × 4 (coloured boxes = windows)</figcaption><div class="pg" id="pgIn"></div></figure>
+  <span class="arrow">→</span>
+  <figure><figcaption>Pooled output</figcaption><div class="po" id="poOut"></div></figure>
+  <span class="arrow">·</span>
+  <figure><figcaption>Upstream gradient (edit me)</figcaption><div class="po" id="poG"></div></figure>
+  <span class="arrow">→</span>
+  <figure><figcaption>Gradient to input</figcaption><div class="pg" id="pgG"></div></figure>
+ </div>
+ <div class="row" style="margin-top:14px"><button id="pgNew">New random input</button></div>
+ <div class="what" id="pgWhat"></div>
+</div></section>
+
+<style>
+.netd{width:100%;height:auto;display:block}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.cmp figcaption{font-size:14px;color:var(--mut)}
+.bars{display:grid;gap:10px;margin-top:12px}
+.bars div{display:grid;grid-template-columns:7em 1fr;gap:10px;align-items:center;font-size:14px}
+.bars i{display:block;height:22px;border-radius:4px}
+</style>
+<section class="band" id="s6"><div class="wrap">
+ <h2>6. Fully connected vs convolutional layers</h2>
+ <div class="cmp">
+  <figure style="margin:0"><svg class="netd" id="dFC" viewBox="0 0 300 200" role="img" aria-label="Every input connected to every output"></svg><figcaption><b>Fully connected:</b> 6 inputs × 4 outputs = 24 separate weights. Every line is its own number.</figcaption></figure>
+  <figure style="margin:0"><svg class="netd" id="dCV" viewBox="0 0 300 200" role="img" aria-label="Each output connected to three neighbouring inputs with repeated colours"></svg><figcaption><b>Convolution (K = 3):</b> each output touches only 3 neighbours (local) and the same 3 colours repeat (shared). Just 3 weights.</figcaption></figure>
+ </div>
+ <div class="g2" style="margin-top:24px">
+  <div>
+   <div class="formula" style="font-size:17px">FC weights = (H<sub>in</sub>·W<sub>in</sub>·C<sub>in</sub>) × (H<sub>out</sub>·W<sub>out</sub>·C<sub>out</sub>)</div><br><br>
+   <div class="formula" style="font-size:17px">Conv weights = K·K·C<sub>in</sub>·C<sub>out</sub></div>
+   <p>Ratio = FC ÷ conv. Flatten both tensors into long lists for the FC count: every input number connects to every output number.</p>
+   <div class="worked" data-steps>
+    <div class="wq">Example: 28 × 28 × 1 → 24 × 24 × 8 with eight 5 × 5 filters (no biases).</div>
+    <ol>
+     <li>FC inputs: 28 × 28 × 1 = 784. FC outputs: 24 × 24 × 8 = 4,608.</li>
+     <li>FC weights: 784 × 4,608 = <b>3,612,672</b></li>
+     <li>Conv weights: 5 × 5 × 1 × 8 = <b>200</b></li>
+     <li>Ratio: 3,612,672 ÷ 200 ≈ <b>18,063</b> times more</li>
+    </ol>
+    <div class="what"><b>What is happening?</b>Local connectivity cuts each output's connections from 784 to 25. Weight sharing then reuses those 25 weights at all 576 positions instead of learning new ones each time. Together they shrink the count by thousands.</div>
+    <div class="row ctl"><button class="nx pri">Next step</button><button class="al">Show all</button><button class="rs">Reset</button></div>
+   </div>
+  </div>
+  <div class="pan">
+   <b>Calculator</b> <span style="font-size:14px;color:var(--mut)">(stride 1, no padding, biases ignored)</span>
+   <div class="inputs" style="margin-top:10px">
+    <label class="n">Input H = W<input type="number" id="fH" value="32" min="2"></label>
+    <label class="n"><span class="vCi">Input channels</span><input type="number" id="fC" value="3" min="1"></label>
+    <label class="n"><span class="vK">Kernel K</span><input type="number" id="fK" value="5" min="1"></label>
+    <label class="n"><span class="vCo">Filters</span><input type="number" id="fO" value="6" min="1"></label>
+   </div>
+   <div class="res" id="fRes" style="margin-top:12px"></div>
+   <div class="bars" id="fBars"></div>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.mac-tog{display:flex;gap:6px}.mac-tog button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<section class="band alt" id="s7"><div class="wrap">
+ <h2>7. Multiply-accumulate operations (MACs)</h2>
+ <p>One <b>MAC</b> = one multiply plus adding it to a running total (a × b, then sum += that). Every output number is a dot product of the kernel with a patch, which takes K × K × C<sub>in</sub> MACs. So count the output numbers and multiply by the length of each dot product.</p>
+ <div class="formula">MACs = H<sub>out</sub> × W<sub>out</sub> × <b class="vCo">C<sub>out</sub></b> × <b class="vK">K</b> × <b class="vK">K</b> × <b class="vCi">C<sub>in</sub></b></div>
+ <p style="font-size:15px;color:var(--mut)">= (how many output numbers) × (cost of each one). Some books count FLOPs ≈ 2 × MACs.</p>
+ <div class="g2">
+  <div class="pan">
+   <div class="inputs">
+    <label class="n">H<sub>out</sub> = W<sub>out</sub><input type="number" id="mH" value="56" min="1"></label>
+    <label class="n"><span class="vCi">C<sub>in</sub></span><input type="number" id="mCi" value="64" min="1"></label>
+    <label class="n"><span class="vCo">C<sub>out</sub></span><input type="number" id="mCo" value="32" min="1"></label>
+   </div>
+   <div class="row" style="margin-top:12px"><span style="font-weight:600">Kernel:</span><div class="mac-tog" id="mTog"><button aria-pressed="true" data-k="1">1 × 1</button><button aria-pressed="false" data-k="3">3 × 3</button><button aria-pressed="false" data-k="5">5 × 5</button></div></div>
+   <div class="res" id="mRes" style="margin-top:12px"></div>
+  </div>
+  <div>
+   <div class="worked" data-steps style="margin-top:0">
+    <div class="wq">1 × 1 vs 3 × 3: 32 × 32 × 16 → 32 × 32 × 8.</div>
+    <ol>
+     <li>Spatial positions: 32 × 32 = 1,024</li>
+     <li>Output numbers: 1,024 × 8 = 8,192</li>
+     <li>1 × 1: each is a 1·1·16 = 16-term dot product → 8,192 × 16 = <b>131,072</b> MACs</li>
+     <li>3 × 3: each is 3·3·16 = 144 terms → 8,192 × 144 = <b>1,179,648</b> MACs</li>
+     <li>Ratio: 144 / 16 = 9</li>
+    </ol>
+    <div class="what"><b>What is happening?</b>Everything is identical except K × K: 1 × 1 = 1 versus 3 × 3 = 9. So a 3 × 3 conv costs exactly 9 times as much. That is why 1 × 1 convs are a cheap way to change the number of channels.</div>
+    <div class="row ctl"><button class="nx pri">Next step</button><button class="al">Show all</button><button class="rs">Reset</button></div>
+   </div>
+   <div class="what" style="border-color:var(--co);background:color-mix(in srgb,var(--co) 8%,transparent)"><b>Parameters ≠ MACs</b>Parameters are how many weights are <i>stored</i>. MACs are how many times they're <i>used</i>. Each weight is reused at every output position, so MACs = weights × H<sub>out</sub> × W<sub>out</sub>.</div>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.dot{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.m3{display:inline-grid;grid-template-columns:repeat(3,clamp(44px,9vw,58px));gap:3px}
+.m3>*{aspect-ratio:1;display:grid;place-items:center;border-radius:6px;font-family:"Red Hat Mono";font-size:15px;border:1px solid var(--line);background:var(--pan);text-align:center;padding:0}
+.m3 input{font-size:16px;min-height:0}
+.m3 .pos{background:color-mix(in srgb,var(--w) 22%,var(--bg))}.m3 .neg{background:color-mix(in srgb,var(--k) 22%,var(--bg))}
+.m3 .hid{color:transparent}.m3 .cur{outline:3px solid var(--pb)}
+.dot figure{margin:0}.dot figcaption{font-size:13px;color:var(--mut);margin-bottom:6px}
+#dSum{font-family:"Red Hat Mono";font-size:16px;overflow-wrap:anywhere;margin-top:12px}
+</style>
+<section class="band" id="s8"><div class="wrap">
+ <h2>8. Filters as dot products</h2>
+ <p>Place the 3 × 3 kernel on top of a 3 × 3 patch. Multiply each pair of numbers that sit on top of each other, then add all nine products. That sum is one output number. Big positive = "the patch looks like my pattern"; big negative = "it looks like the opposite"; near 0 = "no match".</p>
+ <div class="row" style="margin:10px 0 16px">
+  <label class="n" style="min-width:200px">Kernel<select id="dK"><option value="h">Horizontal edge</option><option value="v">Vertical edge</option><option value="s">Sharpen</option><option value="b">Box blur (1/9 each)</option></select></label>
+  <label class="n" style="min-width:200px">Patch preset<select id="dP"><option value="below">Brighter below</option><option value="above">Brighter above</option><option value="flat">Flat (all same)</option><option value="spot">Bright centre spot</option><option value="right">Brighter right</option></select></label>
+ </div>
+ <div class="dot">
+  <figure><figcaption>Patch (editable)</figcaption><div class="m3" id="dPatch"></div></figure>
+  <span class="arrow">×</span>
+  <figure><figcaption>Kernel</figcaption><div class="m3" id="dKer"></div></figure>
+  <span class="arrow">=</span>
+  <figure><figcaption>Products (blue +, red −)</figcaption><div class="m3" id="dProd"></div></figure>
+ </div>
+ <div id="dSum"></div>
+ <div class="row" style="margin-top:12px"><button class="pri" id="dStep">Multiply next cell</button><button id="dAll">Show all</button><button id="dRst">Reset</button></div>
+ <div class="what" id="dWhat"></div>
+ <div class="g2" style="margin-top:12px">
+  <div class="pan"><b>Horizontal edge</b> rows [−1 −1 −1], [0 0 0], [1 1 1] computes (bottom row sum) − (top row sum). Positive → brighter below. Negative → brighter above. Zero → no horizontal edge.</div>
+  <div class="pan"><b>Sharpen</b> rows [0 −1 0], [−1 5 −1], [0 −1 0] computes 5 × centre − (up + down + left + right). The weights sum to 1, so flat areas are unchanged; a centre that differs from its neighbours is pushed further away from them.</div>
+  <div class="pan"><b>Box blur</b> has nine weights of 1/9: it's simply the average of the nine pixels. Weights sum to 1, so overall brightness is kept but sharp details are smoothed.</div>
+ </div>
+</div></section>
+
+<style>
+.vfig{position:relative;min-height:240px}.vfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.vfig text{font-family:"Red Hat Text";font-size:14px;fill:var(--ink);paint-order:stroke;stroke:var(--pan);stroke-width:4px}
+</style>
+<section class="band alt" id="s9"><div class="wrap">
+ <h2>9. Blur filters and noise variance</h2>
+ <div class="g2">
+  <div>
+   <p><b>Intuition:</b> ask 9 people to guess the weight of a cake. Each guess is off by some random amount, some too high, some too low. Average the guesses and the errors partly cancel. A blur does exactly this with 9 noisy pixels.</p>
+   <p><b>Variance</b> (σ²) measures how spread out the noise is. <b>Standard deviation</b> (σ) is its square root, in the same units as the pixels.</p>
+   <div class="worked" data-steps>
+    <div class="wq">Derive: average of 9 independent pixels, each with noise variance σ².</div>
+    <ol>
+     <li>Output = (1/9)(X₁ + X₂ + … + X₉)</li>
+     <li>Rule 1, independent noise adds up: Var(X₁ + … + X₉) = σ² + … + σ² = 9σ²</li>
+     <li>Rule 2, scaling by a squares it: Var(a·Y) = a²·Var(Y), and here a = 1/9, so a² = 1/81</li>
+     <li>Combine: Var(output) = (1/81) × 9σ² = <b>σ²/9</b></li>
+     <li>Standard deviation = √(σ²/9) = <b>σ/3</b></li>
+    </ol>
+    <div class="what"><b>What is happening?</b>In general, averaging N independent pixels gives variance σ²/N and std σ/√N. A 3 × 3 blur cuts noise std to one third; a 5 × 5 blur (N = 25) to one fifth. The cost: real fine detail (edges, texture) gets averaged away too. This is what "low-pass filter" means.</div>
+    <div class="row ctl"><button class="nx pri">Next step</button><button class="al">Show all</button><button class="rs">Reset</button></div>
+   </div>
+  </div>
+  <div class="pan">
+   <b>See it happen</b>
+   <p style="font-size:15px;margin:.3em 0">True pixel value 100, noise σ = 10. Each dot is one pixel. Top row: raw noisy pixels. Bottom row: after averaging N pixels.</p>
+   <div class="row"><label class="n" style="min-width:160px">Blur size<select id="vN"><option value="4">2 × 2 (N = 4)</option><option value="9" selected>3 × 3 (N = 9)</option><option value="25">5 × 5 (N = 25)</option></select></label><button id="vRe">Resample</button></div>
+   <div class="vfig"><svg id="vSvg"></svg></div>
+   <div id="vRes" class="res"></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="s10"><div class="wrap">
+ <h2>10. Counting parameters in a fully connected network</h2>
+ <div class="formula" style="font-size:18px">per layer: weights = inputs × neurons · biases = neurons</div>
+ <p>Each neuron has one weight for every number coming in, plus one bias. The input layer itself has no weights; it's just the data. A flattened 32 × 32 × 3 image gives 3,072 inputs.</p>
+ <div class="g2">
+  <div class="pan">
+   <label class="n">Layer sizes, input first (comma separated)<input type="text" id="nL" value="784, 128, 10"></label>
+   <div class="row" style="margin-top:8px"><button data-net="784, 128, 10">MNIST net</button><button data-net="3072, 200, 50, 10">Two hidden layers</button><button data-net="4, 3, 2">Tiny</button></div>
+   <div class="scroll" style="margin-top:12px"><table id="nT"></table></div>
+  </div>
+  <div class="worked" data-steps style="margin-top:0">
+   <div class="wq">Example: 4 inputs → 3 hidden neurons → 2 outputs, biases everywhere.</div>
+   <ol>
+    <li>Layer 1 weights: 4 × 3 = 12. Biases: 3. Subtotal 15.</li>
+    <li>Layer 2 weights: 3 × 2 = 6. Biases: 2. Subtotal 8.</li>
+    <li>Total: 15 + 8 = <b>23</b></li>
+   </ol>
+   <div class="what"><b>What is happening?</b>Draw every line from the 4 inputs to the 3 hidden neurons: 12 lines, 12 weights. Each hidden neuron also has its own bias. Repeat for the next layer. For images this explodes quickly, because every pixel is treated as an independent feature.</div>
+   <div class="row ctl"><button class="nx pri">Next step</button><button class="al">Show all</button><button class="rs">Reset</button></div>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.mk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.mk div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px}
+.mk b{font-family:"Red Hat Display";font-size:18px;display:block;margin-bottom:6px}
+.mk .x{color:var(--bad)}.mk .y{color:var(--good)}
+.mk p{margin:.3em 0;font-size:15px}
+</style>
+<section class="band alt" id="s11"><div class="wrap">
+ <h2>11. Common mistakes</h2>
+ <div class="mk">
+  <div><b>Forgetting channels</b><p class="x">✗ 3 × 3 filter on RGB → 9 weights</p><p class="y">✓ 3 × 3 × 3 = 27 weights. Filters span every input channel.</p></div>
+  <div><b>Forgetting biases</b><p class="x">✗ 5 × 5 × 3 × 10 = 750</p><p class="y">✓ 750 + 10 = 760, if the question says biases count.</p></div>
+  <div><b>Wrong output formula</b><p class="x">✗ (W − K)/S, no +1, or P instead of 2P</p><p class="y">✓ ⌊(W − K + 2P)/S⌋ + 1</p></div>
+  <div><b>Splitting the max-pool gradient</b><p class="x">✗ gradient 8 → 2, 2, 2, 2</p><p class="y">✓ 8 to the max, 0 to the other three. (Splitting is average pooling.)</p></div>
+  <div><b>Confusing parameters with MACs</b><p class="x">✗ "1 × 1 conv 64→32 costs 2,048 operations"</p><p class="y">✓ 2,048 is the weight count; multiply by H<sub>out</sub> × W<sub>out</sub> for MACs.</p></div>
+  <div><b>Mixing up C<sub>in</sub> and C<sub>out</sub></b><p class="x">✗ Biases = input channels; depth = input channels</p><p class="y">✓ Biases and output depth both equal the number of filters (C<sub>out</sub>).</p></div>
+  <div><b>Forgetting the floor</b><p class="x">✗ (32 − 3)/2 + 1 = 15.5</p><p class="y">✓ ⌊14.5⌋ + 1 = 15. Sizes are always whole numbers.</p></div>
+  <div><b>Treating a conv like a dense layer</b><p class="x">✗ Conv weights = input size × output size</p><p class="y">✓ Conv weights depend only on K, C<sub>in</sub>, C<sub>out</sub>, never on H or W.</p></div>
+  <div><b>Variance vs standard deviation</b><p class="x">✗ 3 × 3 blur: std becomes σ/9</p><p class="y">✓ Variance σ²/9, std σ/3. Std uses the square root.</p></div>
+ </div>
+</div></section>
+
+<style>
+.cs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}
+.cs div{border:2px solid var(--ink);border-radius:12px;padding:14px}
+.cs b{font-family:"Red Hat Display";font-size:17px;display:block}
+.cs .f{display:block;font-size:17px;margin:6px 0;overflow-wrap:anywhere}
+.cs small{color:var(--mut);font-size:14px}
+</style>
+<section class="band" id="s12"><div class="wrap">
+ <h2>12. Formula cheat sheet</h2>
+ <div class="cs">
+  <div><b>Output size</b><span class="f">⌊(W − K + 2P)/S⌋ + 1</span><small>Depth = number of filters. Volume = H × W × C<sub>out</sub>. "Same" padding: P = (K−1)/2.</small></div>
+  <div><b>Conv parameters</b><span class="f">K·K·C<sub>in</sub>·C<sub>out</sub> + C<sub>out</sub></span><small>One bias per filter. Independent of image size, stride, padding.</small></div>
+  <div><b>FC layer parameters</b><span class="f">in × out + out</span><small>Sum over every layer. Input layer has none.</small></div>
+  <div><b>Receptive field</b><span class="f">1 + L(K − 1)</span><small>Stride 1, L layers of K × K. Three 3 × 3 = one 7 × 7 view with 27C² vs 49C² weights.</small></div>
+  <div><b>MACs</b><span class="f">H<sub>o</sub>·W<sub>o</sub>·C<sub>out</sub>·K·K·C<sub>in</sub></span><small>= weights × H<sub>o</sub> × W<sub>o</sub>. 3 × 3 costs 9× a 1 × 1.</small></div>
+  <div><b>Max-pool backprop</b><span class="f">max cell ← g, others ← 0</span><small>Average pooling: each cell ← g / (window size).</small></div>
+  <div><b>Variance of an average</b><span class="f">Var = σ²/N, std = σ/√N</span><small>3 × 3 blur: σ²/9 and σ/3.</small></div>
+  <div><b>FC vs conv ratio</b><span class="f">(in·out) ÷ (K²·C<sub>in</sub>·C<sub>out</sub>)</span><small>Gap = local connectivity × weight sharing.</small></div>
+  <div><b>Dot product</b><span class="f">Σ kernel<sub>ij</sub> × patch<sub>ij</sub></span><small>Edge: + brighter on the + side. Sharpen: 5c − 4 neighbours. Blur: mean.</small></div>
+ </div>
+ <h3>Definitions in one line</h3>
+ <div class="scroll"><table>
+  <tbody>
+   <tr><td><b>Tensor</b></td><td>A block of numbers, e.g. H × W × C</td></tr>
+   <tr><td><b>Filter / kernel</b></td><td>K × K × C<sub>in</sub> weights that detect one pattern</td></tr>
+   <tr><td><b>Feature map</b></td><td>The output grid of one filter (one channel)</td></tr>
+   <tr><td><b>Stride / padding</b></td><td>Step size / zero border on each side</td></tr>
+   <tr><td><b>Receptive field</b></td><td>Input region that affects one output number</td></tr>
+   <tr><td><b>MAC</b></td><td>One multiply plus one add into a running total</td></tr>
+   <tr><td><b>Weight sharing</b></td><td>The same filter is used at every position</td></tr>
+  </tbody></table></div>
+</div></section>
+
+<style>
+.qz{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;align-items:start}
+.qcard{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,28px)}
+.qtop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mut);font-size:14px;margin-bottom:10px}
+.qq{font-size:19px;font-weight:600;margin:0 0 16px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font-weight:400;margin:8px 0;border:1.5px solid var(--line);padding:12px 14px}
+.opt .L{font-weight:700;font-family:"Red Hat Display";min-width:1.4em}
+.opt.ok{border-color:var(--good);background:var(--goodbg)}.opt.no{border-color:var(--bad);background:var(--badbg)}
+.opt[disabled]{cursor:default;opacity:1}
+.fb{margin-top:16px;padding:14px;border-radius:12px}
+.fb.ok{background:var(--goodbg)}.fb.no{background:var(--badbg)}
+.fb h4{margin:0 0 6px;font-family:"Red Hat Display";font-size:19px}
+.fb ol{margin:6px 0;padding-inline-start:1.4em}
+.fb ul{margin:6px 0;padding-inline-start:1.2em;font-size:15px}
+.side{position:sticky;top:76px;display:grid;gap:12px}
+.score{background:var(--navy);color:#fff;border-radius:16px;padding:18px}
+.score .big{color:#f7e463}
+.dots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.dots button{min-height:40px;padding:0;font-size:14px;border-color:var(--line)}
+.dots button.ok{background:var(--good);color:#fff;border-color:var(--good)}.dots button.no{background:var(--bad);color:#fff;border-color:var(--bad)}
+.dots button.cur{outline:3px solid var(--w);outline-offset:1px}
+@media(max-width:820px){.qz{grid-template-columns:1fr}.side{position:static;order:-1}}
+</style>
+<section class="band alt" id="s13"><div class="wrap">
+ <h2>13. Practice questions</h2>
+ <p>25 new questions in the same style as the exam. Pick an answer to see whether you're right, the full solution, and why each other choice is wrong. Your progress is kept in this browser.</p>
+ <div class="qz">
+  <div class="qcard" id="qCard"></div>
+  <aside class="side">
+   <div class="score"><div style="font-size:14px;color:#c4cbef">Score</div><div class="big" id="qScore">0 / 0</div><div id="qSub" style="font-size:14px;color:#c4cbef;margin-top:6px"></div></div>
+   <div class="dots" id="qDots"></div>
+   <button id="qReset">Start over</button>
+  </aside>
+ </div>
+</div></section>
+
+<style>
+.route{display:grid;gap:12px;counter-reset:st;margin-top:16px}
+.route div{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:12px}
+.route div::before{counter-increment:st;content:counter(st);width:44px;height:44px;border-radius:50%;background:var(--navy);color:#f7e463;display:grid;place-items:center;font:800 20px "Red Hat Display"}
+.route b{display:block;font-family:"Red Hat Display";font-size:18px}
+footer{padding:24px max(5vw,16px);font-size:14px;color:var(--mut);border-top:1px solid var(--line)}
+</style>
+<section class="band" id="s14"><div class="wrap">
+ <h2>Exam strategy: the same six steps every time</h2>
+ <div class="route">
+  <div><span><b>Identify the input and output dimensions</b>Write them as H × W × C. Flatten for dense layers (32 × 32 × 3 → 3,072).</span></div>
+  <div><span><b>Identify kernel, stride, padding and channels</b>Circle K, S, P, C<sub>in</sub> and the number of filters (= C<sub>out</sub>). If padding isn't mentioned, P = 0. If stride isn't mentioned, S = 1.</span></div>
+  <div><span><b>Choose the correct formula</b>Use the question map at the top: output size, parameters, receptive field, MACs, gradient, variance.</span></div>
+  <div><span><b>Substitute values carefully</b>Write the formula with letters first, then numbers. Floor before adding 1. Keep big products in steps (56 × 56 = 3,136 first).</span></div>
+  <div><span><b>Check what is asked</b>Parameters (stored), output values (a dot product), gradients (routing), variance or std, or MACs (work done)? Biases included or ignored?</span></div>
+  <div><span><b>Check the answer is reasonable</b>Whole number? Depth equals filter count? Stride 2 roughly halves the size? Dense layer far bigger than conv? Std smaller than σ after blurring?</span></div>
+ </div>
+</div></section>
+<footer>Built as a study companion for the CNN Q&amp;A sample exam. Practice questions are new; numbers in examples are chosen to differ from the sample.</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+
+/* ---------- step reveal ---------- */
+document.querySelectorAll('[data-steps]').forEach(w=>{
+ const items=[...w.querySelectorAll('ol>li'),...w.querySelectorAll('.what')];
+ let i=0;
+ const show=()=>{items.forEach((el,j)=>el.classList.toggle('hide',j>=i));const nx=w.querySelector('.nx');nx.disabled=i>=items.length;nx.textContent=i>=items.length?'Done':'Next step'};
+ w.querySelector('.nx').onclick=()=>{i=Math.min(items.length,i+1);show()};
+ w.querySelector('.al').onclick=()=>{i=items.length;show()};
+ w.querySelector('.rs').onclick=()=>{i=0;show()};
+ i=1;show();
+});
+document.querySelectorAll('[data-mini]').forEach(m=>{
+ const [W,K,P]=m.dataset.mini.split(',').map(Number);const N=W+2*P;let h='';
+ for(let r=0;r<Math.min(N,K+2*P+1);r++)for(let c=0;c<N;c++){const pad=r<P||c<P||r>=N-P||c>=N-P;const k=r<K&&c<K;h+=`<i class="${k?'k':pad?'p':''}"></i>`}
+ m.innerHTML=h;
+});
+
+/* ---------- hero simulator ---------- */
+const st={W:7,K:3,P:0,S:2,i:0,timer:null};
+const sims=['W','K','P','S'];
+function simCalc(){const N=st.W+2*st.P;const ok=N>=st.K;const out=ok?Math.floor((N-st.K)/st.S)+1:0;return{N,ok,out}}
+function cellPx(n,box){const w=(box?box.clientWidth:300);return Math.max(12,Math.min(30,Math.floor((w-2*n)/n)))}
+function simDraw(){
+ const {N,ok,out}=simCalc();
+ const host=$('gIn').parentElement.parentElement;
+ const avail=host.clientWidth;const tot=N+Math.max(out,1);
+ const px=Math.max(12,Math.min(30,Math.floor((avail-40-2*tot)/tot)));
+ const gi=$('gIn'),go=$('gOut');
+ gi.style.gridTemplateColumns=`repeat(${N},${px}px)`;go.style.gridTemplateColumns=`repeat(${Math.max(out,1)},${px}px)`;
+ const reach=ok?(out-1)*st.S+st.K:0;
+ const r0=Math.floor(st.i/Math.max(out,1)),c0=st.i%Math.max(out,1);
+ const showWin=ok&&st.i<out*out;
+ let h='';
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+  const pad=r<st.P||c<st.P||r>=N-st.P||c>=N-st.P;
+  let cl=pad?'pad':'img';
+  if(ok&&(r>=reach||c>=reach))cl='skip';
+  if(showWin&&r>=r0*st.S&&r<r0*st.S+st.K&&c>=c0*st.S&&c<c0*st.S+st.K)cl+=' win';
+  h+=`<div class="cell ${cl}"></div>`;
+ }
+ gi.innerHTML=h;
+ let o='';for(let k=0;k<out*out;k++)o+=`<div class="cell out ${k<st.i?'done':''} ${showWin&&k===st.i?'now':''}"></div>`;
+ go.innerHTML=o||'<div class="cell skip"></div>';
+ $('inLbl').textContent=`Input ${st.W}×${st.W}`+(st.P?` padded to ${N}×${N}`:'');
+ $('outLbl').textContent=ok?`Output ${out}×${out}`:'No output';
+ const inner=N-st.K;
+ $('simF').innerHTML=ok?`⌊(<span class="vW">${st.W}</span> − <span class="vK">${st.K}</span> + 2·<span class="vP">${st.P}</span>) / <span class="vS">${st.S}</span>⌋ + 1<br>= ⌊${inner}/${st.S}⌋ + 1 = ${Math.floor(inner/st.S)} + 1 = <b>${out}</b>`:'Kernel is bigger than the padded input.';
+ let msg='';
+ if(!ok)msg='Make the kernel smaller or add padding.';
+ else if(st.i>=out*out)msg=`Done: the window visited ${out} × ${out} = ${out*out} positions. That's the output size.`;
+ else msg=`Window at row ${r0+1}, column ${c0+1} → fills output cell (${r0+1}, ${c0+1}). It jumps ${st.S} pixel${st.S>1?'s':''} each move.`;
+ if(ok&&inner%st.S!==0)msg+=` ${inner}/${st.S} isn't whole, so floor drops the leftover: dashed cells are never covered.`;
+ $('simMsg').textContent=msg;
+}
+function stop(){clearInterval(st.timer);st.timer=null;$('bPlay').textContent='Play'}
+function stepSim(){const {out}=simCalc();if(st.i<out*out)st.i++;else stop();simDraw()}
+sims.forEach(k=>{$('s'+k).oninput=e=>{st[k]=+e.target.value;$('o'+k).textContent=st[k];st.i=0;simDraw()}});
+$('bPlay').onclick=()=>{if(st.timer){stop();return}const {out}=simCalc();if(st.i>=out*out)st.i=0;st.timer=setInterval(stepSim,650);$('bPlay').textContent='Pause'};
+$('bStep').onclick=()=>{stop();stepSim()};
+$('bReset').onclick=()=>{stop();st.i=0;simDraw()};
+document.querySelectorAll('.try').forEach(b=>b.onclick=()=>{const [W,K,P,S]=b.dataset.try.split(',').map(Number);Object.assign(st,{W,K,P,S,i:0});sims.forEach(k=>{$('s'+k).value=st[k];$('o'+k).textContent=st[k]});stop();simDraw();document.querySelector('.hero').scrollIntoView({behavior:'smooth'})});
+const roSim=new ResizeObserver(simDraw);roSim.observe(document.querySelector('.sim'));
+
+/* ---------- tensor picture ---------- */
+{const cols=['#e8452c','#2fae6a','#3b4fd8'];let h='';
+ for(let k=2;k>=0;k--){const ox=40+k*44,oy=20+k*36;h+=`<g transform="translate(${ox},${oy})"><rect width="220" height="180" rx="6" fill="${cols[k]}" opacity=".9"/>`;
+  for(let i=1;i<6;i++)h+=`<line x1="${i*220/6}" y1="0" x2="${i*220/6}" y2="180" stroke="#fff" stroke-opacity=".35"/>`;
+  for(let i=1;i<5;i++)h+=`<line x1="0" y1="${i*36}" x2="220" y2="${i*36}" stroke="#fff" stroke-opacity=".35"/>`;
+  h+=`<text x="10" y="24" fill="#fff" font-family="Red Hat Display" font-weight="800" font-size="20">${'RGB'[k]}</text></g>`}
+ $('tens').innerHTML=h;}
+
+/* ---------- params ---------- */
+function params(){
+ const K=+$('pK').value||1,Ci=+$('pCi').value||1,Co=+$('pCo').value||1;
+ const w=K*K*Ci*Co;
+ $('pRes').innerHTML=`Each filter: <b class="vK">${K}</b>×<b class="vK">${K}</b>×<b class="vCi">${Ci}</b> = ${fmt(K*K*Ci)} weights + 1 bias<br>Weights: ${fmt(K*K*Ci)} × <b class="vCo">${Co}</b> = ${fmt(w)}<br>Biases: <b class="vCo">${Co}</b><br><span class="big">${fmt(w+Co)}</span> parameters`;
+ let c='';for(let i=0;i<Math.min(Co,8);i++)c+=`<div class="cube">${K}×${K}×${Ci}<em>b</em></div>`;
+ if(Co>8)c+=`<div class="cube" style="border-style:dashed">+${fmt(Co-8)} more filters</div>`;
+ $('pCubes').innerHTML=c;
+}
+['pK','pCi','pCo'].forEach(id=>$(id).oninput=params);params();
+
+/* ---------- receptive field ---------- */
+function rf(){
+ const L=+$('rL').value,K=+$('rK').value,step=(K-1)/2,R=1+L*(K-1),n=R+2,c=Math.floor(n/2);
+ const cols=['#e8452c','#3b4fd8','#4fc1c6','#8a5cf6','#f7e463'];
+ const g=$('rGrid');g.style.gridTemplateColumns=`repeat(${n},auto)`;
+ let h='';for(let y=0;y<n;y++)for(let x=0;x<n;x++){const d=Math.max(Math.abs(x-c),Math.abs(y-c));let col='';if(d===0)col='#0b1433';else{const l=Math.ceil(d/step);if(l<=L)col=cols[l-1]}h+=`<i style="${col?`background:${col};border-color:${col}`:''}"></i>`}
+ g.innerHTML=h;
+ let ch='';for(let l=1;l<=L;l++)ch+=`${l>1?'→':''}<span style="background:${cols[l-1]};color:${l===3||l===5?'#0b1433':'#fff'}">${1+l*(K-1)}</span>`;
+ $('rChain').innerHTML=ch;
+ $('rWhat').innerHTML=`<b>What is happening?</b>RF = 1 + ${L} × (${K} − 1) = 1 + ${L*(K-1)} = <b>${R} × ${R}</b>. Each layer adds ${K-1} pixels (${step} on each side). A single conv seeing ${R} × ${R} would need ${R*R}C² weights; this stack needs ${L} × ${K*K}C² = ${L*K*K}C².`;
+}
+$('rL').oninput=rf;$('rK').onchange=rf;rf();
+
+/* ---------- max pool ---------- */
+let pin=[[1,3,2,1],[4,8,6,5],[3,2,1,0],[1,9,4,7]],pg=[[10,-2],[4,7]];
+function pool(){
+ const win=[];const out=[[0,0],[0,0]];
+ for(let a=0;a<2;a++)for(let b=0;b<2;b++){let best=-Infinity,bp=null;for(let r=0;r<2;r++)for(let c=0;c<2;c++){const v=pin[a*2+r][b*2+c];if(v>best){best=v;bp=[a*2+r,b*2+c]}}out[a][b]=best;win.push(bp)}
+ const isW=(r,c)=>win.some(p=>p[0]===r&&p[1]===c);
+ const bc=(r,c)=>'b'+(1+Math.floor(r/2)*2+Math.floor(c/2));
+ let h='',g='';
+ for(let r=0;r<4;r++)for(let c=0;c<4;c++){h+=`<div class="${bc(r,c)} ${isW(r,c)?'mx':''}">${pin[r][c]}</div>`;const gv=isW(r,c)?pg[Math.floor(r/2)][Math.floor(c/2)]:0;g+=`<div class="${bc(r,c)} ${gv!==0||isW(r,c)?'gv':'gz'}">${gv}</div>`}
+ $('pgIn').innerHTML=h;$('pgG').innerHTML=g;
+ $('poOut').innerHTML=out.flat().map(v=>`<div>${v}</div>`).join('');
+ $('pgWhat').innerHTML=`<b>What is happening?</b>Forward: each coloured 2 × 2 box keeps its max (red). Backward: each upstream gradient is copied to exactly that red cell; the other 12 cells get 0. Four windows → only four input cells ever receive a gradient. Try typing a new upstream gradient.`;
+}
+function poolG(){$('poG').innerHTML=pg.flat().map((v,i)=>`<input type="number" aria-label="Upstream gradient ${i+1}" value="${v}" data-i="${i}">`).join('');$('poG').querySelectorAll('input').forEach(inp=>inp.oninput=()=>{const i=+inp.dataset.i;pg[Math.floor(i/2)][i%2]=+inp.value||0;pool()})}
+$('pgNew').onclick=()=>{pin=pin.map(r=>r.map(()=>Math.floor(Math.random()*10)));pool()};
+poolG();pool();
+
+/* ---------- FC vs conv diagrams ---------- */
+function net(svg,conv){
+ const ix=i=>25+i*50,ox=o=>75+o*50,cols=['#e8452c','#3b4fd8','#17868b'];let h='';
+ for(let o=0;o<4;o++)for(let i=0;i<6;i++){if(conv){const d=i-o;if(d<0||d>2)continue;h+=`<line x1="${ix(i)}" y1="40" x2="${ox(o)}" y2="160" stroke="${cols[d]}" stroke-width="3"/>`}else h+=`<line x1="${ix(i)}" y1="40" x2="${ox(o)}" y2="160" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3"/>`}
+ for(let i=0;i<6;i++)h+=`<circle cx="${ix(i)}" cy="40" r="13" fill="var(--w)"/>`;
+ for(let o=0;o<4;o++)h+=`<circle cx="${ox(o)}" cy="160" r="13" fill="var(--co)"/>`;
+ svg.innerHTML=h;svg.style.color='var(--ink)';
+}
+net($('dFC'),false);net($('dCV'),true);
+function fc(){
+ const H=+$('fH').value||1,C=+$('fC').value||1,K=+$('fK').value||1,O=+$('fO').value||1,Ho=H-K+1;
+ if(Ho<1){$('fRes').textContent='Kernel is larger than the input.';$('fBars').innerHTML='';return}
+ const ins=H*H*C,outs=Ho*Ho*O,F=ins*outs,Cv=K*K*C*O,ratio=F/Cv;
+ $('fRes').innerHTML=`Output: ${Ho} × ${Ho} × ${O}<br>FC: ${fmt(ins)} × ${fmt(outs)} = <b>${fmt(F)}</b><br>Conv: ${K}×${K}×${C}×${O} = <b>${fmt(Cv)}</b><br><span class="big">${fmt(Math.round(ratio))}×</span> more weights in FC`;
+ const lf=Math.log10(F),lc=Math.log10(Math.max(Cv,1));
+ $('fBars').innerHTML=`<div><span>FC</span><i style="width:100%;background:var(--k)"></i></div><div><span>Conv</span><i style="width:${Math.max(2,lc/lf*100)}%;background:var(--s)"></i></div><div style="grid-template-columns:1fr;color:var(--mut);font-size:13px">Bars on a log scale (otherwise the conv bar would be invisible).</div>`;
+}
+['fH','fC','fK','fO'].forEach(id=>$(id).oninput=fc);fc();
+
+/* ---------- MACs ---------- */
+let mK=1;
+function macs(){
+ const H=+$('mH').value||1,Ci=+$('mCi').value||1,Co=+$('mCo').value||1;
+ const pos=H*H,outs=pos*Co,len=mK*mK*Ci,m=outs*len,base=outs*Ci;
+ $('mRes').innerHTML=`Positions: ${H} × ${H} = ${fmt(pos)}<br>Output numbers: ${fmt(pos)} × <b class="vCo">${Co}</b> = ${fmt(outs)}<br>Each dot product: <b class="vK">${mK}</b>×<b class="vK">${mK}</b>×<b class="vCi">${Ci}</b> = ${fmt(len)} MACs<br><span class="big">${fmt(m)}</span> MACs<br><span style="color:var(--mut)">vs 1 × 1: ${fmt(base)} → ${mK*mK}× the cost · weights stored: ${fmt(len*Co)}</span>`;
+}
+$('mTog').querySelectorAll('button').forEach(b=>b.onclick=()=>{mK=+b.dataset.k;$('mTog').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));macs()});
+['mH','mCi','mCo'].forEach(id=>$(id).oninput=macs);macs();
+
+/* ---------- dot product ---------- */
+const KER={h:[[-1,-1,-1],[0,0,0],[1,1,1]],v:[[-1,0,1],[-1,0,1],[-1,0,1]],s:[[0,-1,0],[-1,5,-1],[0,-1,0]],b:[[1,1,1],[1,1,1],[1,1,1]].map(r=>r.map(()=>1/9))};
+const PAT={below:[[30,30,30],[30,30,30],[90,90,90]],above:[[80,80,80],[40,40,40],[20,20,20]],flat:[[50,50,50],[50,50,50],[50,50,50]],spot:[[20,20,20],[20,60,20],[20,20,20]],right:[[10,40,70],[10,40,70],[10,40,70]]};
+let dp=PAT.below.map(r=>r.slice()),dn=0;
+const kstr=v=>Math.abs(v-1/9)<1e-9?'1/9':String(v);
+function dot(){
+ const k=KER[$('dK').value];
+ $('dKer').innerHTML=k.flat().map(v=>`<div class="${v>0?'pos':v<0?'neg':''}">${kstr(v)}</div>`).join('');
+ const prods=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)prods.push(k[r][c]*dp[r][c]);
+ $('dProd').innerHTML=prods.map((p,i)=>`<div class="${i<dn?(p>0?'pos':p<0?'neg':''):'hid'} ${i===dn-1?'cur':''}">${fmt(Math.round(p*100)/100)}</div>`).join('');
+ const shown=prods.slice(0,dn),sum=shown.reduce((a,b)=>a+b,0);
+ const terms=[];for(let i=0;i<dn;i++){const r=Math.floor(i/3),c=i%3;terms.push(`(${kstr(k[r][c])}×${dp[r][c]})`)}
+ $('dSum').innerHTML=dn?`${terms.join(' + ')}<br>= <b>${fmt(Math.round(sum*100)/100)}</b>${dn<9?' (so far)':''}`:'Press "Multiply next cell" to start.';
+ $('dStep').disabled=dn>=9;
+ const total=prods.reduce((a,b)=>a+b,0),T=Math.round(total*100)/100,kk=$('dK').value;
+ let m='';
+ if(dn<9)m='Each product is kernel weight × the pixel under it. Zero weights ignore their pixel.';
+ else if(kk==='h')m=T>0?`${T} is positive: the bottom row is brighter than the top row (brighter below). Bigger number = stronger edge.`:T<0?`${T} is negative: the top row is brighter (brighter above).`:'0: top and bottom rows match, so there is no horizontal edge here.';
+ else if(kk==='v')m=T>0?`${T} is positive: the right column is brighter than the left.`:T<0?`${T} is negative: the left column is brighter.`:'0: left and right columns match, so there is no vertical edge.';
+ else if(kk==='s'){const ctr=dp[1][1];m=`5 × ${ctr} − (${dp[0][1]} + ${dp[1][0]} + ${dp[1][2]} + ${dp[2][1]}) = ${T}. `+(T===ctr?'Same as the centre: flat area, unchanged.':T>ctr?'Bigger than the centre: it was brighter than its neighbours, so it is pushed brighter.':'Smaller than the centre: its neighbours are brighter, so it is pushed darker (can go negative).')}
+ else m=`${T} is the average of the 9 pixels. Spikes get smoothed into their neighbours.`;
+ $('dWhat').innerHTML=`<b>What is happening?</b>${m}`;
+}
+function dpatch(){$('dPatch').innerHTML=dp.flat().map((v,i)=>`<input type="number" aria-label="Patch cell ${i+1}" value="${v}" data-i="${i}">`).join('');$('dPatch').querySelectorAll('input').forEach(inp=>inp.oninput=()=>{const i=+inp.dataset.i;dp[Math.floor(i/3)][i%3]=+inp.value||0;dot()})}
+$('dK').onchange=()=>{dn=0;dot()};
+$('dP').onchange=()=>{dp=PAT[$('dP').value].map(r=>r.slice());dn=0;dpatch();dot()};
+$('dStep').onclick=()=>{dn=Math.min(9,dn+1);dot()};$('dAll').onclick=()=>{dn=9;dot()};$('dRst').onclick=()=>{dn=0;dot()};
+dpatch();dot();
+
+/* ---------- variance sim ---------- */
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+let vData=null;
+function vGen(){const N=+$('vN').value;const raw=[],avg=[];for(let i=0;i<260;i++){raw.push(100+10*gauss());let s=0;for(let j=0;j<N;j++)s+=100+10*gauss();avg.push(s/N)}vData={N,raw,avg,jit:raw.map(()=>Math.random())}}
+const sd=a=>{const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)};
+function vDraw(){
+ const s=$('vSvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const L=16,R=16,x=v=>L+(Math.max(60,Math.min(140,v))-60)/80*(W-L-R);
+ const rows=[['Raw pixels (σ = 10)',vData.raw,'var(--k)',30],[`After averaging ${vData.N}`,vData.avg,'var(--s)',H/2+18]];
+ let h='';
+ rows.forEach(([lab,arr,col,y0])=>{h+=`<text x="${L}" y="${y0-8}">${lab}</text>`;arr.forEach((v,i)=>{h+=`<circle cx="${x(v)}" cy="${y0+8+vData.jit[i]*(H/2-56)}" r="3" fill="${col}" fill-opacity=".6"/>`})});
+ h+=`<line x1="${x(100)}" y1="20" x2="${x(100)}" y2="${H-22}" stroke="var(--ink)" stroke-dasharray="4 4"/>`;
+ [70,100,130].forEach(t=>h+=`<text x="${x(t)}" y="${H-4}" text-anchor="middle">${t}</text>`);
+ s.innerHTML=h;
+ const a=sd(vData.raw),b=sd(vData.avg);
+ $('vRes').innerHTML=`Measured std: raw ${a.toFixed(1)}, averaged <b>${b.toFixed(1)}</b><br>Theory: σ/√N = 10/√${vData.N} = <b>${(10/Math.sqrt(vData.N)).toFixed(2)}</b> · variance 100/${vData.N} = ${(100/vData.N).toFixed(1)}`;
+}
+$('vN').onchange=()=>{vGen();vDraw()};$('vRe').onclick=()=>{vGen();vDraw()};
+vGen();const roV=new ResizeObserver(vDraw);roV.observe($('vSvg'));
+
+/* ---------- FC network counter ---------- */
+function netc(){
+ const L=$('nL').value.split(/[,\s]+/).map(Number).filter(n=>n>0);
+ if(L.length<2){$('nT').innerHTML='<tr><td>Enter at least two sizes, e.g. 784, 128, 10</td></tr>';return}
+ let rows='',tot=0;
+ for(let i=1;i<L.length;i++){const w=L[i-1]*L[i],b=L[i];tot+=w+b;rows+=`<tr><td>Layer ${i}: ${fmt(L[i-1])} → ${fmt(L[i])}</td><td class="r">${fmt(L[i-1])} × ${fmt(L[i])} = ${fmt(w)}</td><td class="r">${fmt(b)}</td><td class="r">${fmt(w+b)}</td></tr>`}
+ $('nT').innerHTML=`<thead><tr><th>Layer</th><th class="r">Weights</th><th class="r">Biases</th><th class="r">Total</th></tr></thead><tbody>${rows}<tr><td colspan="3"><b>All layers</b></td><td class="r"><b>${fmt(tot)}</b></td></tr></tbody>`;
+}
+$('nL').oninput=netc;document.querySelectorAll('[data-net]').forEach(b=>b.onclick=()=>{$('nL').value=b.dataset.net;netc()});netc();
+
+/* ---------- quiz ---------- */
+const Q=[
+{t:'Output dimensions',q:'A 64 × 64 × 3 image goes through a conv layer with 16 filters of size 5 × 5, stride 1, padding 2. What is the output shape?',o:[['64 × 64 × 16'],['60 × 60 × 16','Forgot the padding: (64 − 5)/1 + 1 = 60 uses P = 0.'],['64 × 64 × 3','Depth equals the number of filters (16), not the input channels.'],['62 × 62 × 16','Used P = 1: 64 − 5 + 2 + 1 = 62. Padding is 2 on each side.'],['60 × 60 × 3','Ignored both the padding and the filter count.']],s:['Formula: ⌊(W − K + 2P)/S⌋ + 1','W = 64, K = 5, P = 2, S = 1','(64 − 5 + 4)/1 = 63, then + 1 = 64','Depth = number of filters = 16 → 64 × 64 × 16. (P = (K−1)/2 is "same" padding.)']},
+{t:'Output dimensions',q:'A 32 × 32 input is convolved with a 3 × 3 kernel, stride 2, no padding. What is the output width?',o:[['15'],['15.5','Sizes must be whole numbers: floor before adding 1.'],['16','Rounded 14.5 up. The formula uses floor (round down).'],['14','Floored correctly but forgot the + 1.'],['13','Subtracted the kernel twice: (32 − 3 − 3)/2 = 13.']],s:['Formula: ⌊(W − K + 2P)/S⌋ + 1','(32 − 3 + 0)/2 = 29/2 = 14.5','Floor: 14','+ 1 → 15. The last column is never visited: a window starting there would hang off the edge.']},
+{t:'Output dimensions',q:'An input of 128 × 128 × 3 passes through 32 filters of 7 × 7 × 3, stride 2, padding 3. How many numbers are in the output volume?',o:[['131,072'],['127,008','That is 63 × 63 × 32: you floored but forgot the + 1.'],['524,288','That is 128 × 128 × 32: stride 2 roughly halves the size.'],['393,216','That is 64 × 64 × 96: depth is the number of filters (32), not 32 × 3.']],s:['Side: (128 − 7 + 2·3)/2 = 127/2 = 63.5','Floor → 63, + 1 → 64','Depth = 32 filters','Volume = 64 × 64 × 32 = 4,096 × 32 = 131,072']},
+{t:'Parameter counts',q:'A conv layer uses 3 × 3 kernels on 64 input channels and has 128 filters, with biases. How many learnable parameters?',o:[['73,856'],['73,728','Forgot the 128 biases.'],['73,792','Added 64 biases. Biases match the number of filters (128), not input channels.'],['1,280','Forgot input channels: each filter is 3 × 3 × 64, not 3 × 3.'],['36,928','Used 64 filters instead of 128 (3·3·64·64 + 64).']],s:['Formula: K·K·C_in·C_out + C_out','Weights: 3 × 3 × 64 × 128 = 576 × 128 = 73,728','Biases: 128 (one per filter)','Total: 73,856']},
+{t:'Parameter counts',q:'One 5 × 5 filter is applied to an RGB image and has a bias. How many parameters does this single filter have?',o:[['76'],['26','Forgot that the filter spans all 3 colour channels (5 × 5 × 3).'],['75','Forgot the bias.'],['78','Gave each channel its own bias. One filter has one bias.'],['25','Counted one channel and no bias.']],s:['The filter is 5 × 5 × 3 because RGB has 3 channels','Weights: 5 × 5 × 3 = 75','Plus one bias: 76']},
+{t:'Parameter counts',q:'A 1 × 1 convolution maps 256 channels to 64 channels, with biases. Parameters?',o:[['16,448'],['16,384','Forgot the 64 biases.'],['16,640','Added 256 biases. Biases = number of output channels.'],['147,520','Used a 3 × 3 kernel. Here K = 1.'],['320','Added the channels instead of multiplying.']],s:['K·K·C_in·C_out + C_out with K = 1','1 × 1 × 256 × 64 = 16,384','+ 64 biases = 16,448']},
+{t:'Receptive fields',q:'Four 3 × 3 conv layers are stacked, all stride 1. What is the receptive field of one output pixel?',o:[['9 × 9'],['12 × 12','Added 3 per layer. Windows overlap, so each layer adds only K − 1 = 2.'],['7 × 7','That is three layers, not four.'],['81 × 81','Growth is additive, not multiplicative.'],['11 × 11','That would be five layers.']],s:['Formula: RF = 1 + L(K − 1)','L = 4, K = 3','1 + 4 × 2 = 9','Chain: 3 → 5 → 7 → 9']},
+{t:'Receptive fields',q:'Two 5 × 5 conv layers are stacked with stride 1. What is the receptive field?',o:[['9 × 9'],['10 × 10','Added 5 + 5. Overlap means each extra layer adds K − 1 = 4.'],['25 × 25','Multiplied the kernel sizes.'],['5 × 5','That is just one layer.'],['7 × 7','That is three 3 × 3 layers.']],s:['RF = 1 + L(K − 1)','1 + 2 × 4 = 9','First layer sees 5; second adds 2 on each side → 9']},
+{t:'Receptive fields',q:'Compare one 5 × 5 conv with two stacked 3 × 3 convs. Both map C channels to C channels, stride 1, no biases. Which statement is correct?',o:[['The stack has 18C² weights vs 25C²: about 28% fewer, plus an extra nonlinearity'],['The stack has 6C² weights vs 25C²','Counted 3 + 3 per channel pair; each 3 × 3 kernel has 9 weights.'],['The stack has more weights because it has more layers','18C² is less than 25C².'],['Both have 25C² weights because they see the same region','Same receptive field does not mean the same weight count.'],['The stack has 18C weights vs 25C, so the saving depends on C','Each layer has C × C kernels (C²), and 18/25 does not depend on C.']],s:['Receptive field: 1 + 2 × 2 = 5, same as one 5 × 5','One 5 × 5: 5·5·C·C = 25C²','Two 3 × 3: 2 × 9C² = 18C²','18/25 = 0.72, a 28% saving, and two ReLUs instead of one']},
+{t:'Pooling gradients',q:'A 2 × 2 max-pool window holds 4, 9, 2, 7 (row by row). An upstream gradient of 6 arrives. What gradient does each input receive, in the same order?',o:[['0, 6, 0, 0'],['1.5, 1.5, 1.5, 1.5','That is average pooling. Max pooling routes everything to the max.'],['6, 6, 6, 6','Only the winner affected the output, so only it gets gradient.'],['4, 9, 2, 7','Those are the forward values, not gradients.'],['0, 0, 0, 6','Wrong position: the max is 9, the second value.']],s:['Forward: max(4, 9, 2, 7) = 9, at position 2','Nudging the other inputs does not change the output: slope 0','Nudging 9 changes the output 1-for-1: slope 1','Gradients: 0, 6, 0, 0']},
+{t:'Pooling gradients',q:'A 4 × 4 input goes through 2 × 2 max pooling with stride 2 (no ties). All four upstream gradients are nonzero. How many of the 16 inputs receive a nonzero gradient?',o:[['4'],['16','Only the max of each window receives gradient.'],['8','There are only 4 windows, one winner each.'],['0','Gradients do flow, to the winners.'],['12','That is how many receive zero.']],s:['2 × 2 windows with stride 2 on 4 × 4 → 4 windows','Each window has exactly one max','Each max gets its window\'s gradient: 4 cells nonzero, 12 cells zero']},
+{t:'MACs',q:'A 3 × 3 conv with padding 1 maps 16 × 16 × 32 to 16 × 16 × 64. How many MACs, ignoring biases?',o:[['4,718,592'],['524,288','That is the cost of a 1 × 1 conv: you forgot the × 9.'],['18,432','That is the weight count. MACs also multiply by the 256 positions.'],['42,467,328','Multiplied by 9 twice.']],s:['MACs = H_out·W_out·C_out·K·K·C_in','Positions: 16 × 16 = 256; outputs: 256 × 64 = 16,384','Each dot product: 3 × 3 × 32 = 288','16,384 × 288 = 4,718,592']},
+{t:'MACs',q:'A 1 × 1 conv maps 28 × 28 × 192 to 28 × 28 × 16. How many MACs?',o:[['2,408,448'],['21,676,032','Multiplied by 9. The kernel is 1 × 1.'],['3,072','That is the weight count (192 × 16).'],['150,528','Forgot the output channels (784 × 192).'],['12,544','Forgot the dot-product length (784 × 16).']],s:['Positions: 28 × 28 = 784','Outputs: 784 × 16 = 12,544','Each is a 1·1·192 = 192-term dot product','12,544 × 192 = 2,408,448']},
+{t:'MACs',q:'Two conv layers are identical except one uses 5 × 5 kernels and the other 1 × 1. How many times more MACs does the 5 × 5 layer need?',o:[['25'],['5','The cost scales with K × K, not K.'],['9','That is the 3 × 3 vs 1 × 1 ratio.'],['10','No formula gives 10 here.'],['1','The kernel area multiplies every dot product.']],s:['MACs contain the factor K × K','5 × 5 = 25 vs 1 × 1 = 1','Everything else cancels: ratio 25']},
+{t:'Filter dot products',q:'Every pixel of a 3 × 3 patch equals 10. The kernel has rows [−1 0 1], [−1 0 1], [−1 0 1]. What is the output?',o:[['0'],['30','Only added the +1 column; the −1 column cancels it.'],['90','Summed the pixels instead of the products.'],['−30','Only counted the −1 column.'],['10','The output is a sum of products, not one pixel.']],s:['Left column: (−1)(10) × 3 = −30','Middle column: 0','Right column: (+1)(10) × 3 = +30','Sum: 0 → flat patch, no vertical edge']},
+{t:'Filter dot products',q:'A patch has rows [50 50 50], [50 50 50], [10 10 10]. The kernel has rows [−1 −1 −1], [0 0 0], [1 1 1]. What is the output and what does it mean?',o:[['−120: the image is brighter above'],['+120: the image is brighter below','Sign error: −150 + 30 is negative.'],['0: no edge','The rows differ, so there is an edge.'],['−120: the image is brighter below','The value is right but the meaning is flipped: negative means the top is brighter.'],['40','Subtracted single pixels (50 − 10) instead of summing whole rows.']],s:['Top row: −(50 + 50 + 50) = −150','Middle row × 0 = 0','Bottom row: +(10 + 10 + 10) = +30','Sum: −120. Negative → top brighter than bottom']},
+{t:'Filter dot products',q:'A patch has centre 30 and all eight surrounding pixels equal to 10. Apply the sharpening kernel [0 −1 0], [−1 5 −1], [0 −1 0]. Output?',o:[['110'],['30','That is the input centre; sharpening amplifies its difference from neighbours.'],['150','Forgot to subtract the neighbours.'],['70','Subtracted all 8 neighbours. Corner weights are 0.'],['−110','Sign error.']],s:['Centre: 5 × 30 = 150','Four side neighbours: −(10 + 10 + 10 + 10) = −40','Corners × 0 = 0','150 − 40 = 110: the bright centre is pushed even brighter']},
+{t:'Filter dot products',q:'A 3 × 3 box blur (every weight 1/9) is applied to a patch where eight pixels are 9 and the centre is 18. Output?',o:[['10'],['18','The blur averages; it does not keep the centre.'],['9','Ignored the centre pixel.'],['90','Summed but forgot to divide by 9.'],['13.5','Averaged only the centre and one neighbour.']],s:['Sum: 8 × 9 + 18 = 72 + 18 = 90','Each weight is 1/9 → 90/9','Output: 10. The bright spike is smoothed out']},
+{t:'Noise variance',q:'A 2 × 2 box blur averages 4 independent noisy pixels. Each has noise variance 16. What is the standard deviation of the output noise?',o:[['2'],['4','That is the new variance (16/4). Std is its square root.'],['1','Divided the std by 4. Std divides by √4 = 2.'],['16','Averaging reduces noise.'],['8','Halved the variance; it is divided by N = 4.']],s:['σ² = 16 → σ = 4','Variance of the average: σ²/N = 16/4 = 4','Std: √4 = 2 (equivalently σ/√N = 4/2)']},
+{t:'Noise variance',q:'A 5 × 5 box blur averages 25 independent pixels, each with noise variance σ². What is the output noise variance?',o:[['σ²/25'],['σ²/5','σ/5 is the new std; the variance falls by 25.'],['σ/25','Mixed up std and variance.'],['σ²','Averaging independent noise reduces it.'],['25σ²','That is the variance of the sum, before dividing by 25.']],s:['Output = (1/25) Σ Xᵢ','Var of the sum: 25σ²','Scale by (1/25)² = 1/625','25σ²/625 = σ²/25; std = σ/5']},
+{t:'Fully connected layers',q:'A network takes a flattened 28 × 28 grayscale image, has a hidden layer of 128 neurons and 10 outputs, with biases everywhere. Total parameters?',o:[['101,770'],['101,632','Forgot the biases (128 + 10).'],['100,480','Counted only the first layer.'],['101,908','Counted the biases twice.'],['922','Added the neuron counts. Parameters are the connections.']],s:['Inputs: 28 × 28 = 784','Layer 1: 784 × 128 = 100,352 + 128 = 100,480','Layer 2: 128 × 10 = 1,280 + 10 = 1,290','Total: 101,770']},
+{t:'Fully connected layers',q:'A network has 100 inputs, hidden layers of 50 and 20, and 5 outputs, with biases. Total parameters?',o:[['6,175'],['6,100','Forgot the biases (50 + 20 + 5 = 75).'],['175','Only the biases.'],['6,275','Gave the input layer 100 biases; inputs have none.'],['5,050','Only the first layer.']],s:['100 × 50 + 50 = 5,050','50 × 20 + 20 = 1,020','20 × 5 + 5 = 105','Total: 6,175']},
+{t:'CNN vs dense',q:'A 16 × 16 × 1 input maps to 14 × 14 × 4, either by a conv with four 3 × 3 × 1 filters or by a fully connected layer. Ignoring biases, roughly how many times more weights does the dense layer need?',o:[['About 5,575'],['200,704','That is the dense weight count, not the ratio.'],['36','That is the conv weight count.'],['About 22,300','Divided by 9: forgot the conv has 4 filters (36 weights).'],['About 784','That is the number of outputs.']],s:['Dense: 256 inputs × 784 outputs = 200,704','Conv: 4 × 3 × 3 × 1 = 36','200,704 / 36 ≈ 5,575']},
+{t:'CNN vs dense',q:'Why does a conv layer need far fewer weights than a fully connected layer with the same input and output sizes?',o:[['Each output looks at a small patch, and the same filter is reused at every position'],['Conv layers have no biases','They do have biases, one per filter, and that would only save a few.'],['ReLU removes weights','Activations have no weights at all.'],['Pooling deletes parameters','Pooling is a separate layer with no parameters.'],['The output is smaller after convolution','Only slightly; it cannot explain a factor of thousands.']],s:['Local connectivity: each output connects to K·K·C_in inputs, not all of them','Weight sharing: those weights are reused at every spatial position','Together they cut the count by thousands']},
+{t:'CNN vs dense',q:'In a conv layer, what sets the depth (number of channels) of the output?',o:[['The number of filters'],['The number of input channels','That sets the depth of each filter, not the output.'],['The kernel size','Kernel size affects height/width and the weight count.'],['The stride','Stride changes height and width.'],['The padding','Padding changes height and width.']],s:['Each filter produces one feature map','Feature maps stack into channels','Output depth = number of filters = C_out']}
+];
+let rng=7;const rnd=()=>(rng=rng*16807%2147483647)/2147483647;
+Q.forEach(q=>{q.order=q.o.map((_,i)=>i);for(let i=q.order.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[q.order[i],q.order[j]]=[q.order[j],q.order[i]]}});
+let ans={},cur=0;
+try{ans=JSON.parse(localStorage.getItem('cnnQuizV1')||'{}')}catch(e){ans={}}
+const save=()=>{try{localStorage.setItem('cnnQuizV1',JSON.stringify(ans))}catch(e){}};
+function qRender(){
+ const q=Q[cur],a=ans[cur];
+ let h=`<div class="qtop"><span>Question ${cur+1} of ${Q.length}</span><span class="tag">${q.t}</span></div><p class="qq">${q.q}</p>`;
+ q.order.forEach((oi,pos)=>{let cl='';if(a!==undefined){if(oi===0)cl='ok';else if(oi===a)cl='no'}h+=`<button class="opt ${cl}" data-o="${oi}" ${a!==undefined?'disabled':''}><span class="L">${'ABCDE'[pos]}</span><span>${q.o[oi][0]}</span></button>`});
+ if(a!==undefined){
+  const ok=a===0,cp='ABCDE'[q.order.indexOf(0)];
+  h+=`<div class="fb ${ok?'ok':'no'}"><h4>${ok?'Correct!':'Not quite. The answer is '+cp+'.'}</h4><b>Step by step</b><ol>${q.s.map(x=>`<li>${x}</li>`).join('')}</ol><b>Why the other choices are wrong</b><ul>${q.order.filter(i=>i!==0).map(i=>`<li><b>${'ABCDE'[q.order.indexOf(i)]}. ${q.o[i][0]}</b>: ${q.o[i][1]}</li>`).join('')}</ul></div>`;
+ }
+ h+=`<div class="row" style="margin-top:16px;justify-content:space-between"><button id="qPrev" ${cur===0?'disabled':''}>← Previous</button><button class="pri" id="qNext">${cur===Q.length-1?'Back to first':'Next →'}</button></div>`;
+ $('qCard').innerHTML=h;
+ $('qCard').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ans[cur]=+b.dataset.o;save();qRender()});
+ $('qPrev').onclick=()=>{cur--;qRender()};$('qNext').onclick=()=>{cur=(cur+1)%Q.length;qRender()};
+ const done=Object.keys(ans).length,right=Object.values(ans).filter(v=>v===0).length;
+ $('qScore').textContent=`${right} / ${done}`;
+ $('qSub').textContent=done?`${Math.round(right/done*100)}% correct · ${Q.length-done} left`:`${Q.length} questions to go`;
+ $('qDots').innerHTML=Q.map((_,i)=>`<button class="${ans[i]===undefined?'':ans[i]===0?'ok':'no'} ${i===cur?'cur':''}" data-i="${i}" aria-label="Question ${i+1}">${i+1}</button>`).join('');
+ $('qDots').querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;qRender()});
+}
+$('qReset').onclick=()=>{ans={};cur=0;save();qRender()};
+qRender();
+}
+</script>
+</body>
+</html>

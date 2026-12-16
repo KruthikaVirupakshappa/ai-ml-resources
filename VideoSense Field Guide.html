@@ -1,0 +1,1157 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>VideoSense Field Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a lab-notebook column (~68ch) with a sticky chapter rail on wide screens; diagrams break out wider than the text. */
+:root {
+  --bg: #f3f6f7;
+  --surface: #ffffff;
+  --fg: #17212a;
+  --muted: #56646f;
+  --line: #d3dce1;
+  --accent: #0f766e;      /* teal: the "model" colour */
+  --accent-soft: #d5efec;
+  --warm: #c26a06;        /* amber: data / highlights */
+  --warm-soft: #fbead2;
+  --violet: #4b52c9;      /* third diagram colour */
+  --violet-soft: #e3e5fa;
+  --r: #d23a3a; --g: #23924a; --b: #2f63d6;
+  --code-bg: #e9eef1;
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Literata", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1418; --surface: #151f26; --fg: #e2e9ed; --muted: #95a4ae; --line: #2a3943;
+    --accent: #3cc7b6; --accent-soft: #133a37; --warm: #f0a23a; --warm-soft: #3a2a12;
+    --violet: #9aa0ff; --violet-soft: #23264a; --r: #f07272; --g: #5fd38a; --b: #79a4ff;
+    --code-bg: #1c2932; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1418; --surface: #151f26; --fg: #e2e9ed; --muted: #95a4ae; --line: #2a3943;
+  --accent: #3cc7b6; --accent-soft: #133a37; --warm: #f0a23a; --warm-soft: #3a2a12;
+  --violet: #9aa0ff; --violet-soft: #23264a; --r: #f07272; --g: #5fd38a; --b: #79a4ff;
+  --code-bg: #1c2932; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 1.06rem; line-height: 1.68;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 4rem;
+}
+.shell { max-width: 1180px; margin: 0 auto; display: grid; gap: 3rem; }
+@media (min-width: 1000px) { .shell { grid-template-columns: 210px minmax(0, 1fr); } }
+
+/* ---------- chapter rail ---------- */
+nav.rail { font-family: var(--font-display); font-size: .9rem; }
+nav.rail .inner { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 1.5rem); display: grid; gap: .15rem; padding-top: 2rem; }
+nav.rail .label { text-transform: uppercase; letter-spacing: .12em; font-size: .72rem; color: var(--muted); margin-bottom: .4rem; }
+nav.rail a { color: var(--muted); text-decoration: none; padding: .25rem .5rem; border-radius: 6px; display: grid; grid-template-columns: 1.6rem 1fr; }
+nav.rail a span { font-family: var(--font-mono); font-size: .75rem; color: var(--warm); padding-top: .12rem; }
+nav.rail a:hover, nav.rail a:focus-visible { color: var(--fg); background: var(--accent-soft); outline: none; }
+@media (max-width: 999px) {
+  nav.rail .inner { position: static; padding-top: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  nav.rail .label { grid-column: 1 / -1; }
+}
+
+main { min-width: 0; }
+.col { max-width: 68ch; }
+
+header.hero { padding-block: 2.5rem 1rem; }
+.kicker { font-family: var(--font-mono); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--warm); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.3rem, 6vw, 3.6rem); line-height: 1.02; letter-spacing: -.02em; margin: .5rem 0 1rem; text-wrap: balance; }
+.lede { font-size: 1.2rem; color: var(--muted); max-width: 60ch; }
+
+/* film-strip divider: the guide's one recurring motif */
+.strip { height: 22px; margin: 3.2rem 0 1.4rem; border-radius: 3px;
+  background:
+    radial-gradient(circle, var(--bg) 3.2px, transparent 3.6px) 0 3px / 18px 16px repeat-x,
+    radial-gradient(circle, var(--bg) 3.2px, transparent 3.6px) 0 15px / 18px 16px repeat-x,
+    var(--fg);
+  background-size: 18px 8px, 18px 8px, auto;
+  background-position: 4px 3px, 4px 12px, 0 0;
+  opacity: .85; }
+
+section { scroll-margin-top: 1.5rem; }
+h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.6rem, 3.6vw, 2.15rem); line-height: 1.12; letter-spacing: -.01em; margin: 0 0 .3rem; text-wrap: balance; }
+h2 .num { font-family: var(--font-mono); font-size: .9rem; font-weight: 600; color: var(--warm); display: block; letter-spacing: .06em; margin-bottom: .35rem; }
+h3 { font-family: var(--font-display); font-weight: 700; font-size: 1.22rem; margin: 2.2rem 0 .4rem; text-wrap: balance; }
+p { margin: .7rem 0; }
+.where { font-family: var(--font-mono); font-size: .8rem; color: var(--muted); margin-bottom: 1rem; }
+.where b { color: var(--accent); font-weight: 600; }
+code, .mono { font-family: var(--font-mono); font-size: .86em; }
+code { background: var(--code-bg); padding: .08em .35em; border-radius: 4px; }
+strong { font-weight: 600; }
+
+figure { margin: 1.6rem 0; }
+.diagram { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; overflow-x: auto; }
+.diagram svg { display: block; width: 100%; height: auto; min-width: 520px; }
+figcaption { font-size: .88rem; color: var(--muted); margin-top: .55rem; max-width: 68ch; font-style: italic; }
+
+/* svg vocabulary */
+svg text { font-family: var(--font-display); fill: var(--fg); }
+svg .t-sm { font-size: 12px; } svg .t-xs { font-size: 10.5px; } svg .t-md { font-size: 14px; } svg .t-lg { font-size: 17px; font-weight: 700; }
+svg .t-mono { font-family: var(--font-mono); font-size: 11px; }
+svg .t-muted { fill: var(--muted); }
+svg .t-acc { fill: var(--accent); } svg .t-warm { fill: var(--warm); }
+svg .box { fill: var(--surface); stroke: var(--line); stroke-width: 1.4; }
+svg .box-acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
+svg .box-warm { fill: var(--warm-soft); stroke: var(--warm); stroke-width: 1.4; }
+svg .box-vio { fill: var(--violet-soft); stroke: var(--violet); stroke-width: 1.4; }
+svg .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+svg .ln-acc { stroke: var(--accent); stroke-width: 2.2; fill: none; }
+svg .ln-warm { stroke: var(--warm); stroke-width: 2.2; fill: none; }
+svg .ln-vio { stroke: var(--violet); stroke-width: 2.2; fill: none; }
+svg .dash { stroke-dasharray: 5 4; }
+svg .grid { stroke: var(--line); stroke-width: 1; }
+svg .fill-acc { fill: var(--accent); } svg .fill-warm { fill: var(--warm); } svg .fill-vio { fill: var(--violet); }
+svg .fill-r { fill: var(--r); } svg .fill-g { fill: var(--g); } svg .fill-b { fill: var(--b); }
+svg .fill-muted { fill: var(--muted); } svg .fill-bg { fill: var(--bg); } svg .fill-surface { fill: var(--surface); }
+
+/* callouts */
+.note { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: .8rem 1rem; border-radius: 0 8px 8px 0; margin: 1.2rem 0; }
+.note.warm { border-color: var(--warm); background: var(--warm-soft); }
+.note .tag { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); display: block; margin-bottom: .15rem; }
+.note.warm .tag { color: var(--warm); }
+
+.two { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 1.2rem 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: .9rem 1rem; min-width: 0; }
+.card h4 { font-family: var(--font-display); margin: 0 0 .3rem; font-size: 1.02rem; }
+.card p { margin: .3rem 0; font-size: .96rem; }
+
+.formula { font-family: var(--font-mono); font-size: .95rem; background: var(--code-bg); border-radius: 8px; padding: .7rem 1rem; overflow-x: auto; white-space: pre; margin: 1rem 0; line-height: 1.6; }
+
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+th, td { text-align: left; padding: .55rem .75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-display); font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 500; }
+tr:last-child td { border-bottom: 0; }
+td.mono, th.mono { font-family: var(--font-mono); font-size: .84rem; font-variant-numeric: tabular-nums; }
+
+/* widgets */
+.widget { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; margin: 1.6rem 0; }
+.widget .wtitle { font-family: var(--font-display); font-weight: 700; display: flex; justify-content: space-between; gap: .6rem; flex-wrap: wrap; align-items: baseline; }
+.widget .wtitle small { font-family: var(--font-mono); font-weight: 400; color: var(--warm); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
+.controls { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: .8rem 0; font-family: var(--font-display); font-size: .92rem; }
+button { font-family: var(--font-display); font-size: .9rem; background: var(--accent); color: var(--surface); border: 0; border-radius: 7px; padding: .45rem .9rem; cursor: pointer; }
+button.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--warm); outline-offset: 2px; }
+input[type="range"] { accent-color: var(--accent); width: min(260px, 100%); }
+.readout { font-family: var(--font-mono); font-size: .86rem; color: var(--muted); }
+
+.conv-wrap { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; }
+.grid6, .grid3, .grid4 { display: grid; gap: 3px; font-family: var(--font-mono); font-size: .8rem; }
+.grid6 { grid-template-columns: repeat(6, 34px); }
+.grid3 { grid-template-columns: repeat(3, 34px); }
+.grid4 { grid-template-columns: repeat(4, 34px); }
+.cell { height: 34px; display: grid; place-items: center; border-radius: 4px; border: 2px solid transparent; font-variant-numeric: tabular-nums; }
+.cell.in { background: color-mix(in srgb, var(--fg) calc(var(--v) * 10%), var(--surface)); color: var(--fg); }
+.cell.in.bright { color: var(--surface); }
+.cell.k { background: var(--violet-soft); color: var(--violet); font-weight: 600; }
+.cell.out { background: var(--code-bg); color: var(--muted); }
+.cell.out.done { background: var(--accent-soft); color: var(--fg); font-weight: 600; }
+.cell.hl { border-color: var(--warm); }
+.cell.cur { border-color: var(--warm); background: var(--warm-soft); color: var(--fg); }
+.gridlabel { font-family: var(--font-display); font-size: .82rem; color: var(--muted); margin-bottom: .3rem; }
+.op { font-family: var(--font-display); font-size: 1.4rem; color: var(--muted); }
+.calc { font-family: var(--font-mono); font-size: .84rem; background: var(--code-bg); padding: .55rem .8rem; border-radius: 7px; margin-top: .8rem; overflow-x: auto; white-space: nowrap; }
+
+.bars { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; align-items: end; height: 150px; margin-top: .6rem; }
+.bar { background: var(--line); border-radius: 4px 4px 0 0; position: relative; min-height: 2px; transition: height .2s; }
+.bar.true { background: var(--accent); }
+.bar span { position: absolute; top: -1.35rem; left: 50%; transform: translateX(-50%); font-family: var(--font-mono); font-size: .68rem; color: var(--muted); white-space: nowrap; }
+.barlabels { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; font-family: var(--font-mono); font-size: .66rem; color: var(--muted); text-align: center; margin-top: .25rem; }
+
+.topk { display: grid; gap: .3rem; margin: .8rem 0; font-family: var(--font-mono); font-size: .85rem; }
+.topk .row { display: grid; grid-template-columns: 2rem 9rem 1fr 3.5rem; gap: .5rem; align-items: center; }
+.topk .meter { height: 12px; background: var(--line); border-radius: 6px; overflow: hidden; }
+.topk .meter i { display: block; height: 100%; background: var(--muted); }
+.topk .row.truth .meter i { background: var(--accent); }
+.topk .row.truth { color: var(--accent); font-weight: 600; }
+
+canvas { max-width: 100%; display: block; }
+.wheel-wrap { display: flex; gap: 1.4rem; flex-wrap: wrap; align-items: center; }
+
+.cam-demo { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+.cam-frame { aspect-ratio: 4 / 3; border-radius: 8px; position: relative; overflow: hidden; background: linear-gradient(var(--b) 0 55%, var(--warm-soft) 55%); max-width: 100%; }
+.cam-frame .person { position: absolute; width: 14%; height: 42%; left: 45%; top: 30%; background: var(--fg); border-radius: 40% 40% 10% 10%; }
+.cam-frame .heat { position: absolute; inset: 0; mix-blend-mode: normal; opacity: .62; }
+.cam-good .heat { background: radial-gradient(circle at 52% 50%, var(--r) 0, var(--warm) 14%, transparent 30%); }
+.cam-bad .heat { background: radial-gradient(ellipse at 50% 22%, var(--r) 0, var(--warm) 22%, transparent 48%); }
+.cam-cap { font-size: .88rem; color: var(--muted); margin-top: .4rem; }
+
+.map td:first-child { white-space: nowrap; font-family: var(--font-display); font-weight: 700; color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+</style>
+
+<div class="shell">
+<nav class="rail" aria-label="Chapters">
+  <div class="inner">
+    <div class="label">Chapters</div>
+    <a href="#map"><span>00</span>The big picture</a>
+    <a href="#numbers"><span>01</span>Images &amp; video as numbers</a>
+    <a href="#learn"><span>02</span>How a network learns</a>
+    <a href="#conv"><span>03</span>Convolution</a>
+    <a href="#c3d"><span>04</span>3D CNNs &amp; C3D</a>
+    <a href="#transfer"><span>05</span>Transfer learning</a>
+    <a href="#flow"><span>06</span>Optical flow</a>
+    <a href="#siamese"><span>07</span>Siamese networks</a>
+    <a href="#fusion"><span>08</span>Two-stream fusion</a>
+    <a href="#eval"><span>09</span>Evaluation &amp; explaining</a>
+    <a href="#notebook"><span>10</span>Your notebook, decoded</a>
+  </div>
+</nav>
+
+<main>
+<header class="hero col">
+  <div class="kicker">DATA 255 · Extra Credit HW3 · a beginner's guide</div>
+  <h1>VideoSense Field Guide</h1>
+  <p class="lede">Your Colab notebook is teaching a computer to recognise human actions in video clips. This guide explains every idea it uses, one picture at a time, starting from pixels and finishing with heat-maps of where the model is looking.</p>
+</header>
+
+<!-- ===================================================== 00 -->
+<div class="strip" aria-hidden="true"></div>
+<section id="map">
+  <div class="col">
+    <h2><span class="num">00</span>The big picture</h2>
+    <p>The dataset is <strong>UCF101</strong>: 13,320 short YouTube clips of people doing 101 different actions, such as basketball, push-ups or archery. Your notebook uses a <strong>mini version with 10 actions</strong> so that training finishes in minutes instead of days.</p>
+    <p>The homework asks four questions about these clips, and each part answers one of them:</p>
+  </div>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 900 290" role="img" aria-label="Pipeline: raw video goes to Part 1 preprocessing, then to three models in Parts 2, 3 and 4, and all models are evaluated in Part 5.">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-muted"/></marker></defs>
+        <rect x="10" y="112" width="120" height="66" rx="8" class="box"/>
+        <text x="70" y="140" text-anchor="middle" class="t-md">Raw video</text>
+        <text x="70" y="160" text-anchor="middle" class="t-mono t-muted">v_PushUps_g01.avi</text>
+        <rect x="170" y="82" width="160" height="126" rx="8" class="box-warm"/>
+        <text x="250" y="108" text-anchor="middle" class="t-lg">Part 1</text>
+        <text x="250" y="128" text-anchor="middle" class="t-sm">Preprocess</text>
+        <text x="250" y="156" text-anchor="middle" class="t-sm t-muted">16 RGB frames</text>
+        <text x="250" y="176" text-anchor="middle" class="t-sm t-muted">+ optical flow</text>
+        <text x="250" y="196" text-anchor="middle" class="t-sm t-muted">(motion arrows)</text>
+        <rect x="380" y="10" width="220" height="74" rx="8" class="box-acc"/>
+        <text x="490" y="36" text-anchor="middle" class="t-lg">Part 2 · 3D CNN</text>
+        <text x="490" y="58" text-anchor="middle" class="t-sm">"Which action is this?"</text>
+        <text x="490" y="75" text-anchor="middle" class="t-xs t-muted">C3D from scratch vs pretrained R(2+1)D</text>
+        <rect x="380" y="108" width="220" height="74" rx="8" class="box-acc"/>
+        <text x="490" y="134" text-anchor="middle" class="t-lg">Part 3 · Siamese</text>
+        <text x="490" y="156" text-anchor="middle" class="t-sm">"Are these two the same action?"</text>
+        <text x="490" y="173" text-anchor="middle" class="t-xs t-muted">learn from 1 or 5 examples</text>
+        <rect x="380" y="206" width="220" height="74" rx="8" class="box-acc"/>
+        <text x="490" y="232" text-anchor="middle" class="t-lg">Part 4 · Two-stream</text>
+        <text x="490" y="254" text-anchor="middle" class="t-sm">"Does adding motion help?"</text>
+        <text x="490" y="271" text-anchor="middle" class="t-xs t-muted">RGB stream + flow stream, fused</text>
+        <rect x="650" y="82" width="240" height="126" rx="8" class="box-vio"/>
+        <text x="770" y="108" text-anchor="middle" class="t-lg">Part 5 · Evaluate</text>
+        <text x="770" y="134" text-anchor="middle" class="t-sm">"What did they learn,</text>
+        <text x="770" y="151" text-anchor="middle" class="t-sm">and where do they look?"</text>
+        <text x="770" y="178" text-anchor="middle" class="t-xs t-muted">accuracy · confusion matrix</text>
+        <text x="770" y="194" text-anchor="middle" class="t-xs t-muted">t-SNE · Grad-CAM</text>
+        <path d="M130 145 H166" class="ln" marker-end="url(#ar)"/>
+        <path d="M330 130 C355 110 355 60 376 50" class="ln" marker-end="url(#ar)"/>
+        <path d="M330 145 H376" class="ln" marker-end="url(#ar)"/>
+        <path d="M330 160 C355 180 355 230 376 240" class="ln" marker-end="url(#ar)"/>
+        <path d="M600 47 C625 50 625 110 646 118" class="ln" marker-end="url(#ar)"/>
+        <path d="M600 145 H646" class="ln" marker-end="url(#ar)"/>
+        <path d="M600 243 C625 240 625 180 646 172" class="ln" marker-end="url(#ar)"/>
+      </svg>
+    </div>
+    <figcaption>The whole homework on one page. Orange is data, teal is models, violet is analysis. The chapters below explain each box from the ground up.</figcaption>
+  </figure>
+  <div class="col">
+    <div class="note"><span class="tag">How to read this guide</span>Chapters 01–03 are foundations that every part depends on. After that, each chapter matches a part of the homework. Grey labels like <span class="mono">Part 2 · train_3dcnn.py</span> tell you where the idea appears in your code.</div>
+  </div>
+</section>
+
+<!-- ===================================================== 01 -->
+<div class="strip" aria-hidden="true"></div>
+<section id="numbers">
+  <div class="col">
+    <h2><span class="num">01</span>Images and video are just numbers</h2>
+    <div class="where">used everywhere · first appears in <b>utils/dataset.py</b></div>
+    <p>A computer can't "see" a picture. It sees a grid of numbers. Each little square is a <strong>pixel</strong>, and its number says how bright it is, from 0 (black) to 255 (white).</p>
+    <p>A colour image stores <strong>three</strong> of these grids, one each for red, green and blue. These grids are called <strong>channels</strong>. Every pixel is the mix of its three channel values.</p>
+  </div>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 860 250" role="img" aria-label="A grayscale image is a grid of numbers; a colour image stacks three grids for red, green and blue.">
+        <text x="20" y="22" class="t-md">A 5×5 grayscale image…</text>
+        <g transform="translate(20,36)">
+          <!-- 5x5 grid with values -->
+          <g id="pix"></g>
+        </g>
+        <text x="330" y="22" class="t-md">…a colour image is 3 stacked grids</text>
+        <g transform="translate(380,60)">
+          <rect x="60" y="0" width="150" height="150" class="fill-b" opacity=".85"/>
+          <rect x="30" y="18" width="150" height="150" class="fill-g" opacity=".85"/>
+          <rect x="0" y="36" width="150" height="150" class="fill-r" opacity=".85"/>
+          <text x="75" y="115" text-anchor="middle" class="t-lg" style="fill:#fff">R</text>
+          <text x="195" y="40" text-anchor="middle" class="t-lg" style="fill:#fff">B</text>
+          <text x="165" y="58" text-anchor="middle" class="t-lg" style="fill:#fff">G</text>
+        </g>
+        <text x="640" y="110" class="t-md">shape:</text>
+        <text x="640" y="134" class="t-mono t-acc" style="font-size:15px">(H, W, 3)</text>
+        <text x="640" y="160" class="t-sm t-muted">height × width × channels</text>
+        <text x="640" y="182" class="t-sm t-muted">a UCF101 frame: 240 × 320 × 3</text>
+      </svg>
+    </div>
+    <figcaption>Left: brighter squares have bigger numbers. Right: in colour, every pixel position holds three numbers.</figcaption>
+  </figure>
+  <div class="col">
+    <h3>A video adds a fourth direction: time</h3>
+    <p>A video is a stack of images, one per moment. UCF101 clips run at 25 frames per second, so a 7-second clip has about 180 frames. Your code doesn't use all of them. It picks <strong>16 frames spread evenly through the clip</strong> and shrinks each to 112×112 pixels.</p>
+  </div>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 860 270" role="img" aria-label="Sixteen frames stacked along a time axis form a video tensor of shape channels by time by height by width.">
+        <g id="stack" transform="translate(40,60)"></g>
+        <path d="M40 240 L400 120" class="ln-warm" marker-end="url(#ar2)"/>
+        <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fill-warm"/></marker></defs>
+        <text x="300" y="185" class="t-md t-warm">T = time (16 frames)</text>
+        <text x="20" y="40" class="t-sm t-muted">H = 112 ↕   W = 112 ↔</text>
+        <text x="520" y="80" class="t-md">What PyTorch receives:</text>
+        <text x="520" y="112" class="t-mono t-acc" style="font-size:16px">(B, C, T, H, W)</text>
+        <text x="520" y="138" class="t-mono t-muted" style="font-size:13px">(16, 3, 16, 112, 112)</text>
+        <text x="520" y="168" class="t-sm t-muted">B = batch: 16 clips processed together</text>
+        <text x="520" y="188" class="t-sm t-muted">C = channels: 3 for RGB, 2 for flow</text>
+        <text x="520" y="208" class="t-sm t-muted">T, H, W = time, height, width</text>
+      </svg>
+    </div>
+    <figcaption>One clip becomes a 4-dimensional block of numbers: 3 × 16 × 112 × 112 ≈ 600,000 values. A <strong>tensor</strong> is simply the name for an array of numbers with any number of dimensions.</figcaption>
+  </figure>
+  <div class="col">
+    <div class="note warm"><span class="tag">Why only 16 frames? (Reflection Q1)</span>Networks need every input to have the same shape, so a 3-second clip and a 10-second clip must both become exactly 16 frames. The cost is that fast events can fall <em>between</em> the frames we keep. Your code softens this in two ways. During training, the 16 frames are picked at slightly random positions (temporal jitter). At test time, the TTA step averages over several different picks.</div>
+    <h3>Normalisation and augmentation</h3>
+    <p>Before the numbers reach the network, two more things happen:</p>
+    <div class="two">
+      <div class="card"><h4>Normalise</h4><p>The 0–255 values are scaled to 0–1, then shifted so each channel averages about 0. This is the <code>normalize_video</code> step. Networks learn faster when inputs are centred around zero.</p></div>
+      <div class="card"><h4>Augment (training only)</h4><p>Each time a clip is used, a random 112×112 window is cut out and the clip is sometimes mirrored left to right. The model sees slightly different versions, so it can't just memorise exact pixels.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 02 -->
+<div class="strip" aria-hidden="true"></div>
+<section id="learn">
+  <div class="col">
+    <h2><span class="num">02</span>How a network learns</h2>
+    <div class="where">Part 2–4 · <b>utils/train_utils.py</b> (run_epoch)</div>
+    <p>A neural network is a very large formula with millions of adjustable numbers called <strong>weights</strong>. A clip goes in and 10 scores come out, one per action. At first the weights are random, so the scores are nonsense. <strong>Training</strong> means nudging the weights, over and over, until the right action gets the highest score.</p>
+  </div>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 860 230" role="img" aria-label="The training loop: forward pass, compute loss, backward pass to compute gradients, update weights, and repeat.">
+        <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fill-acc"/></marker></defs>
+        <rect x="20" y="70" width="170" height="80" rx="10" class="box-acc"/>
+        <text x="105" y="100" text-anchor="middle" class="t-lg">1 · Forward</text>
+        <text x="105" y="122" text-anchor="middle" class="t-sm">clips → model → scores</text>
+        <text x="105" y="139" text-anchor="middle" class="t-xs t-muted">"I think PushUps: 0.6"</text>
+        <rect x="235" y="70" width="170" height="80" rx="10" class="box-warm"/>
+        <text x="320" y="100" text-anchor="middle" class="t-lg">2 · Loss</text>
+        <text x="320" y="122" text-anchor="middle" class="t-sm">how wrong was it?</text>
+        <text x="320" y="139" text-anchor="middle" class="t-xs t-muted">one number; lower = better</text>
+        <rect x="450" y="70" width="170" height="80" rx="10" class="box-vio"/>
+        <text x="535" y="100" text-anchor="middle" class="t-lg">3 · Backward</text>
+        <text x="535" y="122" text-anchor="middle" class="t-sm">blame each weight</text>
+        <text x="535" y="139" text-anchor="middle" class="t-xs t-muted">gradients via backpropagation</text>
+        <rect x="665" y="70" width="170" height="80" rx="10" class="box-acc"/>
+        <text x="750" y="100" text-anchor="middle" class="t-lg">4 · Update</text>
+        <text x="750" y="122" text-anchor="middle" class="t-sm">nudge weights a little</text>
+        <text x="750" y="139" text-anchor="middle" class="t-xs t-muted">optimizer (Adam), step = lr</text>
+        <path d="M190 110 H231" class="ln-acc" marker-end="url(#ar3)"/>
+        <path d="M405 110 H446" class="ln-acc" marker-end="url(#ar3)"/>
+        <path d="M620 110 H661" class="ln-acc" marker-end="url(#ar3)"/>
+        <path d="M750 150 C750 210 105 210 105 154" class="ln-acc dash" marker-end="url(#ar3)"/>
+        <text x="430" y="203" text-anchor="middle" class="t-sm t-acc">repeat for every batch of 16 clips · one pass over all clips = 1 epoch</text>
+        <text x="430" y="40" text-anchor="middle" class="t-sm t-muted">In Colab you see:  Epoch 5/30 | Loss: 1.42 | Train Acc: 0.55 | Val Top-1: 0.48</text>
+      </svg>
+    </div>
+    <figcaption>This loop is the heart of every training script. "30 epochs" means the model sees every training clip 30 times.</figcaption>
+  </figure>
+  <div class="col">
+    <h3>The words in that loop</h3>
+    <div class="two">
+      <div class="card"><h4>Loss (cross-entropy)</h4><p>The network turns its 10 scores into probabilities with <strong>softmax</strong>. Cross-entropy is −log(probability given to the correct class). If the right answer gets 0.9, the loss is about 0.1. If it gets 0.1, the loss is about 2.3.</p></div>
+      <div class="card"><h4>Gradient</h4><p>For every weight, the gradient says which direction to move it to make the loss smaller, and how strongly. <strong>Backpropagation</strong> computes all of them at once.</p></div>
+      <div class="card"><h4>Learning rate &amp; scheduler</h4><p>The learning rate is the step size. <strong>Cosine annealing</strong> starts with bigger steps and smoothly shrinks them, so training settles at the end.</p></div>
+      <div class="card"><h4>Train vs. validation</h4><p>The model learns from the <em>train</em> clips. It's graded on <em>test</em> clips it has never seen, which is the only honest measure of what it learned.</p></div>
+    </div>
+
+    <h3>Overfitting: memorising instead of learning</h3>
+    <p>A model with millions of weights can simply memorise ~950 training clips. When that happens, training accuracy keeps climbing while test accuracy stalls. This is the most important pattern to watch for in your training-curve plots.</p>
+  </div>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 700 250" role="img" aria-label="Training accuracy rises close to 100 percent while validation accuracy flattens around 60 percent, leaving a gap that indicates overfitting.">
+        <line x1="60" y1="210" x2="660" y2="210" class="ln"/>
+        <line x1="60" y1="20" x2="60" y2="210" class="ln"/>
+        <line x1="60" y1="20" x2="660" y2="20" class="grid dash"/>
+        <line x1="60" y1="115" x2="660" y2="115" class="grid dash"/>
+        <text x="52" y="24" text-anchor="end" class="t-xs t-muted">100%</text>
+        <text x="52" y="119" text-anchor="end" class="t-xs t-muted">50%</text>
+        <text x="52" y="214" text-anchor="end" class="t-xs t-muted">0%</text>
+        <text x="360" y="240" text-anchor="middle" class="t-sm t-muted">epochs →</text>
+        <polyline points="60,195 120,160 180,122 240,92 300,70 360,55 420,44 480,36 540,31 600,28 660,26" class="ln-acc"/>
+        <polyline points="60,198 120,170 180,140 240,118 300,104 360,97 420,94 480,93 540,92 600,93 660,92" class="ln-warm"/>
+        <text x="600" y="20" class="t-sm t-acc" text-anchor="end">train accuracy</text>
+        <text x="660" y="84" class="t-sm t-warm" text-anchor="end">test accuracy</text>
+        <path d="M630 30 V88" class="ln dash"/>
+        <text x="622" y="62" text-anchor="end" class="t-xs t-muted">the gap = overfitting</text>
+      </svg>
+    </div>
+    <figcaption>A typical C3D-from-scratch curve. The remedies used in your code are data augmentation, dropout, weight decay and label smoothing (below).</figcaption>
+  </figure>
+  <div class="col">
+    <h3>Label smoothing</h3>
+    <p>Normally the target says "100% PushUps, 0% everything else", which pushes the model to be extremely confident. <strong>Label smoothing</strong> with ε = 0.1 softens the target to "91% PushUps, 1% each for the other 9 classes". That small doubt makes the model less overconfident, and it usually generalises better. Exercise 8 compares ε = 0, 0.1 and 0.2.</p>
+  </div>
+  <div class="widget" id="ls-widget">
+    <div class="wtitle">Try it: the training target for a PushUps clip <small>interactive</small></div>
+    <div class="controls">
+      <label for="ls">ε (label smoothing)</label>
+      <input type="range" id="ls" min="0" max="0.3" step="0.05" value="0.1">
+      <span class="readout" id="ls-out">ε = 0.10</span>
+    </div>
+    <div class="bars" id="ls-bars"></div>
+    <div class="barlabels"><span>Archery</span><span>Baby</span><span>Basket</span><span>Fencing</span><span>Hand</span><span>PullUps</span><span>PushUps</span><span>Surfing</span><span>Walk</span><span>YoYo</span></div>
+  </div>
+  <div class="col">
+    <h3>Top-1 vs. top-5 accuracy</h3>
+    <p><strong>Top-1</strong>: is the model's single best guess correct? <strong>Top-5</strong>: is the correct answer anywhere in its five highest-scoring guesses? Top-5 is more forgiving. It shows whether the model is "close" even when it's wrong.</p>
+  </div>
+  <div class="widget">
+    <div class="wtitle">Example: the model's ranked guesses for one PullUps clip</div>
+    <div class="topk">
+      <div class="row"><span>#1</span><span>PushUps</span><div class="meter"><i style="width:46%"></i></div><span>0.46</span></div>
+      <div class="row"><span>#2</span><span>BabyCrawling</span><div class="meter"><i style="width:21%"></i></div><span>0.21</span></div>
+      <div class="row truth"><span>#3</span><span>PullUps ✓</span><div class="meter"><i style="width:17%"></i></div><span>0.17</span></div>
+      <div class="row"><span>#4</span><span>HandstandWalk</span><div class="meter"><i style="width:8%"></i></div><span>0.08</span></div>
+      <div class="row"><span>#5</span><span>Fencing</span><div class="meter"><i style="width:4%"></i></div><span>0.04</span></div>
+    </div>
+    <p class="readout">Top-1: wrong (it guessed PushUps). Top-5: correct (PullUps is ranked #3).</p>
+  </div>
+</section>
+
+<!-- ===================================================== 03 -->
+<div class="strip" aria-hidden="true"></div>
+<section id="conv">
+  <div class="col">
+    <h2><span class="num">03</span>Convolution: the pattern detector</h2>
+    <div class="where">foundation for Parts 2–5 · <b>models/cnn3d.py</b></div>
+    <p>A fully connected network would wire every one of the 600,000 input numbers to every neuron. That's far too many weights, and it ignores the fact that nearby pixels belong together. A <strong>convolutional neural network (CNN)</strong> instead uses a small <strong>kernel</strong> (also called a filter): a 3×3 window of weights that slides across the image. At each position it multiplies the window by the pixels under it and adds everything up.</p>
+    <p>The same 9 weights are reused at every position, which is called <strong>weight sharing</strong>. So a kernel that learns to detect a vertical edge finds vertical edges <em>anywhere</em> in the image.</p>
+  </div>
+  <div class="widget" id="conv-widget">
+    <div class="wtitle">Try it: slide a vertical-edge kernel across an image <small>interactive</small></div>
+    <div class="conv-wrap">
+      <div><div class="gridlabel">input image (dark | bright)</div><div class="grid6" id="g-in"></div></div>
+      <div class="op">✱</div>
+      <div><div class="gridlabel">kernel</div><div class="grid3" id="g-k"></div></div>
+      <div class="op">=</div>
+      <div><div class="gridlabel">feature map</div><div class="grid4" id="g-out"></div></div>
+    </div>
+    <div class="calc" id="conv-calc">Press "Next step" to place the kernel.</div>
+    <div class="controls">
+      <button type="button" id="conv-next">Next step</button>
+      <button type="button" class="ghost" id="conv-all">Fill all</button>
+      <button type="button" class="ghost" id="conv-reset">Reset</button>
+    </div>
+    <p class="readout">The feature map is large exactly where dark meets bright. The kernel has "found" the edge. A real network learns its kernel values during training instead of having them hand-picked.</p>
+  </div>
+  <div class="col">
+    <h3>Channels, filters and feature maps</h3>
+    <p>One layer uses many kernels at once. C3D's first layer has 64, and each produces its own feature map, so 64 feature maps become 64 channels for the next layer. Early layers find edges and colours. Middle layers combine those into textures and parts. Deep layers respond to whole objects and actions.</p>
+    <h3>Pooling: shrink and keep the strongest</h3>
+    <p><strong>Max pooling</strong> splits a feature map into 2×2 blocks and keeps only the largest value in each. The map gets 4× smaller and cheaper to process, and small shifts in position stop mattering.</p>
+  </div>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 640 190" role="img" aria-label="Max pooling: a 4 by 4 grid becomes a 2 by 2 grid by keeping the largest value in each 2 by 2 block.">
+        <g transform="translate(30,20)" class="t-mono">
+          <rect x="0" y="0" width="70" height="70" class="box-acc"/><rect x="70" y="0" width="70" height="70" class="box-warm"/>
+          <rect x="0" y="70" width="70" height="70" class="box-vio"/><rect x="70" y="70" width="70" height="70" class="box"/>
+          <g class="grid"><line x1="35" y1="0" x2="35" y2="140"/><line x1="105" y1="0" x2="105" y2="140"/><line x1="0" y1="35" x2="140" y2="35"/><line x1="0" y1="105" x2="140" y2="105"/></g>
+          <text x="17" y="22" text-anchor="middle">1</text><text x="52" y="22" text-anchor="middle" font-weight="700">7</text><text x="87" y="22" text-anchor="middle">2</text><text x="122" y="22" text-anchor="middle">0</text>
+          <text x="17" y="57" text-anchor="middle">3</text><text x="52" y="57" text-anchor="middle">4</text><text x="87" y="57" text-anchor="middle" font-weight="700">5</text><text x="122" y="57" text-anchor="middle">1</text>
+          <text x="17" y="92" text-anchor="middle">0</text><text x="52" y="92" text-anchor="middle">2</text><text x="87" y="92" text-anchor="middle">1</text><text x="122" y="92" text-anchor="middle">3</text>
+          <text x="17" y="127" text-anchor="middle" font-weight="700">6</text><text x="52" y="127" text-anchor="middle">1</text><text x="87" y="127" text-anchor="middle" font-weight="700">8</text><text x="122" y="127" text-anchor="middle">2</text>
+        </g>
+        <path d="M200 90 H290" class="ln" marker-end="url(#ar)"/>
+        <text x="245" y="80" text-anchor="middle" class="t-sm t-muted">max pool 2×2</text>
+        <g transform="translate(320,40)" class="t-mono">
+          <rect x="0" y="0" width="50" height="50" class="box-acc"/><rect x="50" y="0" width="50" height="50" class="box-warm"/>
+          <rect x="0" y="50" width="50" height="50" class="box-vio"/><rect x="50" y="50" width="50" height="50" class="box"/>
+          <text x="25" y="30" text-anchor="middle" style="font-size:15px">7</text><text x="75" y="30" text-anchor="middle" style="font-size:15px">5</text>
+          <text x="25" y="80" text-anchor="middle" style="font-size:15px">6</text><text x="75" y="80" text-anchor="middle" style="font-size:15px">8</text>
+        </g>
+        <text x="470" y="80" class="t-sm">4×4 → 2×2</text>
+        <text x="470" y="100" class="t-sm t-muted">a quarter of the size,</text>
+        <text x="470" y="118" class="t-sm t-muted">the strongest signal kept</text>
+      </svg>
+    </div>
+  </figure>
+  <div class="col">
+    <h3>Receptive field</h3>
+    <p>A neuron's <strong>receptive field</strong> is the patch of the original input it can "see". One 3×3 kernel sees 3 pixels across. Stack another 3×3 layer on top and it sees 5. Add pooling and it grows much faster. Deep neurons end up seeing almost the whole image, which is how they recognise whole objects. Reflection Q11 asks you to compute this in the <em>time</em> direction for C3D. Chapter 04 shows the answer.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 04 -->
+<div class="strip" aria-hidden="true"></div>
+<section id="c3d">
+  <div class="col">
+    <h2><span class="num">04</span>3D CNNs and the C3D network</h2>
+    <div class="where">Part 2 · <b>models/cnn3d.py</b> · <b>train_3dcnn.py</b></div>
+    <p>A normal (2D) CNN looks at one frame at a time, so it can't tell "raising an arm" from "lowering an arm". Both contain the same arm. The fix is simple: make the kernel a <strong>cube</strong> of 3 frames × 3 rows × 3 columns. It now slides through time as well as across the image, so a single kernel can detect "this edge moved to the right".</p>
+  </div>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 820 230" role="img" aria-label="A 2D kernel covers a 3 by 3 patch of one frame. A 3D kernel is a cube covering a 3 by 3 patch across 3 consecutive frames.">
+        <text x="150" y="24" text-anchor="middle" class="t-md">2D kernel: one frame</text>
+        <rect x="70" y="50" width="160" height="140" class="box"/>
+        <rect x="120" y="90" width="48" height="48" class="box-vio"/>
+        <text x="144" y="119" text-anchor="middle" class="t-mono">3×3</text>
+        <text x="150" y="214" text-anchor="middle" class="t-sm t-muted">sees shape, not motion</text>
+        <text x="560" y="24" text-anchor="middle" class="t-md">3D kernel: three frames at once</text>
+        <g transform="translate(430,40)">
+          <rect x="60" y="0" width="160" height="140" class="box" opacity=".9"/>
+          <rect x="30" y="15" width="160" height="140" class="box" opacity=".95"/>
+          <rect x="0" y="30" width="160" height="140" class="box"/>
+          <!-- cube spanning frames -->
+          <polygon points="60,70 108,70 168,40 120,40" class="box-vio" opacity=".9"/>
+          <polygon points="108,70 108,118 168,88 168,40" class="box-vio" opacity=".75"/>
+          <rect x="60" y="70" width="48" height="48" class="box-vio"/>
+          <text x="84" y="99" text-anchor="middle" class="t-mono">3×3×3</text>
+          <text x="40" y="196" class="t-sm t-warm">t</text><text x="70" y="181" class="t-sm t-warm">t+1</text><text x="104" y="166" class="t-sm t-warm">t+2</text>
+        </g>
+        <text x="560" y="224" text-anchor="middle" class="t-sm t-muted">sees how the shape changes over time → motion</text>
+      </svg>
+    </div>
+    <figcaption>The 3D kernel is the core idea of Part 2. The input tensor is (B, C, T, H, W), and <code>nn.Conv3d</code> slides along T, H and W together.</figcaption>
+  </figure>
+  <div class="col">
+    <h3>The C3D network, layer by layer</h3>
+    <p>C3D (Tran et al., 2015) stacks 8 of these 3×3×3 convolution layers with 5 max-pooling layers in between, then 3 fully connected layers that produce the 10 scores. Watch the block shrink. Each pooling halves the height and width, and (from pool2 on) also halves the time dimension, while the number of channels grows.</p>
+  </div>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 900 270" role="img" aria-label="C3D shape trace: input 3 by 16 by 112 by 112 shrinks through five pooling stages to 512 by 1 by 3 by 3, then fully connected layers output 10 class scores.">
+        <g id="c3d-blocks"></g>
+        <text x="450" y="262" text-anchor="middle" class="t-sm t-muted">block width ∝ time T · block height ∝ height/width · label = channels × T × H × W</text>
+      </svg>
+    </div>
+    <figcaption>Exactly what <code>python -m models.cnn3d</code> prints. Pool1 only shrinks space (1×2×2), so the network keeps all 16 time steps a little longer.</figcaption>
+  </figure>
+  <div class="col">
+    <div class="two">
+      <div class="card"><h4>ReLU</h4><p>After each convolution, negative values are set to 0. This simple bend (a "non-linearity") is what lets stacked layers learn complicated patterns instead of one big linear formula.</p></div>
+      <div class="card"><h4>Batch normalisation</h4><p>Re-centres each layer's outputs to mean 0 and spread 1, using statistics from the current batch. It makes deep networks train much more stably. Your C3D adds it after every conv.</p></div>
+      <div class="card"><h4>Dropout</h4><p>During training, half the neurons in the big fully connected layers are randomly switched off at each step, so the network can't rely on any single one. This fights overfitting.</p></div>
+      <div class="card"><h4>Embedding</h4><p>The 4096 numbers after the first fully connected layer (fc6) are a compact "summary" of the clip. Part 5 visualises these with t-SNE.</p></div>
+    </div>
+    <div class="note warm"><span class="tag">Reflection Q11 in one picture</span>Tracing the receptive field through time, layer by layer: 3 → 3 → 5 → 6 → 10 → 14 → 16 → 24 → 32 → 36 → 52 → 68 → <strong>76 frames</strong>. That's more than the 16-frame input, so each final neuron can see the whole clip. But by pool5, time has been squeezed to a single step, so fine detail about <em>order</em> ("sit down" vs. "stand up") has to survive inside the channels.</div>
+    <div class="note"><span class="tag">Reflection Q13: tiny batches</span>Batch norm estimates its mean and spread from the current batch. With only 2 clips per batch, those estimates are noisy, because frames inside one clip are very similar to each other. Group normalisation avoids the problem by computing the statistics per clip.</div>
+  </div>
+</section>
+
+<!-- ===================================================== 05 -->
+<div class="strip" aria-hidden="true"></div>
+<section id="transfer">
+  <div class="col">
+    <h2><span class="num">05</span>Transfer learning with R(2+1)D</h2>
+    <div class="where">Part 2, Ex. 9–10 · <b>build_r2plus1d_18</b> in models/cnn3d.py</div>
+    <p>Training C3D from scratch on ~950 clips is hard: 63 million weights, and very little data. <strong>Transfer learning</strong> borrows a network that already learned to understand video on a huge dataset. Here that's <strong>Kinetics-400</strong>: about 240,000 clips of 400 actions. Its early and middle layers already detect edges, motion and body parts, and those skills carry over to UCF101.</p>
+  </div>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 860 200" role="img" aria-label="A pretrained backbone is frozen; only a small new classifier head with about five thousand weights is trained.">
+        <rect x="20" y="50" width="120" height="70" rx="8" class="box-warm"/>
+        <text x="80" y="82" text-anchor="middle" class="t-md">your clip</text>
+        <text x="80" y="102" text-anchor="middle" class="t-xs t-muted">3×16×112×112</text>
+        <path d="M140 85 H176" class="ln" marker-end="url(#ar)"/>
+        <rect x="180" y="30" width="430" height="110" rx="10" class="box"/>
+        <g class="fill-muted" opacity=".35">
+          <rect x="200" y="50" width="70" height="70" rx="5"/><rect x="285" y="55" width="70" height="60" rx="5"/><rect x="370" y="60" width="70" height="50" rx="5"/><rect x="455" y="65" width="70" height="40" rx="5"/><rect x="540" y="70" width="50" height="30" rx="5"/>
+        </g>
+        <text x="395" y="22" text-anchor="middle" class="t-md">R(2+1)D-18 backbone, pretrained on Kinetics-400</text>
+        <rect x="333" y="150" width="124" height="26" rx="13" class="box-vio"/>
+        <text x="395" y="168" text-anchor="middle" class="t-sm">FROZEN · not updated</text>
+        <path d="M610 85 H646" class="ln" marker-end="url(#ar)"/>
+        <rect x="650" y="50" width="190" height="70" rx="8" class="box-acc"/>
+        <text x="745" y="80" text-anchor="middle" class="t-md">new head: 512 → 10</text>
+        <text x="745" y="100" text-anchor="middle" class="t-xs">the only part trained (5,130 weights)</text>
+      </svg>
+    </div>
+    <figcaption>"Fine-tune only the classifier head" means the 31 million borrowed weights stay fixed, and you train just one small layer that maps their 512-number summary to your 10 actions.</figcaption>
+  </figure>
+  <div class="col">
+    <h3>What the (2+1)D trick is</h3>
+    <p>R(2+1)D splits every 3×3×3 cube kernel into two simpler steps: a flat <strong>1×3×3</strong> kernel that looks at space, then a thin <strong>3×1×1</strong> kernel that looks only along time. There's an extra ReLU between the two steps, which gives the network more non-linearity for a similar number of weights. It also adds <em>residual connections</em>, shortcuts that let very deep networks train easily.</p>
+  </div>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 800 190" role="img" aria-label="A 3 by 3 by 3 kernel is factorised into a 1 by 3 by 3 spatial kernel followed by a 3 by 1 by 1 temporal kernel.">
+        <g transform="translate(60,40)">
+          <polygon points="0,40 90,40 120,10 30,10" class="box-vio"/><polygon points="90,40 90,130 120,100 120,10" class="box-vio" opacity=".7"/><rect x="0" y="40" width="90" height="90" class="box-vio"/>
+          <text x="45" y="92" text-anchor="middle" class="t-mono" style="font-size:13px">3×3×3</text>
+          <text x="60" y="160" text-anchor="middle" class="t-sm t-muted">C3D: space + time together</text>
+        </g>
+        <text x="250" y="105" class="t-lg t-muted">≈</text>
+        <g transform="translate(320,40)">
+          <polygon points="0,40 90,40 102,28 12,28" class="box-acc"/><polygon points="90,40 90,130 102,118 102,28" class="box-acc" opacity=".7"/><rect x="0" y="40" width="90" height="90" class="box-acc"/>
+          <text x="45" y="92" text-anchor="middle" class="t-mono" style="font-size:13px">1×3×3</text>
+          <text x="50" y="160" text-anchor="middle" class="t-sm t-muted">space first…</text>
+        </g>
+        <text x="460" y="105" class="t-md t-muted">then</text>
+        <g transform="translate(520,40)">
+          <polygon points="0,85 30,85 90,25 60,25" class="box-warm"/><polygon points="30,85 30,115 90,55 90,25" class="box-warm" opacity=".7"/><rect x="0" y="85" width="30" height="30" class="box-warm"/>
+          <text x="140" y="85" class="t-mono" style="font-size:13px">3×1×1</text>
+          <text x="60" y="160" text-anchor="middle" class="t-sm t-muted">…then time</text>
+        </g>
+      </svg>
+    </div>
+  </figure>
+  <div class="col">
+    <div class="note"><span class="tag">Reflection Q12 in short</span>The pretrained model wins because it has seen roughly 250× more video. Low-level motion and shape detectors are useful for almost any action, so they don't need to be relearned. One honest caveat: R(2+1)D differs from C3D in architecture as well as in pretraining, so this experiment mixes the two effects.</div>
+    <h3>Parameters vs. FLOPs (Exercise 10)</h3>
+    <p><strong>Parameters</strong> count how many weights a model stores, which is its memory size. <strong>FLOPs</strong> count the arithmetic needed to process one clip, which is its speed. <code>torchinfo</code> reports both. A surprise: C3D has twice as many parameters (63M vs 31M) but similar FLOPs (~77 vs ~81 billion). Most of C3D's weights sit in two huge fully connected layers, which are cheap to compute but easy to overfit.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 06 -->
+<div class="strip" aria-hidden="true"></div>
+<section id="flow">
+  <div class="col">
+    <h2><span class="num">06</span>Optical flow: drawing motion as arrows</h2>
+    <div class="where">Part 1 &amp; 4 · <b>utils/optical_flow.py</b> · <b>part1_visualize.py</b></div>
+    <p><strong>Optical flow</strong> answers one question for every pixel: <em>where did this pixel move to in the next frame?</em> The answer is a small arrow with a horizontal part <strong>u</strong> and a vertical part <strong>v</strong>, measured in pixels per frame. <strong>Farneback</strong> is the classic algorithm that computes an arrow for every pixel ("dense" flow).</p>
+  </div>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 860 220" role="img" aria-label="A ball moves right between frame t and frame t plus 1; optical flow shows arrows pointing right only where the ball is, with zero flow on the static background.">
+        <defs><marker id="arf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fill-warm"/></marker></defs>
+        <text x="120" y="22" text-anchor="middle" class="t-md">frame t</text>
+        <rect x="30" y="34" width="180" height="150" class="box"/>
+        <circle cx="90" cy="120" r="22" class="fill-warm"/>
+        <text x="370" y="22" text-anchor="middle" class="t-md">frame t+1</text>
+        <rect x="280" y="34" width="180" height="150" class="box"/>
+        <circle cx="390" cy="112" r="22" class="fill-warm"/>
+        <circle cx="340" cy="120" r="22" fill="none" class="ln dash"/>
+        <text x="650" y="22" text-anchor="middle" class="t-md">optical flow (u, v)</text>
+        <rect x="540" y="34" width="220" height="150" class="box"/>
+        <g id="flowfield"></g>
+        <text x="650" y="208" text-anchor="middle" class="t-sm t-muted">arrows only where something moves · background ≈ 0</text>
+        <path d="M216 110 H274" class="ln" marker-end="url(#ar)"/>
+        <path d="M466 110 H534" class="ln" marker-end="url(#ar)"/>
+      </svg>
+    </div>
+    <figcaption>RGB frames show <em>what</em> is in the scene. Flow shows <em>how things move</em>. Static background, clothing colour and lighting mostly disappear from the flow.</figcaption>
+  </figure>
+  <div class="col">
+    <h3>Turning arrows into colour</h3>
+    <p>Thousands of tiny arrows are hard to read, so Exercise 5 colours them instead using HSV. The <strong>hue</strong> (which colour) shows the direction of motion, and the <strong>brightness</strong> shows the speed. Black means no motion. <code>cv2.cartToPolar</code> converts (u, v) into an angle and a length, and those become hue and brightness.</p>
+  </div>
+  <div class="widget">
+    <div class="wtitle">The flow colour wheel <small>reference for your Part 1 figures</small></div>
+    <div class="wheel-wrap">
+      <canvas id="wheel" width="220" height="220" aria-label="HSV flow colour wheel: hue encodes direction, brightness encodes speed."></canvas>
+      <div style="min-width:0; max-width:40ch">
+        <p style="margin-top:0">Read a flow image by matching each colour to this wheel. A bright patch of one colour is something moving quickly in one direction. A dark image means almost nothing moved.</p>
+        <p class="readout">centre = still · edge = fast · colour = direction</p>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="two">
+      <div class="card"><h4>Q2 · Camera pan</h4><p>When the camera turns, <em>every</em> pixel gets the same arrow. Subtracting the median arrow removes this global motion and leaves only the people moving. Your figure <code>part1_camera_motion.png</code> shows this.</p></div>
+      <div class="card"><h4>Q3 · Walking vs. running</h4><p>Running gives bigger, brighter, more rapidly repeating flow, with more up-and-down bounce. UCF101 has no "Running" class, so the notebook compares walking with the LongJump run-up.</p></div>
+    </div>
+    <p>Computing flow is slow, so the notebook does it <strong>once</strong>, before training, and saves the results as <code>.npy</code> files. Each clip's flow is stored as a tensor of shape (2, 16, 112, 112): the 2 channels are u and v.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 07 -->
+<div class="strip" aria-hidden="true"></div>
+<section id="siamese">
+  <div class="col">
+    <h2><span class="num">07</span>Siamese networks: learning "same or different"</h2>
+    <div class="where">Part 3 · <b>models/siamese.py</b> · <b>train_siamese.py</b> · <b>utils/fewshot.py</b></div>
+    <p>A classifier can only name the actions it was trained on. But a hospital might need to recognise a new, unusual movement from just one example. A <strong>Siamese network</strong> doesn't learn names. It learns a sense of <em>similarity</em>: it turns each clip into a point (an <strong>embedding</strong>), so that clips of the same action land close together.</p>
+  </div>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 880 250" role="img" aria-label="Two clips pass through the same shared encoder, producing two embeddings; the distance between them feeds the contrastive loss.">
+        <rect x="20" y="30" width="120" height="60" rx="8" class="box-warm"/><text x="80" y="58" text-anchor="middle" class="t-md">clip A</text><text x="80" y="76" text-anchor="middle" class="t-xs t-muted">PushUps</text>
+        <rect x="20" y="160" width="120" height="60" rx="8" class="box-warm"/><text x="80" y="188" text-anchor="middle" class="t-md">clip B</text><text x="80" y="206" text-anchor="middle" class="t-xs t-muted">PushUps or Archery?</text>
+        <rect x="220" y="80" width="200" height="90" rx="10" class="box-acc"/>
+        <text x="320" y="112" text-anchor="middle" class="t-lg">ONE encoder</text>
+        <text x="320" y="134" text-anchor="middle" class="t-sm">C3D + projector</text>
+        <text x="320" y="154" text-anchor="middle" class="t-xs t-muted">shared weights: same numbers for A and B</text>
+        <path d="M140 60 C180 60 190 105 216 110" class="ln" marker-end="url(#ar)"/>
+        <path d="M140 190 C180 190 190 145 216 140" class="ln" marker-end="url(#ar)"/>
+        <path d="M420 110 C450 100 455 65 486 60" class="ln" marker-end="url(#ar)"/>
+        <path d="M420 140 C450 150 455 185 486 190" class="ln" marker-end="url(#ar)"/>
+        <rect x="490" y="35" width="130" height="50" rx="8" class="box"/><text x="555" y="58" text-anchor="middle" class="t-md">z_A</text><text x="555" y="75" text-anchor="middle" class="t-xs t-muted">512 numbers</text>
+        <rect x="490" y="165" width="130" height="50" rx="8" class="box"/><text x="555" y="188" text-anchor="middle" class="t-md">z_B</text><text x="555" y="205" text-anchor="middle" class="t-xs t-muted">512 numbers</text>
+        <path d="M620 60 C650 60 660 110 686 115" class="ln" marker-end="url(#ar)"/>
+        <path d="M620 190 C650 190 660 140 686 135" class="ln" marker-end="url(#ar)"/>
+        <rect x="690" y="95" width="170" height="60" rx="8" class="box-vio"/>
+        <text x="775" y="120" text-anchor="middle" class="t-md">distance d</text>
+        <text x="775" y="140" text-anchor="middle" class="t-xs">small = same · big = different</text>
+      </svg>
+    </div>
+    <figcaption>"Twin" networks are really one network used twice. Because the weights are shared, both clips are measured with the same ruler. That's what makes the distance meaningful.</figcaption>
+  </figure>
+  <div class="col">
+    <h3>Contrastive loss: pull together, push apart</h3>
+    <p>Training uses <strong>pairs</strong> of clips, half from the same action (label y = 0) and half from different actions (y = 1). The loss works like a set of springs:</p>
+    <div class="formula">same pair  (y = 0):   loss = ½ · d²                  → pull them together
+different  (y = 1):   loss = ½ · max(0, m − d)²      → push apart until d ≥ m</div>
+    <p>The <strong>margin m</strong> is "far enough". Once two different clips are at least m apart, the loss stops pushing them. Every embedding is first scaled to length 1 (<strong>L2 normalisation</strong>), which puts all points on the surface of a sphere. That's why distances can never exceed 2.</p>
+  </div>
+  <div class="widget" id="cl-widget">
+    <div class="wtitle">Try it: how the margin shapes the loss <small>interactive</small></div>
+    <div class="controls">
+      <label for="margin">margin m</label>
+      <input type="range" id="margin" min="0.5" max="4" step="0.5" value="2">
+      <span class="readout" id="m-out">m = 2.0</span>
+    </div>
+    <svg id="cl-plot" viewBox="0 0 640 260" role="img" aria-label="Plot of contrastive loss against distance for same-class and different-class pairs." style="width:100%;height:auto;display:block"></svg>
+    <p class="readout" id="cl-note"></p>
+  </div>
+  <div class="col">
+    <h3>What training does to the embedding space</h3>
+  </div>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 820 260" role="img" aria-label="Before training, embeddings of different classes are mixed on the sphere; after training they form separate tight clusters.">
+        <g id="emb-before" transform="translate(200,130)"></g>
+        <g id="emb-after" transform="translate(620,130)"></g>
+        <text x="200" y="250" text-anchor="middle" class="t-sm t-muted">before: classes mixed</text>
+        <text x="620" y="250" text-anchor="middle" class="t-sm t-muted">after: tight, separated clusters</text>
+        <path d="M340 130 H480" class="ln-acc" marker-end="url(#ar3)"/>
+        <text x="410" y="120" text-anchor="middle" class="t-sm t-acc">training</text>
+      </svg>
+    </div>
+    <figcaption>Each colour is one action. This is Reflection Q20, and it's also what your t-SNE plot in Part 5 shows for real.</figcaption>
+  </figure>
+  <div class="col">
+    <h3>Few-shot testing: N-way, K-shot</h3>
+    <p>To test the Siamese network fairly, the notebook trains it on <strong>30 other UCF101 actions</strong>, then tests it on the 10 mini actions, which it has <strong>never seen</strong>. A test is called an <strong>episode</strong>:</p>
+  </div>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 860 300" role="img" aria-label="A 5-way 1-shot episode: one support clip for each of five unseen classes, and a query clip assigned to the class whose support clip is nearest.">
+        <text x="20" y="26" class="t-md">5-way = 5 actions · 1-shot = 1 example (support) of each</text>
+        <g id="episode" transform="translate(20,44)"></g>
+        <rect x="610" y="120" width="110" height="60" rx="8" class="box-warm"/>
+        <text x="665" y="146" text-anchor="middle" class="t-md">query</text>
+        <text x="665" y="164" text-anchor="middle" class="t-xs t-muted">unknown clip</text>
+        <text x="745" y="110" class="t-sm">nearest support</text>
+        <text x="745" y="128" class="t-sm">wins → "Fencing"</text>
+        <text x="745" y="160" class="t-xs t-muted">repeat 200 episodes,</text>
+        <text x="745" y="176" class="t-xs t-muted">report mean ± std</text>
+      </svg>
+    </div>
+    <figcaption>Chance is 1 in 5 = 20%. In <strong>5-shot</strong> each action gets 5 support clips, and the query goes to the action of its nearest support clip. Having more examples covers more variety, so 5-shot scores higher.</figcaption>
+  </figure>
+  <div class="col">
+    <div class="two">
+      <div class="card"><h4>Triplet loss (Ex. 17)</h4><p>Uses three clips: an anchor, a positive (same action) and a negative (different action). It asks only that the positive be closer to the anchor than the negative is, by a margin. It cares about the <em>ranking</em>, not the exact distances.</p></div>
+      <div class="card"><h4>Q19 · 90% negatives?</h4><p>The loss would be almost all "push apart". The model could score well by spreading everything out without ever pulling same-action clips together, and clusters would stay loose. That's why pairs are balanced 50/50.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 08 -->
+<div class="strip" aria-hidden="true"></div>
+<section id="fusion">
+  <div class="col">
+    <h2><span class="num">08</span>Two-stream fusion: appearance + motion</h2>
+    <div class="where">Part 4 · <b>models/fusion.py</b> · <b>train_fusion.py</b></div>
+    <p>Your brain handles <em>what</em> you see and <em>how it moves</em> in two separate pathways. A <strong>two-stream network</strong> copies that idea: one C3D looks at the RGB frames, a second C3D looks at the optical flow, and their outputs are combined (<strong>fused</strong>) before the final decision.</p>
+  </div>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 880 250" role="img" aria-label="An RGB stream and a flow stream each produce a 512-number embedding; the two are fused and passed to a classifier.">
+        <rect x="20" y="30" width="140" height="64" rx="8" class="box-warm"/><text x="90" y="58" text-anchor="middle" class="t-md">RGB frames</text><text x="90" y="76" text-anchor="middle" class="t-xs t-muted">3 × 16 × 112 × 112</text>
+        <rect x="20" y="156" width="140" height="64" rx="8" class="box-warm"/><text x="90" y="184" text-anchor="middle" class="t-md">optical flow</text><text x="90" y="202" text-anchor="middle" class="t-xs t-muted">2 × 16 × 112 × 112</text>
+        <rect x="200" y="30" width="180" height="64" rx="8" class="box-acc"/><text x="290" y="58" text-anchor="middle" class="t-md">RGB C3D</text><text x="290" y="76" text-anchor="middle" class="t-xs">"WHAT": objects, scene</text>
+        <rect x="200" y="156" width="180" height="64" rx="8" class="box-acc"/><text x="290" y="184" text-anchor="middle" class="t-md">Flow C3D</text><text x="290" y="202" text-anchor="middle" class="t-xs">"HOW": speed, direction</text>
+        <path d="M160 62 H196" class="ln" marker-end="url(#ar)"/><path d="M160 188 H196" class="ln" marker-end="url(#ar)"/>
+        <rect x="420" y="38" width="100" height="48" rx="8" class="box"/><text x="470" y="67" text-anchor="middle" class="t-mono">z_rgb</text>
+        <rect x="420" y="164" width="100" height="48" rx="8" class="box"/><text x="470" y="193" text-anchor="middle" class="t-mono">z_flow</text>
+        <path d="M380 62 H416" class="ln" marker-end="url(#ar)"/><path d="M380 188 H416" class="ln" marker-end="url(#ar)"/>
+        <rect x="570" y="90" width="150" height="70" rx="10" class="box-vio"/><text x="645" y="120" text-anchor="middle" class="t-lg">FUSE</text><text x="645" y="141" text-anchor="middle" class="t-xs">see the 5 options below</text>
+        <path d="M520 62 C545 62 550 110 566 115" class="ln" marker-end="url(#ar)"/><path d="M520 188 C545 188 550 140 566 135" class="ln" marker-end="url(#ar)"/>
+        <rect x="760" y="95" width="105" height="60" rx="8" class="box-acc"/><text x="812" y="122" text-anchor="middle" class="t-md">10 scores</text><text x="812" y="140" text-anchor="middle" class="t-xs t-muted">action</text>
+        <path d="M720 125 H756" class="ln" marker-end="url(#ar)"/>
+      </svg>
+    </div>
+    <figcaption>The handout's example: typing and playing piano look alike in a single frame, but their flow is very different (small rapid finger motion vs. larger arm motion).</figcaption>
+  </figure>
+  <div class="col">
+    <h3>Five ways to fuse</h3>
+    <div class="two">
+      <div class="card"><h4>Concat <span class="mono" style="color:var(--muted)">(main model)</span></h4><p>Glue the two 512-number summaries into one list of 1024 and classify it. Simple and robust.</p></div>
+      <div class="card"><h4>Average</h4><p>Each stream makes its own 10 scores, and the two sets are averaged. Like two experts voting.</p></div>
+      <div class="card"><h4>Attention-weighted (α)</h4><p>Mix them as α·RGB + (1−α)·flow, where α is <em>learned</em>, starting at 0.5. The final α tells you how much the model trusts appearance over motion (Q27).</p></div>
+      <div class="card"><h4>Cross-attention</h4><p>Each stream "asks questions" of the other. Flow features look up the matching RGB features ("what does the moving thing look like?"), and the RGB features do the same in reverse.</p></div>
+    </div>
+    <h3>Ablation study (Exercise 22)</h3>
+    <p>An <strong>ablation</strong> removes parts of a system to see what each one contributes. Here you train <strong>RGB-only</strong>, <strong>flow-only</strong> and <strong>fused</strong> models with exactly the same recipe and compare their accuracy. If fusion beats both single streams, the two kinds of information are <em>complementary</em>: each knows something the other doesn't. Exercise 24 then looks at which actions gain the most from flow. Expect actions defined by their movement, like PushUps vs. PullUps.</p>
+    <div class="note"><span class="tag">Q25 · early, middle, late fusion</span>Late fusion (what you built) combines the two final summaries. Early fusion would stack RGB and flow as 5 input channels. Middle fusion joins the two streams halfway, at the feature-map level, so the network can connect "<em>this</em> moving region is <em>this</em> object". That needs RGB and flow to line up pixel for pixel.</div>
+  </div>
+</section>
+
+<!-- ===================================================== 09 -->
+<div class="strip" aria-hidden="true"></div>
+<section id="eval">
+  <div class="col">
+    <h2><span class="num">09</span>Evaluation: what did it learn, and where does it look?</h2>
+    <div class="where">Part 5 · <b>evaluate.py</b></div>
+    <h3>Precision, recall, F1</h3>
+    <div class="two">
+      <div class="card"><h4>Precision</h4><p>Of all the clips the model <em>called</em> PushUps, how many really were? High precision means few false alarms.</p></div>
+      <div class="card"><h4>Recall</h4><p>Of all the <em>real</em> PushUps clips, how many did it find? High recall means few misses.</p></div>
+      <div class="card"><h4>F1 and macro-F1</h4><p>F1 combines the two, and is high only when both are. Macro-F1 averages F1 over all 10 actions, so every action counts equally.</p></div>
+    </div>
+
+    <h3>The confusion matrix</h3>
+    <p>A table with one row per <em>true</em> action and one column per <em>predicted</em> action. Each row is divided by its total ("normalised"), so each cell is the fraction of that action's clips that received that prediction. A perfect model has 1.0 along the diagonal and 0 everywhere else. The bright cells <em>off</em> the diagonal are the interesting part: they show which actions the model mixes up.</p>
+  </div>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 640 300" role="img" aria-label="Example normalised confusion matrix where PushUps is often predicted as PullUps." >
+        <g id="cm" transform="translate(150,30)"></g>
+        <text x="300" y="292" text-anchor="middle" class="t-sm t-muted">predicted action →</text>
+        <text x="20" y="150" class="t-sm t-muted" transform="rotate(-90 20 150)" text-anchor="middle">true action →</text>
+      </svg>
+    </div>
+    <figcaption>An illustrative example, not your result. 0.30 of the real PushUps clips were predicted as PullUps. For Exercise 29 you find your 3 most-confused pairs and explain <em>why</em>: similar scene? similar motion? Your <code>confused_pairs_c3d.png</code> puts frames and flow side by side as evidence.</figcaption>
+  </figure>
+  <div class="col">
+    <h3>t-SNE: a map of the embedding space</h3>
+    <p>Embeddings have 512 or 4096 numbers each, which can't be drawn. <strong>t-SNE</strong> squashes them onto a flat 2D map while trying to keep <em>neighbours next to neighbours</em>. Each dot is one test clip, coloured by its true action. Tight, well-separated colour islands mean the model has organised actions cleanly. Exercise 30 compares three maps: C3D, Siamese and two-stream.</p>
+    <h3>Silhouette score: a number for "how clustered"</h3>
+  </div>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 760 240" role="img" aria-label="Silhouette score compares a point's average distance to its own cluster, a, with its average distance to the nearest other cluster, b.">
+        <g id="sil" transform="translate(0,0)"></g>
+        <text x="520" y="70" class="t-md">for each point i:</text>
+        <text x="520" y="96" class="t-sm"><tspan class="t-acc">a</tspan> = average distance to its own cluster</text>
+        <text x="520" y="118" class="t-sm"><tspan class="t-warm">b</tspan> = average distance to the nearest other cluster</text>
+        <text x="520" y="150" class="t-mono t-acc" style="font-size:14px">s = (b − a) / max(a, b)</text>
+        <text x="520" y="178" class="t-sm t-muted">+1 tight &amp; separated · 0 overlapping · −1 wrong cluster</text>
+      </svg>
+    </div>
+    <figcaption>The score you report is the average of s over all clips. Q35 asks whether higher accuracy always means a higher silhouette score. Not necessarily: a classifier only needs classes that a straight line can separate, not tight round clusters.</figcaption>
+  </figure>
+  <div class="col">
+    <h3>Grad-CAM: where is the model looking?</h3>
+    <p><strong>Grad-CAM</strong> builds a heat-map of the input regions that most influenced the prediction. It takes the last convolution layer's feature maps and weights each one by how much it pushed the score of the predicted action up (the gradients). The result is resized onto the frames: red means "this mattered". For video, you get a heat-map for every frame, which the notebook saves as an animated GIF.</p>
+  </div>
+  <div class="widget">
+    <div class="wtitle">Reading a Grad-CAM: good attention vs. a shortcut</div>
+    <div class="cam-demo">
+      <div><div class="cam-frame cam-good"><div class="person"></div><div class="heat"></div></div><p class="cam-cap"><strong>Content-relevant:</strong> the heat is on the person doing the action.</p></div>
+      <div><div class="cam-frame cam-bad"><div class="person"></div><div class="heat"></div></div><p class="cam-cap"><strong>Spurious:</strong> the heat is on the water or sky. The model learned "blue background means Surfing" (Q33).</p></div>
+    </div>
+    <p class="readout">Your evaluate.py also prints a number for each clip: the correlation between the heat-map and the optical-flow magnitude. If the model attends to <em>moving</em> regions, that's above chance. Bright bands along the frame borders are a padding artefact, not real attention.</p>
+  </div>
+  <div class="col">
+    <div class="note warm"><span class="tag">Q33 · fixing background shortcuts</span>Make the background stop being useful: paste actors onto random backgrounds, crop around the detected person, lean more on the flow stream (motion ignores scenery), or add a penalty when the heat-map falls outside the person.</div>
+    <h3>Test-time augmentation (bonus, Exercise 32)</h3>
+    <p>At test time, give the model 5 different random picks of 16 frames from the same clip and average its 5 predictions. This is like asking 5 times and taking the consensus. It usually adds a point or two of accuracy for free.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 10 -->
+<div class="strip" aria-hidden="true"></div>
+<section id="notebook">
+  <div class="col">
+    <h2><span class="num">10</span>Your notebook, decoded</h2>
+    <p>Here's what each Colab cell is doing while it runs, and which chapter explains it.</p>
+  </div>
+  <div class="table-wrap">
+    <table class="map">
+      <thead><tr><th>Cell</th><th>What happens</th><th>Files it creates</th><th>Read</th></tr></thead>
+      <tbody>
+        <tr><td>Setup · Data</td><td>Mounts Drive, downloads UCF101, extracts it, builds the 10-class mini set, checks there are 13,320 videos</td><td class="mono">data/UCF101_mini/</td><td><a href="#map">00</a></td></tr>
+        <tr><td>Preprocessing</td><td>Decodes each video once into 32 frames (the frame cache), and computes Farneback flow for every mini clip</td><td class="mono">data/frame_cache/, data/optical_flow/</td><td><a href="#numbers">01</a>, <a href="#flow">06</a></td></tr>
+        <tr><td>Part 1</td><td>Draws 8 sampled frames, u/v/HSV flow, walking-vs-sprint comparison, camera-motion figure</td><td class="mono">figures/part1_*.png</td><td><a href="#flow">06</a></td></tr>
+        <tr><td>Part 2</td><td>Trains C3D for 30 epochs (×3 for label smoothing 0, 0.1, 0.2), then fine-tunes the R(2+1)D head for 10 epochs</td><td class="mono">models/c3d_ucf101.pt, results/c3d.json, figures/c3d_curves.png</td><td><a href="#learn">02</a>–<a href="#transfer">05</a></td></tr>
+        <tr><td>Part 3</td><td>Checks the loss formula and shared weights, trains the Siamese network (margins 1, 2, 4 + triplet loss), runs 5-way 1-shot/5-shot</td><td class="mono">models/siamese_ucf101.pt, figures/siamese_*.png</td><td><a href="#siamese">07</a></td></tr>
+        <tr><td>Part 4</td><td>Trains six two-stream variants: rgb, flow, concat, average, attention, cross-attention</td><td class="mono">models/twostream_ucf101.pt, results/fusion_*.json</td><td><a href="#fusion">08</a></td></tr>
+        <tr><td>Part 5</td><td>Evaluation report, confusion matrices, t-SNE + silhouette, Grad-CAM GIFs, TTA, results tables</td><td class="mono">figures/tsne_*.png, figures/gradcam/, results/results_tables.md</td><td><a href="#eval">09</a></td></tr>
+        <tr><td>Deliverables</td><td>Records exact package versions, zips code + results + the required checkpoints</td><td class="mono">Virupakshappa_Kruthika_VideoSense.zip</td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col">
+    <h3>What "good" looks like when results arrive</h3>
+    <div class="two">
+      <div class="card"><h4>Part 2</h4><p>C3D above 50% top-1 (a rubric requirement). R(2+1)D clearly higher, often 85–95% on this subset.</p></div>
+      <div class="card"><h4>Part 3</h4><p>5-way 1-shot well above the 20% chance level, and 5-shot higher than 1-shot.</p></div>
+      <div class="card"><h4>Part 4</h4><p>The fused models beat both RGB-only and flow-only. This is the "late fusion improves" rubric item.</p></div>
+      <div class="card"><h4>Part 5</h4><p>Off-diagonal confusions that make sense (similar-looking or similar-moving actions), and Grad-CAM heat on people or objects.</p></div>
+    </div>
+    <p>These are typical patterns, not guarantees. When your run finishes, bring back the analysis bundle and I'll check your actual numbers against them.</p>
+
+    <h3>Pocket glossary</h3>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Term</th><th>Plain meaning</th></tr></thead>
+      <tbody>
+        <tr><td>Tensor</td><td>A block of numbers with any number of dimensions, e.g. (B, C, T, H, W).</td></tr>
+        <tr><td>Weights / parameters</td><td>The adjustable numbers inside a model that training changes.</td></tr>
+        <tr><td>Epoch</td><td>One pass over every training clip.</td></tr>
+        <tr><td>Batch</td><td>A group of clips processed together (16 here).</td></tr>
+        <tr><td>Kernel / filter</td><td>A small window of weights that slides over the input to detect a pattern.</td></tr>
+        <tr><td>Feature map</td><td>The output grid of one kernel: where its pattern was found.</td></tr>
+        <tr><td>Embedding</td><td>A compact list of numbers summarising one clip; similar clips have nearby embeddings.</td></tr>
+        <tr><td>Checkpoint (.pt)</td><td>A saved file of a trained model's weights.</td></tr>
+        <tr><td>Overfitting</td><td>Memorising the training clips instead of learning patterns that generalise.</td></tr>
+        <tr><td>Ablation</td><td>Removing or swapping one component to measure what it contributes.</td></tr>
+        <tr><td>Mixed precision (bf16)</td><td>Using shorter numbers for speed on the A100, with almost no loss in accuracy.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+(function () {
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, parent, text) => {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (text !== undefined) n.textContent = text;
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+  const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+  /* 01 · pixel grid */
+  const pix = document.getElementById('pix');
+  const vals = [[20,40,200,40,20],[40,120,250,120,40],[60,230,255,230,60],[40,120,250,120,40],[20,40,200,40,20]];
+  vals.forEach((row, r) => row.forEach((v, c) => {
+    el('rect', { x: c * 40, y: r * 40, width: 40, height: 40, style: `fill: color-mix(in srgb, var(--surface) ${100 - v / 2.55}%, var(--fg))`, class: 'grid' }, pix);
+    el('text', { x: c * 40 + 20, y: r * 40 + 25, 'text-anchor': 'middle', class: 't-mono', style: v > 128 ? 'fill: var(--surface)' : '' }, pix, v);
+  }));
+
+  /* 01 · frame stack */
+  const stack = document.getElementById('stack');
+  for (let i = 0; i < 6; i++) {
+    const x = i * 46, y = -i * 15 + 20;
+    el('rect', { x, y, width: 120, height: 120, rx: 3, class: i === 5 ? 'box-acc' : 'box' }, stack);
+    el('circle', { cx: x + 40 + i * 9, cy: y + 70 - (i % 2) * 18, r: 12, class: 'fill-warm' }, stack);
+    el('text', { x: x + 60, y: y + 112, 'text-anchor': 'middle', class: 't-xs t-muted' }, stack, i === 5 ? 'frame 16' : 'frame ' + (i * 3 + 1));
+  }
+
+  /* 03 · convolution stepper */
+  const img = [[0,0,0,9,9,9],[0,0,0,9,9,9],[0,0,0,9,9,9],[0,0,0,9,9,9],[0,0,0,9,9,9],[0,0,0,9,9,9]];
+  const ker = [[-1,0,1],[-1,0,1],[-1,0,1]];
+  const gIn = document.getElementById('g-in'), gK = document.getElementById('g-k'), gOut = document.getElementById('g-out');
+  const inCells = [], outCells = [];
+  img.flat().forEach(v => { const d = document.createElement('div'); d.className = 'cell in' + (v > 5 ? ' bright' : ''); d.style.setProperty('--v', v); d.textContent = v; gIn.appendChild(d); inCells.push(d); });
+  ker.flat().forEach(v => { const d = document.createElement('div'); d.className = 'cell k'; d.textContent = v; gK.appendChild(d); });
+  for (let i = 0; i < 16; i++) { const d = document.createElement('div'); d.className = 'cell out'; d.textContent = '·'; gOut.appendChild(d); outCells.push(d); }
+  let step = -1;
+  const calc = document.getElementById('conv-calc');
+  function value(r, c) { let s = 0; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) s += img[r + i][c + j] * ker[i][j]; return s; }
+  function show(n) {
+    inCells.forEach(c => c.classList.remove('hl'));
+    outCells.forEach((c, i) => { c.classList.remove('cur'); if (i > n) { c.textContent = '·'; c.classList.remove('done'); } });
+    if (n < 0) { calc.textContent = 'Press "Next step" to place the kernel.'; return; }
+    for (let i = 0; i <= n; i++) { const r = Math.floor(i / 4), c = i % 4; outCells[i].textContent = value(r, c); outCells[i].classList.add('done'); }
+    const r = Math.floor(n / 4), c = n % 4;
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) inCells[(r + i) * 6 + c + j].classList.add('hl');
+    outCells[n].classList.add('cur');
+    const terms = [];
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (ker[i][j] !== 0) terms.push(`${ker[i][j] < 0 ? '−' : '+'}${img[r + i][c + j]}`);
+    calc.textContent = `position (row ${r + 1}, col ${c + 1}):  ${terms.join(' ').replace(/^\+/, '')}  =  ${value(r, c)}`;
+  }
+  document.getElementById('conv-next').addEventListener('click', () => { step = Math.min(step + 1, 15); show(step); });
+  document.getElementById('conv-all').addEventListener('click', () => { step = 15; show(step); });
+  document.getElementById('conv-reset').addEventListener('click', () => { step = -1; show(step); });
+
+  /* 02 · label smoothing */
+  const bars = document.getElementById('ls-bars'), lsIn = document.getElementById('ls'), lsOut = document.getElementById('ls-out');
+  const barEls = [];
+  for (let i = 0; i < 10; i++) { const b = document.createElement('div'); b.className = 'bar' + (i === 6 ? ' true' : ''); b.appendChild(document.createElement('span')); bars.appendChild(b); barEls.push(b); }
+  function drawLS() {
+    const e = parseFloat(lsIn.value), K = 10;
+    lsOut.textContent = `ε = ${e.toFixed(2)}`;
+    barEls.forEach((b, i) => { const p = i === 6 ? 1 - e + e / K : e / K; b.style.height = (p * 100) + '%'; b.firstChild.textContent = p.toFixed(2); });
+  }
+  lsIn.addEventListener('input', drawLS); drawLS();
+
+  /* 04 · C3D blocks */
+  const cb = document.getElementById('c3d-blocks');
+  const stages = [['input', 3, 16, 112], ['pool1', 64, 16, 56], ['pool2', 128, 8, 28], ['pool3', 256, 4, 14], ['pool4', 512, 2, 7], ['pool5', 512, 1, 3]];
+  let x = 20;
+  stages.forEach(([name, ch, t, h], i) => {
+    const w = 12 + t * 5, hh = 16 + h * 1.4, y = 125 - hh / 2;
+    el('rect', { x, y, width: w, height: hh, rx: 4, class: i === 0 ? 'box-warm' : 'box-acc' }, cb);
+    el('text', { x: x + w / 2, y: 225, 'text-anchor': 'middle', class: 't-sm' }, cb, name);
+    el('text', { x: x + w / 2, y: 243, 'text-anchor': 'middle', class: 't-mono t-muted', style: 'font-size:9.5px' }, cb, `${ch}×${t}×${h}×${h}`);
+    if (i < stages.length - 1) el('text', { x: x + w + 18, y: 130, 'text-anchor': 'middle', class: 't-xs t-muted' }, cb, i === 0 ? 'conv' : 'conv');
+    x += w + 36;
+  });
+  const fcs = [['fc6', '4096'], ['fc7', '4096'], ['fc8', '10 scores']];
+  fcs.forEach(([n, d], i) => {
+    el('rect', { x, y: 70, width: 22, height: 110, rx: 4, class: i === 2 ? 'box-warm' : 'box-vio' }, cb);
+    el('text', { x: x + 11, y: 225, 'text-anchor': 'middle', class: 't-sm' }, cb, n);
+    el('text', { x: x + 11, y: 243, 'text-anchor': 'middle', class: 't-mono t-muted', style: 'font-size:9.5px' }, cb, d);
+    x += 62;
+  });
+  el('text', { x: 20, y: 22, class: 't-md' }, cb, 'Space shrinks 112 → 3, time shrinks 16 → 1, channels grow 3 → 512');
+
+  /* 06 · flow field */
+  const ff = document.getElementById('flowfield');
+  for (let gx = 0; gx < 9; gx++) for (let gy = 0; gy < 6; gy++) {
+    const px = 556 + gx * 24, py = 50 + gy * 24;
+    const near = Math.hypot(px - 610, py - 118) < 34;
+    if (near) el('path', { d: `M${px - 9} ${py} L${px + 9} ${py - 2}`, class: 'ln-warm', 'marker-end': 'url(#arf)' }, ff);
+    else el('circle', { cx: px, cy: py, r: 1.6, class: 'fill-muted' }, ff);
+  }
+
+  /* 06 · HSV wheel */
+  const cv = document.getElementById('wheel');
+  function drawWheel() {
+    const ctx = cv.getContext('2d'), W = cv.width, R = W / 2 - 18;
+    ctx.clearRect(0, 0, W, W);
+    const im = ctx.createImageData(W, W);
+    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+      const dx = x - W / 2, dy = y - W / 2, r = Math.hypot(dx, dy);
+      if (r > R) continue;
+      let ang = Math.atan2(dy, dx); if (ang < 0) ang += 2 * Math.PI;
+      const h = ang / (2 * Math.PI) * 6, v = r / R, i = Math.floor(h), f = h - i;
+      const p = 0, q = v * (1 - f), t = v * f;
+      const [rr, gg, bb] = [[v, t, p], [q, v, p], [p, v, t], [p, q, v], [t, p, v], [v, p, q]][i % 6];
+      const o = (y * W + x) * 4; im.data[o] = rr * 255; im.data[o + 1] = gg * 255; im.data[o + 2] = bb * 255; im.data[o + 3] = 255;
+    }
+    ctx.putImageData(im, 0, 0);
+    ctx.fillStyle = css('--muted'); ctx.font = '11px ' + css('--font-mono');
+    ctx.textAlign = 'center';
+    ctx.fillText('→ right', W - 30, W / 2 + 4); ctx.fillText('← left', 28, W / 2 + 4);
+    ctx.fillText('↓ down', W / 2, W - 4); ctx.fillText('↑ up', W / 2, 12);
+  }
+  drawWheel();
+
+  /* 07 · contrastive loss plot */
+  const plot = document.getElementById('cl-plot'), mIn = document.getElementById('margin'), mOut = document.getElementById('m-out'), note = document.getElementById('cl-note');
+  function drawCL() {
+    const m = parseFloat(mIn.value); mOut.textContent = `m = ${m.toFixed(1)}`;
+    while (plot.firstChild) plot.removeChild(plot.firstChild);
+    const X0 = 60, X1 = 620, Y0 = 220, Y1 = 20, dMax = 4.2, lMax = 8;
+    const sx = d => X0 + d / dMax * (X1 - X0), sy = l => Y0 - Math.min(l, lMax) / lMax * (Y0 - Y1);
+    el('rect', { x: sx(2), y: Y1, width: sx(dMax) - sx(2), height: Y0 - Y1, style: 'fill: var(--code-bg)' }, plot);
+    el('text', { x: (sx(2) + sx(dMax)) / 2, y: Y1 + 18, 'text-anchor': 'middle', class: 't-xs t-muted' }, plot, 'impossible: unit-sphere distance ≤ 2');
+    el('line', { x1: X0, y1: Y0, x2: X1, y2: Y0, class: 'ln' }, plot);
+    el('line', { x1: X0, y1: Y0, x2: X0, y2: Y1, class: 'ln' }, plot);
+    [0, 1, 2, 3, 4].forEach(d => { el('text', { x: sx(d), y: Y0 + 16, 'text-anchor': 'middle', class: 't-xs t-muted' }, plot, d); });
+    [0, 2, 4, 6, 8].forEach(l => { el('text', { x: X0 - 8, y: sy(l) + 4, 'text-anchor': 'end', class: 't-xs t-muted' }, plot, l); });
+    el('text', { x: (X0 + X1) / 2, y: 252, 'text-anchor': 'middle', class: 't-sm t-muted' }, plot, 'distance d between the two embeddings');
+    let p1 = '', p2 = '';
+    for (let i = 0; i <= 200; i++) {
+      const d = i / 200 * dMax;
+      p1 += `${i ? 'L' : 'M'}${sx(d).toFixed(1)} ${sy(0.5 * d * d).toFixed(1)} `;
+      p2 += `${i ? 'L' : 'M'}${sx(d).toFixed(1)} ${sy(0.5 * Math.max(0, m - d) ** 2).toFixed(1)} `;
+    }
+    el('path', { d: p1, class: 'ln-acc' }, plot);
+    el('path', { d: p2, class: 'ln-warm' }, plot);
+    el('line', { x1: sx(m), y1: Y0, x2: sx(m), y2: Y1 + 26, class: 'ln dash' }, plot);
+    el('text', { x: sx(m) + 5, y: Y1 + 40, class: 't-xs t-warm' }, plot, 'margin');
+    el('text', { x: sx(2.9), y: sy(4.6), class: 't-sm t-acc' }, plot, 'same pair: ½d²');
+    el('text', { x: sx(0.12), y: sy(Math.min(0.5 * m * m, 7.4)) - 6, class: 't-sm t-warm' }, plot, 'different pair: ½max(0, m−d)²');
+    note.textContent = m > 2
+      ? `m = ${m.toFixed(1)} is larger than the biggest possible distance (2), so different-action pairs ALWAYS feel a push. Their distances pile up near 2.`
+      : m === 2
+        ? 'm = 2 (the default): different pairs are pushed until they reach opposite sides of the sphere.'
+        : `m = ${m.toFixed(1)}: once different pairs are ${m.toFixed(1)} apart the push stops, so negatives settle between ${m.toFixed(1)} and 2.`;
+  }
+  mIn.addEventListener('input', drawCL); drawCL();
+
+  /* 07 · embedding before/after */
+  const cls = ['--accent', '--warm', '--violet', '--r', '--b'];
+  function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+  const rb = rng(7), ra = rng(11);
+  const before = document.getElementById('emb-before'), after = document.getElementById('emb-after');
+  [before, after].forEach(g => el('circle', { cx: 0, cy: 0, r: 100, class: 'ln dash' }, g));
+  cls.forEach((c, k) => {
+    for (let i = 0; i < 9; i++) {
+      const a1 = rb() * Math.PI * 2, r1 = 30 + rb() * 65;
+      el('circle', { cx: Math.cos(a1) * r1, cy: Math.sin(a1) * r1, r: 5, style: `fill: var(${c})` }, before);
+      const base = k / cls.length * Math.PI * 2, a2 = base + (ra() - 0.5) * 0.32, r2 = 88 + (ra() - 0.5) * 12;
+      el('circle', { cx: Math.cos(a2) * r2, cy: Math.sin(a2) * r2, r: 5, style: `fill: var(${c})` }, after);
+    }
+  });
+
+  /* 07 · few-shot episode */
+  const ep = document.getElementById('episode');
+  const names = ['PushUps', 'Archery', 'Fencing', 'Surfing', 'YoYo'];
+  names.forEach((n, i) => {
+    const y = i * 48;
+    el('rect', { x: 0, y, width: 120, height: 38, rx: 6, class: 'box' }, ep);
+    el('text', { x: 60, y: y + 24, 'text-anchor': 'middle', class: 't-sm' }, ep, n);
+    el('rect', { x: 150, y, width: 70, height: 38, rx: 6, class: n === 'Fencing' ? 'box-acc' : 'box-vio' }, ep);
+    el('text', { x: 185, y: y + 24, 'text-anchor': 'middle', class: 't-xs' }, ep, 'support');
+    const tx = 590, ty = 106;
+    el('line', { x1: 222, y1: y + 19, x2: tx - 2, y2: ty + 2, class: n === 'Fencing' ? 'ln-acc' : 'ln dash' }, ep);
+    el('text', { x: 400 + (i - 2) * 6, y: (y + 19 + ty) / 2 - 4 + (i < 2 ? -8 : 6), class: 't-mono t-muted', style: n === 'Fencing' ? 'fill: var(--accent); font-weight:600' : '' }, ep, ['d=1.31', 'd=1.12', 'd=0.42', 'd=1.40', 'd=0.97'][i]);
+  });
+
+  /* 09 · confusion matrix */
+  const cm = document.getElementById('cm');
+  const labs = ['PushUps', 'PullUps', 'Fencing', 'YoYo'];
+  const M = [[0.62, 0.30, 0.03, 0.05], [0.18, 0.78, 0.0, 0.04], [0.0, 0.02, 0.93, 0.05], [0.06, 0.0, 0.10, 0.84]];
+  M.forEach((row, r) => row.forEach((v, c) => {
+    const off = r !== c && v >= 0.15;
+    el('rect', { x: c * 60, y: r * 55, width: 58, height: 53, rx: 3, style: `fill: color-mix(in srgb, var(${off ? '--warm' : '--accent'}) ${Math.round(v * 100)}%, var(--surface))`, class: off ? '' : '' }, cm);
+    el('text', { x: c * 60 + 29, y: r * 55 + 32, 'text-anchor': 'middle', class: 't-mono', style: v > 0.5 ? 'fill: var(--surface)' : '' }, cm, v.toFixed(2));
+  }));
+  labs.forEach((l, i) => {
+    el('text', { x: -8, y: i * 55 + 31, 'text-anchor': 'end', class: 't-xs' }, cm, l);
+    el('text', { x: i * 60 + 29, y: 238, 'text-anchor': 'middle', class: 't-xs' }, cm, l);
+  });
+  el('text', { x: 260, y: 40, class: 't-sm t-warm' }, cm, '← PushUps mistaken');
+  el('text', { x: 260, y: 57, class: 't-sm t-warm' }, cm, '   for PullUps 30%');
+
+  /* 09 · silhouette */
+  const sil = document.getElementById('sil');
+  const A = [[110, 110], [135, 90], [95, 140], [140, 135], [118, 160], [80, 105]];
+  const B = [[330, 80], [355, 110], [310, 120], [345, 145], [370, 85], [320, 155]];
+  A.forEach(([px, py]) => el('circle', { cx: px, cy: py, r: 7, class: 'fill-acc' }, sil));
+  B.forEach(([px, py]) => el('circle', { cx: px, cy: py, r: 7, class: 'fill-warm' }, sil));
+  const [ix, iy] = A[3];
+  el('circle', { cx: ix, cy: iy, r: 11, fill: 'none', class: 'ln' }, sil);
+  el('text', { x: ix + 2, y: iy + 30, class: 't-sm' }, sil, 'point i');
+  A.filter((_, k) => k !== 3).forEach(([px, py]) => el('line', { x1: ix, y1: iy, x2: px, y2: py, class: 'ln-acc', 'stroke-width': 1 }, sil));
+  B.forEach(([px, py]) => el('line', { x1: ix, y1: iy, x2: px, y2: py, class: 'ln-warm dash', 'stroke-width': 1 }, sil));
+  el('text', { x: 60, y: 210, class: 't-sm t-acc' }, sil, 'own cluster → a (short)');
+  el('text', { x: 280, y: 210, class: 't-sm t-warm' }, sil, 'other cluster → b (long)');
+
+  /* redraw canvas colours when theme flips */
+  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+  if (mq.addEventListener) mq.addEventListener('change', drawWheel);
+  new MutationObserver(drawWheel).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam Study Guide and Cheat Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly tutor, clear, calm, beginner-first
+   IDEA: a colour-tabbed study binder — each section is a coloured tab
+   PICTURE: a black box with a magnifying glass revealing feature bars
+   COLOUR and TYPE: white paper, deep ink, one colour per section, highlighter yellow for exam points; Outfit + Inter
+   LAYOUT: hero with picture, sticky tab row, stacked sections with expandable cards */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#14212e,#e8eef4);--soft:light-dark(#566574,#9fb0c0);--line:light-dark(#e3e8ee,#253242);--card:light-dark(#f6f8fb,#16212d);--hl:light-dark(#fff3b0,#4a3f0a);--hlb:light-dark(#f5c518,#d9ad12);
+--c1:#2f6fe4;--c2:#0f9d8a;--c3:#7a4fd6;--c4:#e57a12;--c5:#d93a48;--c6:#1597bd;--c7:#2f8f3a;--c8:#c99a00;--c9:#14212e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Outfit,Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h2{font-size:clamp(28px,4vw,40px)}h3{font-size:22px;margin-top:1.2em}h4{font-size:18px}
+p{margin:.4em 0 .8em;max-width:72ch}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.key{background:var(--hl);border-left:5px solid var(--hlb);padding:10px 14px;border-radius:8px;margin:10px 0;font-weight:500}
+.warn{background:light-dark(#fde8ea,#3a1a1e);border-left:5px solid var(--c5);padding:10px 14px;border-radius:8px;margin:10px 0}
+table{border-collapse:collapse;width:100%;margin:10px 0 16px;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}th{font-family:Outfit,sans-serif;font-size:15.5px;background:var(--card)}
+details{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--bg)}summary{cursor:pointer;padding:14px 16px;font-family:Outfit,sans-serif;font-weight:600;font-size:18px;list-style:none;display:flex;gap:10px;align-items:center;min-height:44px}summary::-webkit-details-marker{display:none}summary::before{content:"+";font-size:22px;width:22px;color:var(--sc,var(--c1))}details[open]>summary::before{content:"–"}details>.in{padding:0 18px 14px}
+.formula{font:600 18px/1.5 "Cambria Math",Georgia,serif;background:var(--card);border-radius:10px;padding:14px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px);margin-bottom:.3em}
+.hero .sub{font-size:18px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.chips span{padding:6px 12px;border-radius:99px;font-size:14px;font-weight:600;color:#fff}
+.heroart{width:100%;height:auto;max-height:360px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band" style="padding-bottom:20px">
+ <div class="wrap hero">
+  <div>
+   <h1>Exam Study Guide and Cheat Sheet</h1>
+   <p class="sub">Explainability of AI/ML models: why we need it, simple models that explain themselves, and the two big tools for black boxes, <b>LIME</b> and <b>SHAP</b>.</p>
+   <p>Built from your two PDFs (the lecture slides and the review slides). Click any <b>+</b> card to open it. Yellow boxes are exam points.</p>
+   <div class="chips"><span style="background:var(--c1)">1 Overview</span><span style="background:var(--c2)">2 Explain</span><span style="background:var(--c3)">3 Visual</span><span style="background:var(--c4)">4 Terms</span><span style="background:var(--c5)">5 Formulas</span><span style="background:var(--c6)">6 Compare</span><span style="background:var(--c7)">7 Exam prep</span><span style="background:var(--c8)">8 Cheat sheet</span></div>
+  </div>
+  <svg class="heroart" viewBox="0 0 480 340" role="img" aria-label="A black box model with a magnifying glass revealing which features mattered">
+   <defs><linearGradient id="bx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3a4c"/><stop offset="1" stop-color="#0b131c"/></linearGradient></defs>
+   <ellipse cx="200" cy="300" rx="150" ry="16" fill="#000" opacity=".12"/>
+   <g font-family="Inter,sans-serif" font-size="13" fill="currentColor">
+    <text x="8" y="92">income</text><text x="8" y="142">credit score</text><text x="8" y="192">late payments</text>
+    <path d="M92 88h38M100 138h30M108 188h22" stroke="#8a98a8" stroke-width="2" marker-end="url(#ar)"/>
+   </g>
+   <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a98a8"/></marker></defs>
+   <rect x="135" y="60" width="150" height="160" rx="16" fill="url(#bx)"/>
+   <rect x="135" y="60" width="150" height="10" rx="5" fill="#4a5d72"/>
+   <text x="210" y="150" text-anchor="middle" fill="#cfd8e2" font-family="Outfit,sans-serif" font-size="20" font-weight="600">black box</text>
+   <path d="M290 140h40" stroke="#8a98a8" stroke-width="2" marker-end="url(#ar)"/>
+   <rect x="336" y="122" width="120" height="36" rx="10" fill="#d93a48"/><text x="396" y="146" text-anchor="middle" fill="#fff" font-family="Outfit,sans-serif" font-weight="600" font-size="16">Denied</text>
+   <circle cx="250" cy="236" r="62" fill="#fff8d6" stroke="#f5c518" stroke-width="10"/>
+   <rect x="210" y="210" width="70" height="12" rx="4" fill="#d93a48"/><rect x="210" y="230" width="46" height="12" rx="4" fill="#2f6fe4"/><rect x="210" y="250" width="22" height="12" rx="4" fill="#2f6fe4"/>
+   <path d="M296 282l46 40" stroke="#f5c518" stroke-width="16" stroke-linecap="round"/>
+   <text x="352" y="250" font-family="Inter,sans-serif" font-size="13" fill="currentColor">why? →</text>
+   <text x="352" y="268" font-family="Inter,sans-serif" font-size="13" fill="currentColor">late payments</text>
+   <text x="352" y="286" font-family="Inter,sans-serif" font-size="13" fill="currentColor">mattered most</text>
+  </svg>
+ </div>
+</header>
+
+<style>
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;padding:8px max(5vw,16px);overflow-x:auto}
+.tabs a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;padding:10px 12px;border-radius:8px;border-bottom:4px solid var(--tc)}
+.tabs a:hover{background:var(--card)}
+@media(max-width:900px){.tabs{position:static}}
+</style>
+<nav class="tabs" aria-label="Sections">
+ <a href="#overview" style="--tc:var(--c1)">1 Overview</a><a href="#explain" style="--tc:var(--c2)">2 Topics explained</a><a href="#visual" style="--tc:var(--c3)">3 Visuals</a><a href="#terms" style="--tc:var(--c4)">4 Glossary</a><a href="#formulas" style="--tc:var(--c5)">5 Formulas</a><a href="#compare" style="--tc:var(--c6)">6 Comparisons</a><a href="#exam" style="--tc:var(--c7)">7 Exam prep</a><a href="#cheat" style="--tc:var(--c8)">8 Cheat sheet</a><a href="#test" style="--tc:var(--c9)">Test yourself</a><a href="#gaps" style="--tc:var(--c5)">Unclear in PDFs</a>
+</nav>
+
+<style>
+.sec{border-top:8px solid var(--sc)}.sec h2{color:var(--sc)}
+.path{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;counter-reset:s;margin:14px 0}
+.path div{background:var(--card);border-radius:12px;padding:14px;border-top:5px solid var(--c1)}
+.path b{display:block;font-family:Outfit,sans-serif;font-size:17px}.path b::before{counter-increment:s;content:counter(s) ". ";color:var(--c1)}
+.path small{color:var(--soft);font-size:14px}
+</style>
+<section id="overview" class="band sec" style="--sc:var(--c1)"><div class="wrap">
+ <h2>1. Topic overview</h2>
+ <p>Everything in both PDFs fits one story: <b>AI makes decisions → sometimes wrongly → we need to see <i>why</i> → simple models can tell us → complex "black box" models can't → so we use LIME and SHAP to explain them.</b></p>
+ <h3>The 12 topics, in learning order</h3>
+ <div class="path">
+  <div><b>Why AI needs explaining</b><small>AI can be unfair, leak private data, hallucinate, or be "right for the wrong reason".</small></div>
+  <div><b>Right to explanation (GDPR)</b><small>The law (in Europe) says people can ask why an automated decision was made.</small></div>
+  <div><b>Self-explaining models</b><small>Logistic regression, KNN, decision trees: you can read their reasoning.</small></div>
+  <div><b>Black boxes and model-agnostic methods</b><small>When you can't read the model, explain it from the outside.</small></div>
+  <div><b>Non-readable features</b><small>Embeddings are lists of numbers; convert them into something humans understand.</small></div>
+  <div><b>Local vs global interpretability</b><small>Explain one decision vs explain the whole model.</small></div>
+  <div><b>LIME</b><small>Wiggle the input, watch the output, fit a simple model nearby.</small></div>
+  <div><b>LIME math and the kernel</b><small>Nearby samples count more (exponential/RBF weight).</small></div>
+  <div><b>LIME for images</b><small>Superpixels, grey masking, the wolf-and-snow story.</small></div>
+  <div><b>Shapley values and SHAP</b><small>Fair credit sharing from game theory, over all feature teams.</small></div>
+  <div><b>SHAP global view and plots</b><small>Average |SHAP|, beeswarm, dependence, force, waterfall.</small></div>
+  <div><b>LIME vs SHAP, limits, future</b><small>Strengths, weaknesses, and where research is going.</small></div>
+ </div>
+ <h3>How they connect</h3>
+ <p>Topics 1–2 give the <b>reason</b>. Topic 3 shows what a good explanation looks like when the model is simple. Topics 4–6 set up the <b>problem</b> for complex models and the vocabulary (local/global, interpretable representation). Topics 7–11 are the two <b>solutions</b>. Topic 12 ties it together: which tool to pick and why explanations are still only "good guesses".</p>
+ <div class="key">Big idea for the exam: <b>high accuracy alone is not enough.</b> A model can score 99% by using a shortcut (snow, dates, time differences). Explainability is how you catch it.</div>
+</div></section>
+
+<style>
+.tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 16px}
+.tg p{margin:.2em 0 .6em}.lab{display:block;font-weight:700;font-size:13px;color:var(--sc);margin-top:6px}
+#explain details{--sc:var(--c2)}
+</style>
+<section id="explain" class="band sec" style="--sc:var(--c2)"><div class="wrap">
+ <h2>2. Beginner-friendly explanations</h2>
+ <p>Each card has the same six parts: definition, simple explanation, analogy, example, why it matters, and the exam point.</p>
+ <div id="topics"></div>
+</div></section>
+
+<style>
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:12px 0}
+.flow div{flex:1 1 130px;background:var(--card);border:2px solid var(--fc,var(--c3));border-radius:12px;padding:10px 12px;font-size:15px;position:relative}
+.flow div b{display:block;font-family:Outfit,sans-serif;color:var(--fc,var(--c3))}
+.arrowv{display:none}
+.vbox{background:var(--card);border-radius:14px;padding:16px;margin:14px 0}
+.tree{font:15px/1.4 ui-monospace,Menlo,monospace;white-space:pre;overflow-x:auto;background:var(--card);border-radius:10px;padding:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-width:360px}.grid4 span{padding:10px 4px;text-align:center;border-radius:6px;font-size:14px;font-weight:600;background:light-dark(#dfe6ee,#2a3746)}
+.grid4 .y{background:#f5c518;color:#14212e}
+.tl{border-left:4px solid var(--c3);margin:10px 0 10px 8px;padding-left:18px}.tl div{margin:0 0 12px;position:relative}.tl div::before{content:"";position:absolute;left:-27px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--c3)}
+.tl b{font-family:Outfit,sans-serif}
+.cmap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}.cmap div{border-radius:12px;padding:10px;font-weight:600;font-size:15px;color:#fff}
+.cmap .mid{grid-column:1/-1;background:var(--c9);font-size:18px}
+@media(max-width:600px){.cmap{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.bars div{display:grid;grid-template-columns:9em minmax(0,1fr) 3.5em;gap:8px;align-items:center;margin:6px 0;font-size:15px}.bars i{display:block;height:18px;border-radius:4px;background:var(--c6)}.bars span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<section id="visual" class="band sec" style="--sc:var(--c3)"><div class="wrap">
+ <h2>3. Visual learning</h2>
+
+ <h3>Concept map: how everything links</h3>
+ <div class="cmap">
+  <div class="mid">Explainability (XAI): "Why did the AI say that?"</div>
+  <div style="background:var(--c1)">Reasons: trust, catch mistakes, fairness, safety, the law (GDPR)</div>
+  <div style="background:var(--c2)">White-box models explain themselves: linear/logistic weights, KNN neighbours, tree rules</div>
+  <div style="background:var(--c5)">Black boxes need model-agnostic tools: LIME and SHAP</div>
+  <div style="background:var(--c6)">LIME: local, surrogate model, perturb + kernel weights</div>
+  <div style="background:var(--c7)">SHAP: Shapley values, all subsets, local AND global</div>
+  <div style="background:var(--c4)">Images: superpixels; LIME = highlighted patches, SHAP = +/− heatmap</div>
+ </div>
+
+ <h3>Flowchart: LIME in 7 steps (tabular data, from the lecture)</h3>
+ <div class="flow" style="--fc:var(--c6)">
+  <div><b>1. Pick</b>Choose the one prediction to explain (instance x)</div>
+  <div><b>2. Perturb</b>Make many slightly changed copies around x</div>
+  <div><b>3. Ask</b>Black box labels each copy: f(z)</div>
+  <div><b>4. Weigh</b>Kernel: close copies count more</div>
+  <div><b>5. Fit</b>Train a simple model g on copies + labels</div>
+  <div><b>6. Read</b>g's weights = feature importance</div>
+  <div><b>7. Show</b>Visualize the explanation</div>
+ </div>
+
+ <h3>Step diagram: LIME for an image (from the review)</h3>
+ <div class="vbox">
+  <p><b>Input:</b> photo labelled "wolf". <b>Output:</b> which patches made the model say "wolf".</p>
+  <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:center">
+   <div><small>① Cut into superpixels</small><div class="grid4"><span>sky</span><span>sky</span><span>sky</span><span>sky</span><span>snow</span><span>wolf</span><span>wolf</span><span>snow</span><span>snow</span><span>snow</span><span>snow</span><span>snow</span></div></div>
+   <div style="max-width:300px">② Grey-out random patches, many times<br>③ Ask the model about each masked version<br>④ See which patches change the answer most<br>⑤ Fit a local linear model (closer images weigh more)</div>
+   <div><small>Result: yellow = mattered most</small><div class="grid4"><span>sky</span><span>sky</span><span>sky</span><span>sky</span><span class="y">snow</span><span>wolf</span><span>wolf</span><span class="y">snow</span><span class="y">snow</span><span class="y">snow</span><span class="y">snow</span><span class="y">snow</span></div></div>
+  </div>
+  <div class="key">Bug found: the model learned "snow = wolf", not what a wolf looks like.</div>
+ </div>
+
+ <h3>Flowchart: SHAP for one feature</h3>
+ <div class="flow" style="--fc:var(--c7)">
+  <div><b>1. List teams</b>Every subset S of the other features</div>
+  <div><b>2. Without i</b>Model score with team S only (others randomized)</div>
+  <div><b>3. With i</b>Score with S plus feature i</div>
+  <div><b>4. Boost</b>Difference = i's contribution in that team</div>
+  <div><b>5. Weighted average</b>Average all boosts with the weighting factor = φᵢ</div>
+ </div>
+
+ <h3>Decision tree: credit approval (lecture example)</h3>
+<div class="tree">Prior Default?
+├── Yes → NO (deny)
+└── No → Locality?
+       ├── City → NO (deny)
+       └── Outsider or County → Income?
+              ├── ≤ 80K → NO (deny)
+              └── &gt; 80K → YES (approve)</div>
+ <p>Check with the training table: applicant 5 (No default, County, 95K) → approved ✓. Applicant 3 (No, Outsider, 70K) → denied ✓. The explanation is simply the path you followed.</p>
+
+ <h3>Local vs global: the heart-disease (CVD) tree from the review</h3>
+<div class="tree">LDL &gt; 200?
+├── Yes → CVD
+└── No → A1C &gt; 6.5?
+       ├── Yes → CVD
+       └── No → no CVD</div>
+ <p><b>Globally</b>, LDL is the most important feature (it is the first split; it decides for everyone). <b>Locally</b>: group A sits near the A1C = 6.5 line with LDL well under 200, so for them a small change in <b>A1C</b> flips the answer. Group B sits right at LDL ≈ 200, so for them <b>LDL</b> matters most. Same model, different "most important feature" depending on where the patient is.</p>
+
+ <h3>Input → output examples</h3>
+ <table class="stack"><thead><tr><th>Input</th><th>Model / tool</th><th>Output explanation</th></tr></thead><tbody>
+  <tr><td>Loan application</td><td>Logistic regression</td><td>"Late payments had a big negative weight"</td></tr>
+  <tr><td>John's application</td><td>KNN</td><td>"Similar to Tom (approved), Dick and Harry (denied) → majority denied"</td></tr>
+  <tr><td>Wolf photo</td><td>LIME on image</td><td>Highlighted superpixels (snow!)</td></tr>
+  <tr><td>One house</td><td>SHAP</td><td>"Square footage +120, Age −30 …" (signed shares)</td></tr>
+  <tr><td>Whole house dataset</td><td>SHAP global</td><td>Bar chart of mean |SHAP|: Square footage &gt; Age &gt; Neighborhood quality</td></tr>
+ </tbody></table>
+
+ <h3>Global feature importance (house price slide, values read off the chart)</h3>
+ <div class="bars">
+  <div><span>Square footage</span><i style="width:96%"></i><span>≈0.48</span></div>
+  <div><span>Age</span><i style="width:60%"></i><span>≈0.30</span></div>
+  <div><span>Neighborhood</span><i style="width:52%"></i><span>≈0.26</span></div>
+ </div>
+ <p><small>Approximate, read from the bar chart picture in the review PDF.</small></p>
+
+ <h3>Timeline</h3>
+ <div class="tl">
+  <div><b>1953</b> Lloyd Shapley publishes Shapley values (fair sharing in games).</div>
+  <div><b>2016</b> LIME paper, "Why should I trust you?" (Ribeiro, Singh, Guestrin).</div>
+  <div><b>2017</b> SHAP paper, "A unified approach to interpreting model predictions" (NeurIPS).</div>
+  <div><b>2021</b> Study: image classifiers (DNNs) often make unreliable inferences.</div>
+  <div><b>2022</b> Study: Android malware models scored ~99% by using time differences, not real malicious behaviour.</div>
+  <div><b>2024</b> Instructor's papers: mental-health model reliability (XAI), misinformation explained with LLMs, fake-image detection with explanations.</div>
+ </div>
+</div></section>
+
+<style>
+#terms input{font:16px Inter,sans-serif;width:100%;max-width:420px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+</style>
+<section id="terms" class="band sec" style="--sc:var(--c4)"><div class="wrap">
+ <h2>4. Important terms</h2>
+ <label for="q" style="font-weight:600">Search the glossary</label><br>
+ <input id="q" type="search" placeholder="e.g. kernel, superpixel">
+ <div class="scroll"><table class="stack" id="gl"><thead><tr><th>Term</th><th>Simple definition</th><th>Example</th><th>Memory trick</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<style>
+#formulas details{--sc:var(--c5)}
+.sym{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15.5px}.sym b{font-family:"Cambria Math",Georgia,serif}
+.work{background:light-dark(#eef7f0,#13261a);border-radius:10px;padding:12px 14px;margin:10px 0;font-variant-numeric:tabular-nums}
+</style>
+<section id="formulas" class="band sec" style="--sc:var(--c5)"><div class="wrap">
+ <h2>5. Formulas and technical concepts</h2>
+ <p>Don't panic at the symbols. Each formula below is translated word by word, then worked with small numbers.</p>
+
+ <details open><summary>F1. Linear model score: z = w₀ + Σ wᵢxᵢ</summary><div class="in">
+  <div class="formula">z = w₀ + w₁x₁ + w₂x₂ + … + wₙxₙ</div>
+  <div class="sym"><b>xᵢ</b><span>a feature value (credit score, income, prior default…)</span><b>wᵢ</b><span>that feature's weight: how much it matters and in which direction</span><b>w₀</b><span>the bias / starting point</span><b>Σ</b><span>"add them all up"</span></div>
+  <p><b>Plain English:</b> multiply each feature by how important it is, add everything. Big positive weight = pushes toward "approve"; big negative = pushes toward "deny".</p>
+  <div class="work">w₀ = −1, credit score x₁ = 1.5 with w₁ = 2, prior default x₃ = 0 with w₃ = −3<br>z = −1 + (2 × 1.5) + (−3 × 0) = −1 + 3 + 0 = <b>2</b></div>
+  <p><b>When used:</b> linear classifiers and inside logistic regression. Also LIME's simple surrogate g often looks like this (the review writes "bird score ≈ w₀ + w₁x₁ + … ").</p>
+ </div></details>
+
+ <details><summary>F2. Sigmoid (logistic) function: p = eᶻ / (1 + eᶻ)</summary><div class="in">
+  <div class="formula">p = eᶻ / (1 + eᶻ)</div>
+  <div class="sym"><b>z</b><span>the score from F1</span><b>e</b><span>a fixed number ≈ 2.718</span><b>p</b><span>probability between 0 and 1</span></div>
+  <p><b>Plain English:</b> squashes any score into a probability. z = 0 gives 0.5 (a coin flip); big positive z → close to 1; big negative z → close to 0.</p>
+  <div class="work">From F1, z = 2: e² ≈ 7.389 → p = 7.389 / 8.389 ≈ <b>0.88</b> → 88% chance "approve".</div>
+  <p><b>When used:</b> logistic regression for yes/no decisions like credit approval.</p>
+ </div></details>
+
+ <details><summary>F3. LIME kernel weight: πₓ(z) = exp(−D(x,z)² / σ²)</summary><div class="in">
+  <div class="formula">πₓ(z) = exp( −D(x,z)² / σ² )</div>
+  <div class="sym"><b>x</b><span>the original instance you're explaining</span><b>z</b><span>one perturbed (wiggled) sample</span><b>D(x,z)</b><span>distance between them</span><b>σ</b><span>kernel width: how wide the "neighbourhood" is</span><b>exp(…)</b><span>e raised to the power (…)</span></div>
+  <p><b>Plain English:</b> a closeness score from 0 to 1. Same point (D = 0) → e⁰ = 1, the maximum. Further away → weight drops fast. Bigger σ → weight drops more slowly (wider neighbourhood).</p>
+  <div class="work">σ = 1, D = 0 → exp(0) = <b>1</b><br>σ = 1, D = 1 → exp(−1) ≈ <b>0.368</b><br>σ = 2, D = 3 → exp(−9/4) = exp(−2.25) ≈ <b>0.105</b> (review question answer)<br>σ = 2, D = 2 → exp(−1) ≈ 0.368</div>
+  <div class="warn"><b>Watch out:</b> the RBF slide shows a slightly different version, K = exp(−‖x − x′‖² / (2σ²)), with a <b>2</b> in the bottom. One review question (σ = 2, weight ≈ 0.135, answer D = 4) only works with the 2σ² version: exp(−16/8) = exp(−2) ≈ 0.135. Check which version the question uses. See "Unclear in PDFs".</div>
+  <p><b>When used:</b> step 4 of LIME, to make nearby samples count more.</p>
+ </div></details>
+
+ <details><summary>F4. LIME loss: L = Σ πₓ(z) (f(z) − g(z′))²</summary><div class="in">
+  <div class="formula">L(f, g, πₓ) = Σ<sub>z∈Z</sub> πₓ(z) · ( f(z) − g(z′) )²</div>
+  <div class="sym"><b>f</b><span>the black-box model</span><b>g</b><span>the simple surrogate model</span><b>Z</b><span>the set of perturbed samples</span><b>f(z)</b><span>label from the black box</span><b>z′</b><span>the human-readable version of z</span><b>g(z′)</b><span>label from the surrogate</span><b>( )²</b><span>squared error: how far apart they are</span></div>
+  <p><b>Plain English:</b> "how badly does the simple model copy the black box, counting nearby samples more?" Smaller L = better copy.</p>
+  <div class="work">z₁: π = 1.0, f = 0.9, g = 0.8 → 1.0 × 0.1² = 0.010<br>z₂: π = 0.5, f = 0.6, g = 0.3 → 0.5 × 0.3² = 0.045<br>z₃: π = 0.1, f = 0.2, g = 0.7 → 0.1 × 0.5² = 0.025<br>L = 0.010 + 0.045 + 0.025 = <b>0.080</b><br><small>Notice z₃ is the worst match but far away, so it barely counts.</small></div>
+ </div></details>
+
+ <details><summary>F5. LIME explanation: ξ(x) = argmin L + Ω(g)</summary><div class="in">
+  <div class="formula">ξ(x) = argmin<sub>g∈G</sub> L(f, g, πₓ) + Ω(g)</div>
+  <div class="sym"><b>ξ(x)</b><span>the explanation for x</span><b>G</b><span>all the simple models allowed (e.g. linear, small trees)</span><b>argmin</b><span>"pick the one that gives the smallest value"</span><b>Ω(g)</b><span>regularization: a penalty for being too complex</span></div>
+  <p><b>Plain English:</b> pick the simple model that copies the black box well nearby <b>and</b> stays simple enough to read.</p>
+  <div class="work">Model A: L = 0.08, uses 10 features, Ω = 0.10 → total 0.18<br>Model B: L = 0.10, uses 3 features, Ω = 0.03 → total <b>0.13</b> ← chosen (simpler, almost as accurate)<br><small>Ω values here are made up to show the idea.</small></div>
+  <div class="key">Exam: Ω(g) = regularization term that controls model complexity.</div>
+ </div></details>
+
+ <details><summary>F6. Shapley / SHAP value: φᵢ</summary><div class="in">
+  <div class="formula">φᵢ(f, x) = Σ<sub>S ⊆ F\{i}</sub> [ |S|! (|F| − |S| − 1)! / |F|! ] · [ f<sub>S∪{i}</sub>(x<sub>S∪{i}</sub>) − f<sub>S</sub>(x<sub>S</sub>) ]</div>
+  <div class="sym"><b>φᵢ</b><span>SHAP value (credit) for feature i</span><b>x</b><span>the specific data item</span><b>F</b><span>set of all features; |F| = how many</span><b>S</b><span>a subset ("team") not containing i</span><b>F\{i}</b><span>all features except i</span><b>!</b><span>factorial: 3! = 3×2×1 = 6; 0! = 1</span><b>f<sub>S∪{i}</sub> − f<sub>S</sub></b><span>the boost when i joins team S</span><b>fraction</b><span>the weighting factor</span></div>
+  <p><b>Plain English:</b> for every team of other features, measure how much adding feature i raises the prediction. Take a weighted average of those boosts. Features that are "left out" are randomized.</p>
+  <div class="work"><b>2 features: A = credit score, B = income.</b> Predictions: f(∅) = 50, f(A) = 70, f(B) = 60, f(A,B) = 90.<br>|F| = 2, so the weight for |S| = 0 is 0!·1!/2! = ½, and for |S| = 1 is 1!·0!/2! = ½.<br>φ_A = ½(70 − 50) + ½(90 − 60) = 10 + 15 = <b>25</b><br>φ_B = ½(60 − 50) + ½(90 − 70) = 5 + 10 = <b>15</b><br>Check: 25 + 15 = 40 = 90 − 50 ✓ (shares add up to the total change)</div>
+  <div class="work"><b>Weights for 3 features:</b> |S| = 0 → 0!2!/3! = 1/3; |S| = 1 → 1!1!/3! = 1/6 (two such teams); |S| = 2 → 2!0!/3! = 1/3. Total = 1/3 + 2(1/6) + 1/3 = 1 ✓</div>
+  <div class="key">Additivity: base (average) prediction + all SHAP values = this prediction. Exact SHAP needs all 2ⁿ subsets → O(2ⁿ).</div>
+ </div></details>
+
+ <details><summary>F7. Counting subsets: 2ⁿ</summary><div class="in">
+  <div class="formula">number of feature subsets = 2ⁿ</div>
+  <p><b>Plain English:</b> each feature is either in or out (2 choices), so n features give 2 × 2 × … = 2ⁿ teams.</p>
+  <div class="work">Lecture example: 5 features (CS, AI, LA, DIR, EL) → 2⁵ = <b>32</b> subsets (including empty and full).<br>20 features → 2²⁰ ≈ 1,048,576. That's why exact SHAP is slow and approximations (Kernel SHAP, Tree SHAP) exist.</div>
+ </div></details>
+
+ <details><summary>F8. Global SHAP importance: mean |φ|</summary><div class="in">
+  <div class="formula">global importance of feature i = average over all rows of |φᵢ|</div>
+  <p><b>Plain English:</b> SHAP is local. To get a global picture, take each row's SHAP value for a feature, drop the sign (absolute value), and average.</p>
+  <div class="work">Square footage SHAP for 3 houses: +120, −40, +80 → |values| = 120, 40, 80 → mean = 240 / 3 = <b>80</b></div>
+  <p><b>Why absolute?</b> Otherwise +40 and −40 would cancel and a very important feature would look like 0.</p>
+ </div></details>
+
+ <details><summary>Complexity cheat (from review questions)</summary><div class="in">
+  <table class="stack"><thead><tr><th>Method</th><th>Complexity</th><th>Why</th></tr></thead><tbody>
+   <tr><td>Exact SHAP, n features</td><td><b>O(2ⁿ)</b></td><td>Must check every subset</td></tr>
+   <tr><td>LIME, n samples × k features</td><td><b>O(n × k)</b></td><td>Make and process n samples of k features each (expected answer; it ignores the cost of calling the model)</td></tr>
+  </tbody></table>
+ </div></details>
+</div></section>
+
+<section id="compare" class="band sec" style="--sc:var(--c6)"><div class="wrap">
+ <h2>6. Comparisons</h2>
+ <h3>Local vs global interpretability</h3>
+ <table class="stack"><thead><tr><th>Aspect</th><th>Local</th><th>Global</th></tr></thead><tbody>
+  <tr><td>Focus</td><td>One prediction</td><td>Whole model</td></tr>
+  <tr><td>Question</td><td>Why this answer for this person?</td><td>How does the model work in general?</td></tr>
+  <tr><td>Methods</td><td>LIME, SHAP</td><td>Decision trees, rule-based models (and SHAP averaged)</td></tr>
+  <tr><td>Used for</td><td>Debugging, spotting bias, building trust</td><td>Model design, feature engineering, risk assessment</td></tr>
+  <tr><td>Who</td><td>Doctors, loan officers</td><td>Regulators, scientists</td></tr>
+  <tr><td>Detail</td><td>High, for one case</td><td>Less detail, more coverage</td></tr>
+ </tbody></table>
+
+ <h3>LIME vs SHAP</h3>
+ <table class="stack"><thead><tr><th>Aspect</th><th>LIME</th><th>SHAP</th></tr></thead><tbody>
+  <tr><td>Core idea</td><td>Hide/perturb parts, fit a simple local model</td><td>Share credit fairly across all feature teams</td></tr>
+  <tr><td>Question answered</td><td>What simple model mimics the black box near here?</td><td>How should credit be split among features?</td></tr>
+  <tr><td>Importance score</td><td>Coefficient of the local surrogate</td><td>Shapley contribution vs a reference/base value</td></tr>
+  <tr><td>Feature combos</td><td>Learned from random masks</td><td>Marginal contributions over combinations (exact or approx.)</td></tr>
+  <tr><td>Scope</td><td>Local only</td><td>Local, and global by averaging</td></tr>
+  <tr><td>Image output</td><td>Highlighted superpixels</td><td>Signed (+/−) heatmap</td></tr>
+  <tr><td>Advantage</td><td>Fast, easy to understand</td><td>Strong math, fair, consistent, adds up</td></tr>
+  <tr><td>Disadvantage</td><td>Can change a bit each run</td><td>Slow on many features / big images</td></tr>
+  <tr><td>Theory from</td><td>Local surrogate + kernel weighting</td><td>Cooperative game theory (Shapley, 1953)</td></tr>
+ </tbody></table>
+
+ <h3>Self-explaining models</h3>
+ <table class="stack"><thead><tr><th>Model</th><th>How it explains</th><th>Advantage</th><th>Disadvantage</th></tr></thead><tbody>
+  <tr><td>Linear / logistic regression</td><td>Weights show each feature's push</td><td>Very clear</td><td>Only captures simple patterns</td></tr>
+  <tr><td>KNN</td><td>"You look like these past cases"</td><td>Intuitive, human-like</td><td>Doesn't say which feature mattered</td></tr>
+  <tr><td>Decision tree</td><td>Follow the yes/no path</td><td>Readable rules</td><td>Big trees get hard to read</td></tr>
+  <tr><td>Black box (deep nets)</td><td>Needs LIME/SHAP</td><td>Powerful, accurate</td><td>Can't read reasoning directly</td></tr>
+ </tbody></table>
+
+ <h3>Model-specific vs model-agnostic</h3>
+ <table class="stack"><thead><tr><th>Aspect</th><th>Model-specific</th><th>Model-agnostic (LIME, SHAP)</th></tr></thead><tbody>
+  <tr><td>Works with</td><td>One model type</td><td>Any model</td></tr>
+  <tr><td>Swapping models</td><td>Explanation must change</td><td>Keep the same explanation method</td></tr>
+  <tr><td>Comparing models</td><td>Hard</td><td>Easy benchmarking</td></tr>
+  <tr><td>Where it sits</td><td>Inside the model</td><td>A layer on top of the black box</td></tr>
+ </tbody></table>
+
+ <h3>SHAP plots</h3>
+ <table class="stack"><thead><tr><th>Plot</th><th>Shows</th><th>Local or global</th></tr></thead><tbody>
+  <tr><td>Bar (mean |SHAP|)</td><td>Ranking of overall importance</td><td>Global</td></tr>
+  <tr><td>Beeswarm (summary)</td><td>Each dot = one row; left/right = SHAP value; colour = feature value (red high, blue low)</td><td>Global</td></tr>
+  <tr><td>Dependence</td><td>Feature value (x) vs its SHAP value (y): direction of effect</td><td>Global</td></tr>
+  <tr><td>Force / waterfall</td><td>How each feature pushes one prediction up or down from the base value</td><td>Local</td></tr>
+ </tbody></table>
+</div></section>
+
+<style>
+#exam details{--sc:var(--c7)}
+.mcq{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.mcq .opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.mcq .opts button.ok{background:#2f8f3a;color:#fff;border-color:#2f8f3a}.mcq .opts button.no{background:#d93a48;color:#fff;border-color:#d93a48}
+.mcq .ex{display:none;margin-top:6px}.mcq.done .ex{display:block}
+ul{padding-left:1.2em}li{margin:.25em 0}
+</style>
+<section id="exam" class="band sec" style="--sc:var(--c7)"><div class="wrap">
+ <h2>7. Exam preparation</h2>
+ <details open><summary>Points to memorize</summary><div class="in"><ul>
+  <li>AI can be <b>right for the wrong reasons</b> (snow/wolf, temporal shortcut in malware). High metrics can be dangerously misleading.</li>
+  <li>GDPR "right to explanation": Recital 71 (explanation + challenge the decision), Articles 13, 14, 15 (meaningful info about the logic), referring to Article 22 automated decisions.</li>
+  <li><b>LIME</b> = Local Interpretable Model-agnostic Explanations. Local, uses a surrogate, outputs feature importance.</li>
+  <li><b>SHAP</b> = SHapley Additive exPlanations. Game theory, each feature is a player, local and global.</li>
+  <li>Kernel weight is max (= 1) at distance 0, because e⁰ = 1.</li>
+  <li>Ω(g) = regularization (complexity penalty). f = black box, g = surrogate, z′ = interpretable version of z.</li>
+  <li>Exact SHAP = O(2ⁿ). LIME = O(n × k).</li>
+  <li>SHAP removes features by <b>randomizing</b> them. Global SHAP = average of |local SHAP|.</li>
+  <li>Images: pixels are too tiny → <b>superpixels</b>; perturb by greying out patches.</li>
+  <li>Embeddings (e.g. ℝ⁷⁶⁸) aren't readable → dimensionality reduction then clustering for LIME.</li>
+  <li>If LIME shows protected attributes (gender, ethnicity) matter → <b>adversarial debiasing</b> in training.</li>
+ </ul></div></details>
+
+ <details><summary>Common mistakes</summary><div class="in"><ul>
+  <li>Saying LIME is global. It's <b>local</b>. (SHAP is local but can be rolled up to global.)</li>
+  <li>Mixing up f and g: f is the black box, g is the simple surrogate.</li>
+  <li>Forgetting the minus sign in exp(−D²/σ²). Without it the weight grows with distance, which is backwards.</li>
+  <li>Forgetting to square D, or using σ instead of σ².</li>
+  <li>Not taking the <b>absolute value</b> when computing global SHAP importance.</li>
+  <li>Thinking a nice highlight proves the model is right. Explanations are good guesses, not proof.</li>
+  <li>Saying SHAP output = just the sum of SHAP values. Precisely it's base value + sum.</li>
+  <li>Choosing "change the kernel" or "collect more data" for a fairness problem; the fix is debiasing.</li>
+ </ul></div></details>
+
+ <details><summary>Likely exam questions (with answers)</summary><div class="in">
+  <p><b>Q: Why is explainability needed?</b> A: Trust, catching mistakes/shortcuts, fairness checks, safety (e.g. doctors), and legal rights (GDPR).</p>
+  <p><b>Q: What does "model-agnostic" mean and why is it useful?</b> A: Works with any model, treating it as a black box. You can swap models without changing the explanation method and compare models easily.</p>
+  <p><b>Q: How do you create perturbed points for images?</b> A: Segment the image into superpixels and grey-out random subsets of them.</p>
+  <p><b>Q: Why is the kernel exponential?</b> A: So weight is 1 at the instance and falls off quickly with distance; the explanation stays local.</p>
+ </div></details>
+
+ <details><summary>Short-answer questions (with answers)</summary><div class="in">
+  <p><b>1. What is a surrogate model?</b> A simple, readable model trained to imitate the black box near one instance.</p>
+  <p><b>2. What is a superpixel?</b> A group of nearby, similar-looking pixels treated as one unit.</p>
+  <p><b>3. What does the weighting factor in SHAP do?</b> It makes the average fair across team sizes, so every order of adding features counts equally.</p>
+  <p><b>4. What does red/blue mean on a beeswarm?</b> Red = high feature value, blue = low. Position = SHAP value (push right raises the prediction).</p>
+  <p><b>5. Name two SHAP limitations.</b> Slow (2ⁿ subsets); assumes feature independence when randomizing (can create unrealistic data).</p>
+ </div></details>
+
+ <details><summary>Long-answer questions (with model answers)</summary><div class="in">
+  <p><b>1. Explain how LIME works, including its math.</b><br>Pick instance x; create perturbed samples z; get black-box labels f(z); weight each by πₓ(z) = exp(−D²/σ²); fit surrogate g minimizing L = Σ πₓ(z)(f(z) − g(z′))² plus Ω(g) for simplicity; read g's coefficients as feature importance; visualize. It's local and model-agnostic. Limitation: results vary between runs and depend on the kernel width and patch size.</p>
+  <p><b>2. Explain SHAP and how it gives both local and global explanations.</b><br>Based on Shapley values: each feature is a player; its value is the weighted average of its marginal contributions across all subsets of other features, with absent features randomized. Values are signed and add up to (prediction − base value), giving a local explanation. Averaging |φ| over the dataset ranks features globally; beeswarm and dependence plots show magnitude and direction. Exact cost is O(2ⁿ), so Kernel SHAP / Tree SHAP approximate it.</p>
+  <p><b>3. Compare LIME and SHAP for images using the wolf example.</b><br>Both split the image into superpixels. LIME greys out random patches, sees which change the "wolf" answer, and highlights the important patches: here snow, revealing a shortcut. SHAP treats each patch as a player and gives plus/minus credit as a heatmap. LIME is quicker; SHAP has stronger fairness guarantees but is slower on big images. Neither proves correctness; humans must check.</p>
+ </div></details>
+
+ <h3>Multiple-choice practice (click an answer)</h3>
+ <div id="mcqs"></div>
+</div></section>
+
+<style>
+.cs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px}
+.cs>div{background:var(--card);border-radius:12px;padding:12px 14px;border-top:5px solid var(--cc);font-size:15px}
+.cs h4{color:var(--cc);margin-bottom:.3em}.cs ul{margin:0}.cs .formula{font-size:15px;padding:8px 10px;margin:6px 0}
+</style>
+<section id="cheat" class="band sec" style="--sc:var(--c8)"><div class="wrap">
+ <h2>8. Final cheat sheet</h2>
+ <div class="cs">
+  <div style="--cc:var(--c1)"><h4>Definitions</h4><ul>
+   <li><b>Explainability:</b> showing why a model decided something.</li>
+   <li><b>Black box:</b> model whose reasoning you can't read.</li>
+   <li><b>Model-agnostic:</b> works on any model.</li>
+   <li><b>Local / global:</b> one prediction / whole model.</li>
+   <li><b>Surrogate:</b> simple model copying the black box nearby.</li>
+   <li><b>Superpixel:</b> patch of similar pixels.</li>
+  </ul></div>
+  <div style="--cc:var(--c5)"><h4>Formulas</h4>
+   <div class="formula">z = w₀ + Σwᵢxᵢ ; p = eᶻ/(1+eᶻ)</div>
+   <div class="formula">πₓ(z) = exp(−D²/σ²)</div>
+   <div class="formula">L = Σ πₓ(z)(f(z) − g(z′))²</div>
+   <div class="formula">ξ(x) = argmin L + Ω(g)</div>
+   <div class="formula">φᵢ = Σ |S|!(|F|−|S|−1)!/|F|! · [f(S∪i) − f(S)]</div>
+  </div>
+  <div style="--cc:var(--c6)"><h4>LIME steps</h4><ol style="margin:0;padding-left:1.2em">
+   <li>Pick instance</li><li>Perturb around it</li><li>Black box labels</li><li>Kernel weights</li><li>Fit simple model</li><li>Feature importance</li><li>Visualize</li></ol>
+   <p style="margin-top:6px"><b>Images:</b> superpixels → grey out → classify → find changers → local linear fit.</p></div>
+  <div style="--cc:var(--c7)"><h4>SHAP steps</h4><ol style="margin:0;padding-left:1.2em">
+   <li>All subsets without i</li><li>Score without i (randomize absent)</li><li>Score with i</li><li>Difference = boost</li><li>Weighted average = φᵢ</li></ol>
+   <p style="margin-top:6px">Global = mean |φ|. Exact = O(2ⁿ).</p></div>
+  <div style="--cc:var(--c6)"><h4>LIME vs SHAP</h4>
+   <table><tbody><tr><th></th><th>LIME</th><th>SHAP</th></tr>
+   <tr><td>Idea</td><td>Hide &amp; watch</td><td>Fair credit</td></tr>
+   <tr><td>Scope</td><td>Local</td><td>Local + global</td></tr>
+   <tr><td>Speed</td><td>Fast</td><td>Slow</td></tr>
+   <tr><td>Weak spot</td><td>Unstable runs</td><td>Compute cost</td></tr>
+   <tr><td>Image</td><td>Highlighted patches</td><td>± heatmap</td></tr></tbody></table></div>
+  <div style="--cc:var(--c4)"><h4>Memory tricks</h4><ul>
+   <li><b>LIME = soup test:</b> remove salt, taste drops → salt matters.</li>
+   <li><b>SHAP = group project grade:</b> who deserves credit? Try every team mix.</li>
+   <li><b>Kernel = campfire:</b> warmest at the centre (e⁰ = 1), colder as you walk away.</li>
+   <li><b>Ω = "Oh, too complex!" penalty.</b></li>
+   <li><b>f = fancy (black box), g = gentle (simple).</b></li>
+   <li><b>2ⁿ = every light switch on/off.</b></li>
+  </ul></div>
+  <div style="--cc:var(--c8)"><h4>Common exam points</h4><ul>
+   <li>Right for wrong reasons → wolf/snow, malware timing.</li>
+   <li>GDPR Recital 71; Articles 13, 14, 15; Article 22.</li>
+   <li>Kernel max at D = 0.</li>
+   <li>Ω(g) = regularization.</li>
+   <li>Embedding ℝ⁷⁶⁸ → dim. reduction + clustering.</li>
+   <li>Protected attributes important → adversarial debiasing.</li>
+   <li>CVD tree: LDL globally; A1C for group A, LDL for group B.</li>
+   <li>Explanations are good guesses; humans must check.</li>
+  </ul></div>
+  <div style="--cc:var(--c3)"><h4>Future directions</h4><ul>
+   <li>Explainable reinforcement learning</li><li>Visual, interactive explanations</li><li>RLHF to improve explanations</li><li>Aligning with compliance standards</li><li>Real-time, context-aware explanations</li><li>Tailored to user expertise</li><li>Ideas from cognitive science, ethics, HCI</li></ul></div>
+ </div>
+</div></section>
+
+<style>
+#test{background:light-dark(#f2f5f9,#121b25)}
+.tq{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.tq p{margin:0 0 8px;font-weight:500}
+.tq textarea{width:100%;min-height:64px;font:16px Inter,sans-serif;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#copyMsg{margin-left:10px;color:var(--c7);font-weight:600}
+</style>
+<section id="test" class="band sec" style="--sc:var(--c9)"><div class="wrap">
+ <h2 style="color:var(--ink)">Test yourself: 15 questions</h2>
+ <p>No answers here on purpose. Type your answers, press <b>Copy my answers</b>, and paste them into the chat. I'll grade them, explain mistakes, and tell you what to revise.</p>
+ <div id="tqs"></div>
+ <button id="copyBtn" type="button">Copy my answers</button><span id="copyMsg" role="status"></span>
+</div></section>
+
+<section id="gaps" class="band sec" style="--sc:var(--c5)"><div class="wrap">
+ <h2>Unclear or missing in the PDFs</h2>
+ <ul>
+  <li><b>Two kernel formulas.</b> The LIME math slide uses exp(−D²/σ²); the RBF picture slide uses exp(−‖x − x′‖²/(2σ²)). The review question "σ = 2, D = 3 → 0.105" uses the first; the question "σ = 2, weight 0.135 → D = ?" only gives one of the listed answers (4) with the second. Ask your instructor which to use on the exam.</li>
+  <li><b>LIME complexity O(n × k)</b> is the expected answer to the review question, but the slides don't explain it; it leaves out the cost of running the black box on each sample.</li>
+  <li><b>"Prediction = sum of SHAP values"</b> (lecture) is slightly simplified: the full statement is base value + sum of SHAP values. The review slide's "relative to a reference" matches that.</li>
+  <li><b>Picture-only slides</b> (mental-health SHAP plot, object-detection explanation, misinformation-with-LLMs figure, the DNN unreliable-inference figure) have little text, so this guide only states their main point, not their detailed results.</li>
+  <li><b>No answers are given</b> on the review quiz slides. The answers in this guide are worked out from the formulas and lecture content. The fairness question's answer (adversarial debiasing) is the standard choice and is visually emphasized on the slide, but it is not stated outright.</li>
+  <li>The SHAP citation on the slide reads "Scott, M., & Su-In, L. (2017)"; the authors are usually cited as Lundberg, S. M. and Lee, S.-I.</li>
+  <li>The slides don't define <b>Kernel SHAP</b> or <b>Tree SHAP</b> beyond calling them "practical workarounds".</li>
+ </ul>
+</div></section>
+
+<script>
+{
+const T=[
+["Why AI needs explaining","Explainability means being able to say why an AI model made a particular decision.","AI makes mistakes: it can decide unfairly, memorize private training data (overfitting), or hallucinate wrong answers. Often nobody can say exactly why. Worse, a model can get great scores while using a silly shortcut.","A student who aces a quiz by noticing the answer is always 'C', not by knowing the material. The score looks great, but the learning is fake.","Android malware detectors hit ~99% accuracy, but explanations showed they used time differences between old and new apps, not actual malicious behaviour.","Without explanations, we trust models that may fail badly in the real world, especially in health, credit, or safety.","High evaluation metrics can be dangerously misleading. Explainability catches 'right for the wrong reason'."],
+["Right to explanation (GDPR)","The EU's GDPR gives people a right to meaningful information about how an automated decision about them was made.","If a computer decides your loan or job application, you can ask how it decided and challenge it.","Like a referee who must tell you which rule you broke, not just blow the whistle.","Recital 71: get an explanation and challenge the decision. Articles 13, 14, 15: meaningful information about the logic involved in automated decisions (Article 22).","It turns explainability from 'nice to have' into a legal requirement.","Know: Recital 71 + Articles 13, 14, 15, referring to Article 22."],
+["Self-explaining (white-box) models","Some models are simple enough that their reasoning can be read directly.","Logistic/linear regression: each feature has a weight showing how much it pushes the decision. KNN: 'you look like these past people'. Decision tree: follow the yes/no questions.","A bank officer explaining a denial: 'poor credit score, low income, too many open accounts'. These models explain themselves the same way.","Tree: Prior default? No → Locality? County → Income > 80K? Yes → Approve.","They show what a good explanation looks like, and LIME uses one of them as its surrogate.","Weights (w) = feature importance in linear models; the path = the explanation in trees."],
+["Black boxes and model-agnostic methods","A model-agnostic method explains any model from the outside, without looking inside it.","Deep networks are too complex to read. So we treat the model as a sealed box: change inputs, watch outputs, and build an explanation as a separate layer on top.","Figuring out a vending machine by pressing buttons and seeing what drops out, without opening it.","LIME and SHAP work the same whether the model is a neural network, random forest, or anything else.","You can swap or upgrade models without changing your explanation tool, and compare models fairly.","Benefits: works for any model, easy swapping, explainability as a layer, easy benchmarking."],
+["Non-readable features and interpretable representation","An interpretable representation (z′) is a human-readable version of the data the model actually uses (z).","Models often use embeddings: long lists of numbers (e.g. 768 numbers) that mean nothing to people. LIME explains using readable pieces instead, such as words present/absent or patches shown/hidden.","A song stored as millions of numbers in an MP3 vs the human description 'has drums, has vocals'.","For text: is the word 'free' present? (1/0). For images: is superpixel #5 visible? (1/0).","Explanations must be in terms people understand, even if the model's features aren't.","For embeddings in ℝ⁷⁶⁸: dimensionality reduction followed by clustering."],
+["Local vs global interpretability","Local explains one prediction; global explains the model's behaviour overall.","Local: 'Why was Maria denied?' Global: 'What does this model care about in general?' The most important feature can differ between the two.","Global = a city's general traffic rules. Local = why your car was stopped at this corner.","CVD tree: LDL is globally most important (top split), but for patients near the A1C line, A1C decides.","Different users need different views: a doctor needs local; a regulator needs global.","LIME and SHAP = local (SHAP can be averaged to global). Trees and rules = global."],
+["LIME","LIME (Local Interpretable Model-agnostic Explanations) explains one prediction by fitting a simple model around it.","Make lots of slightly changed copies of the input, ask the black box about each, give close copies more weight, then fit a simple model. Its weights tell you which features mattered for this prediction.","The soup test: remove one ingredient at a time and taste. If removing salt ruins it, salt matters.","Loan denied → LIME shows 'late payments' had the strongest negative weight.","Works on any model, quick, and easy to understand.","7 steps: pick, perturb, black-box labels, kernel weights, fit surrogate, importance, visualize. Local only."],
+["LIME math and the kernel","The kernel πₓ(z) gives each perturbed sample a weight based on how close it is to the original.","Weight = exp(−D²/σ²). At distance 0, weight = 1 (maximum). Further away, weight falls quickly. The loss L measures how well the simple model g copies the black box f, weighted by closeness. Ω(g) keeps g simple.","A campfire: warmest right at the centre, colder with each step away.","σ = 2, D = 3 → exp(−2.25) ≈ 0.105.","Keeps the explanation local and readable.","Kernel max = 1 at D = 0 (e⁰ = 1). Ω(g) = regularization. f = black box, g = surrogate."],
+["LIME for images","For images, LIME groups pixels into superpixels and hides random patches to see which ones change the answer.","Single pixels are too tiny to mean anything, so LIME groups nearby similar pixels. It greys out random patches, asks the model about each version, and highlights the patches that mattered most.","Covering parts of a photo with sticky notes and asking a friend 'is it still a wolf?'","Wolf photos: LIME lit up the snow, not the wolf. The model learned 'snow = wolf'.","Reveals shortcuts in vision models, and builds trust (e.g. why an X-ray was flagged).","Perturb images by greying out superpixels. Wolf/snow = classic shortcut example."],
+["Shapley values and SHAP","SHAP gives each feature its fair share of a prediction using Shapley values from game theory.","Treat features as players on a team. For each feature, try every possible team without it, see how much adding it boosts the score, and average those boosts with fair weights.","Four friends build a robot and get an A. To split credit fairly, try every team combination and see how much each friend adds.","Credit score adds +25, income adds +15; together they explain the 40-point change from the average.","Strong math: fair, adds up exactly, and works locally and globally, for tabular, text and images.","Features removed by randomizing. Exact SHAP = O(2ⁿ). Prediction = base value + sum of SHAP values."],
+["SHAP global view and plots","Global SHAP importance is the average of each feature's absolute SHAP values across the dataset.","SHAP is local at heart. Average |SHAP| to rank features overall. Plots: bar (ranking), beeswarm (every row as a dot, colour = feature value), dependence (feature value vs its effect), force/waterfall (one prediction).","Grading a whole class: average each student's contribution across all group projects.","House prices: square footage (~0.48) > age (~0.30) > neighbourhood quality (~0.26). Dependence plot: bigger houses → higher SHAP for square footage.","Lets you go from 'why this house?' to 'what drives prices in general?'","Use absolute values when averaging. Beeswarm: red = high value, blue = low; right = pushes prediction up."],
+["LIME vs SHAP, limits and future directions","Both are model-agnostic tools that show which parts of the input mattered, with different trade-offs and real limits.","LIME is fast but can change between runs. SHAP is fair and mathematically solid but slow. Both depend on choices like patch size, and a nice highlight doesn't prove the model is right.","Two witnesses describing the same event: helpful, but you still double-check.","Changing superpixel size can change which patches LIME highlights.","Prevents over-trusting explanations. Future work: explainable RL, interactive and real-time explanations, RLHF for explanations, user-tailored explanations.","An AI can be right for the wrong reasons. Explanations are good guesses; humans must check."]];
+const lab=["Definition","Simple explanation","Analogy","Example","Why it matters"];
+document.getElementById('topics').innerHTML=T.map((t,i)=>`<details${i===0?' open':''}><summary>${i+1}. ${t[0]}</summary><div class="in"><div class="tg">${lab.map((l,j)=>`<div><span class="lab">${l}</span><p>${t[j+1]}</p></div>`).join('')}</div><div class="key">Exam point: ${t[6]}</div></div></details>`).join('');
+
+const G=[
+["Explainability (XAI)","Saying why an AI made a decision","Model denied a loan because of late payments","XAI = eXplain AI"],
+["Black box","A model whose inner reasoning can't be read","Deep neural network","Sealed box: you see in and out only"],
+["White box / interpretable model","A model whose reasoning you can read","Decision tree, logistic regression","Glass box"],
+["Model-agnostic","Works with any kind of model","LIME on a neural net or a forest","Agnostic = doesn't care which"],
+["Feature","One input piece of information","Income, age, credit score","Feature = a fact about the person"],
+["Weight (w)","How strongly a feature pushes the result","w for late payments is large and negative","Weight = volume knob"],
+["Logistic regression","Linear score squashed into a probability","88% chance of approval","Logistic = probability S-curve"],
+["KNN","Decides by looking at the most similar past cases","John is like Tom, Dick, Harry","K Nearest Neighbours = ask the neighbours"],
+["Decision tree","A chain of yes/no questions","Prior default? → Locality? → Income?","20 Questions game"],
+["Overfitting","Memorizing training data instead of learning patterns; can leak private info","Model remembers specific patients","Overfit = tight jeans: fits one body only"],
+["Hallucination","AI confidently giving a wrong answer","Chatbot invents a fake citation","Seeing things that aren't there"],
+["Embedding","A long list of numbers representing data","768 numbers for a sentence","Secret code only the model reads"],
+["Interpretable representation (z′)","Human-readable version of the input","Word present = 1, absent = 0","z′ = z made 'prime-time' friendly"],
+["Local interpretability","Explaining one prediction","Why was Maria denied?","Local = this one case"],
+["Global interpretability","Explaining the whole model","What matters most across all loans?","Global = the whole globe"],
+["LIME","Explains one prediction by fitting a simple model nearby","Highlights snow in wolf photo","Soup test: remove and taste"],
+["Perturbation","A slightly changed copy of the input","Same applicant with income changed","Perturb = poke it"],
+["Surrogate model (g)","Simple stand-in that copies the black box locally","Small linear model","Surrogate = substitute teacher"],
+["Kernel (πₓ)","Weight based on closeness to the original","D = 0 → weight 1","Campfire warmth"],
+["Kernel width (σ)","How wide the neighbourhood is","Bigger σ → weights fall slower","σ = size of the campfire's glow"],
+["Loss function (L)","Measures how badly g copies f","L = 0.08","Loss = how much you lost"],
+["Regularization (Ω)","Penalty for making g too complex","Fewer features preferred","Ω = 'Oh, too complex!'"],
+["argmin","Pick the option giving the smallest value","Choose model with total 0.13 over 0.18","arg-MIN = the minimum's address"],
+["Superpixel","A group of nearby similar pixels","Patch of snow","Super = bigger pixel"],
+["Shapley value","Fair share of a team result based on contributions","Splitting prize money fairly","Shapley shares"],
+["SHAP","Uses Shapley values to give each feature credit","Square footage +120 on price","SHAP = SHare APpropriately"],
+["Feature subset / coalition (S)","A team of features","{Credit score, Income}","Coalition = team"],
+["Marginal contribution","Boost when one feature joins a team","f(A,B) − f(B) = 30","Margin = the extra bit"],
+["Base value","Average prediction before any features are considered","Average house price","Starting line"],
+["Beeswarm plot","Global SHAP plot: dots per row, colour = feature value","Red dots far right = high values raise output","Swarm of bees per feature"],
+["Dependence plot","Feature value vs its SHAP value","Bigger house → higher SHAP","How the effect depends on the value"],
+["Kernel SHAP / Tree SHAP","Faster approximations of SHAP","Tree SHAP for random forests","Shortcuts to avoid 2ⁿ"],
+["Adversarial debiasing","Training trick to stop a model using protected attributes","Remove gender influence on loans","Fight bias with an adversary"],
+["Protected attribute","Sensitive feature that shouldn't drive decisions","Gender, ethnicity","Protected = hands off"],
+["GDPR","EU data protection law with a right to explanation","Recital 71, Articles 13–15, 22","Give Due Reasons Please"],
+["RLHF","Reinforcement learning from human feedback; future way to improve explanations","Humans rate explanations","Humans teach the AI to explain better"]];
+const gb=document.querySelector('#gl tbody'),esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const drawG=f=>{gb.innerHTML=G.filter(r=>r.join(' ').toLowerCase().includes(f)).map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')||'<tr><td colspan="4">No match.</td></tr>'};
+drawG('');document.getElementById('q').addEventListener('input',e=>drawG(e.target.value.toLowerCase().trim()));
+
+const M=[
+["In LIME, with σ = 1 and exponential kernel, what is the weight πₓ(z)?",["D(x,z)²","−exp(−D(x,z)²)","exp(−D(x,z)²)","exp(D(x,z)²)"],2,"Plug σ = 1 into exp(−D²/σ²) → exp(−D²). The minus sign makes weight shrink with distance."],
+["In the LIME loss, what does Ω(g) represent?",["Sampling probability","Kernel weight","Feature importance","Regularization controlling complexity"],3,"Ω penalizes complex surrogates so the explanation stays readable."],
+["Time complexity of exact SHAP with n features?",["O(n)","O(n²)","O(2ⁿ)","O(log n)"],2,"Every feature in or out → 2ⁿ subsets to evaluate."],
+["σ = 2, D(x,z) = 3. Approximate kernel weight?",["0.868","0.632","0.105","0.947"],2,"exp(−9/4) = exp(−2.25) ≈ 0.105."],
+["Embeddings in ℝ⁷⁶⁸: best LIME transformation for interpretability?",["Raw embedding visualization","Random projection","Dimensionality reduction then clustering","One-hot encoding"],2,"Reduce 768 numbers to a few, then cluster into readable groups."],
+["Complexity of LIME with n samples and k features?",["O(n × k)","O(2ᵏ)","O(n!)","O(kⁿ)"],0,"Each of n samples has k features to process (expected review answer)."],
+["RBF kernel, σ = 2: at what distance is the weight ≈ 0.135?",["2","3","4","5"],2,"0.135 ≈ e⁻². With exp(−D²/(2σ²)): D²/8 = 2 → D = 4. (Uses the 2σ² version; see Unclear in PDFs.)"],
+["LIME shows protected attributes are highly important in a fairness-sensitive app. Best next step?",["Increase model complexity","Change the kernel","Adversarial debiasing in training","Adjust sampling"],2,"The model itself is biased, so fix training. Changing the explainer doesn't fix the model."],
+["CVD tree (root LDL > 200, then A1C > 6.5). Which feature is globally more important?",["A1C","LDL","Both equal","Neither"],1,"LDL is the root split: it applies to every patient."],
+["How does SHAP produce global importance?",["It is natively global","Averaging absolute local SHAP values","Using the kernel width","Training a decision tree"],1,"SHAP is local; global = mean |SHAP| over the dataset."],
+["How are features 'removed' in SHAP?",["Deleted from the dataset","Set to zero always","Randomized","Doubled"],2,"The slides say features are removed by randomizing them."],
+["What's at the centre (distance 0) of the RBF kernel?",["Weight 0","Weight 1 (maximum)","Weight −1","Undefined"],1,"e⁰ = 1, the maximum."]];
+const mq=document.getElementById('mcqs');
+mq.innerHTML=M.map((m,i)=>`<div class="mcq" data-i="${i}"><b>${i+1}. ${m[0]}</b><div class="opts">${m[1].map((o,j)=>`<button type="button" data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><div class="ex"><b>Answer: ${String.fromCharCode(65+m[2])}.</b> ${m[3]}</div></div>`).join('');
+mq.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const box=b.closest('.mcq'),m=M[+box.dataset.i],j=+b.dataset.j;
+ box.querySelectorAll('button').forEach(x=>x.classList.remove('ok','no'));b.classList.add(j===m[2]?'ok':'no');box.querySelectorAll('button')[m[2]].classList.add('ok');box.classList.add('done')});
+
+const Q=["In your own words, what does 'model-agnostic' mean, and give one benefit.",
+"What is the difference between local and global interpretability? Give an example of who would need each.",
+"MCQ: In LIME, f(z) is: (A) the label from the surrogate model, (B) the label from the black-box model, (C) the kernel weight, (D) the distance.",
+"Using πₓ(z) = exp(−D²/σ²), compute the weight when σ = 1 and D = 1 (2 decimal places).",
+"What does Ω(g) do in LIME, and why do we want it?",
+"List the 7 steps of LIME in order.",
+"Why does LIME use superpixels instead of single pixels for images? How are perturbed images created?",
+"Describe the wolf-and-snow example. What went wrong, and how could LIME reveal it?",
+"Two features A and B. f(∅) = 10, f(A) = 30, f(B) = 20, f(A,B) = 50. Compute the SHAP values φ_A and φ_B and check they add up.",
+"How many feature subsets are there with 6 features? What is the time complexity of exact SHAP?",
+"How is global feature importance computed from SHAP values, and why do we use absolute values?",
+"On a SHAP beeswarm plot, what do the colour and the left/right position of a dot mean?",
+"Give two differences between LIME and SHAP (one about how they work, one about a strength or weakness).",
+"What does the GDPR 'right to explanation' say? Name the recital and at least one article from the slides.",
+"Why can a model with 99% accuracy still be dangerous? Use the malware or mental-health example."];
+document.getElementById('tqs').innerHTML=Q.map((q,i)=>`<div class="tq"><p><b>${i+1}.</b> ${q}</p><label class="sr" for="a${i}" style="position:absolute;left:-9999px">Answer ${i+1}</label><textarea id="a${i}" placeholder="Your answer"></textarea></div>`).join('');
+try{Q.forEach((_,i)=>{const v=localStorage.getItem('xai-a'+i);if(v)document.getElementById('a'+i).value=v})}catch(e){}
+document.getElementById('tqs').addEventListener('input',e=>{try{localStorage.setItem('xai-'+e.target.id,e.target.value)}catch(err){}});
+const msg=document.getElementById('copyMsg');
+document.getElementById('copyBtn').addEventListener('click',async()=>{const txt='My Test Yourself answers:\n'+Q.map((q,i)=>`${i+1}. ${document.getElementById('a'+i).value.trim()||'(skipped)'}`).join('\n');
+ try{await navigator.clipboard.writeText(txt);msg.textContent='Copied. Paste it into the chat.'}catch(e){msg.textContent='Copy blocked here. Select your answers and copy them by hand.'}});
+}
+</script>
+</body>
+</html>
