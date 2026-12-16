@@ -1,0 +1,1256 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Self-Supervised Learning Study Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a lab-notebook study guide — sticky contents rail on wide screens, one reading column, diagrams drawn inline, cheat sheet at the end */
+:root{
+  --bg:#f3f6f9; --paper:#ffffff; --fg:#1a2432; --muted:#566476; --line:#d3dbe5; --soft:#e9eff6;
+  --ink:#1f4fa3; --hl:#ffe58a; --pos:#16856a; --neg:#c4433a; --warn:#a86a00;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10151c; --paper:#17202a; --fg:#e3e8ee; --muted:#9aa8b7; --line:#2b3746; --soft:#1d2733;
+  --ink:#86aef2; --hl:#5a4a10; --pos:#4cc49d; --neg:#ef7c71; --warn:#e3b04f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151c; --paper:#17202a; --fg:#e3e8ee; --muted:#9aa8b7; --line:#2b3746; --soft:#1d2733;
+  --ink:#86aef2; --hl:#5a4a10; --pos:#4cc49d; --neg:#ef7c71; --warn:#e3b04f; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.65;padding:0 16px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;padding-block:32px 80px}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:20px}}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);align-self:start;max-height:calc(100vh - 32px);overflow:auto;font-size:14px;line-height:1.4}
+@media (max-width:900px){nav.toc{position:static;max-height:none;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 16px}}
+nav.toc h2{font-family:var(--display);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+nav.toc ol{margin:0;padding-left:18px;display:grid;gap:4px}
+nav.toc a{color:var(--fg);text-decoration:none}
+nav.toc a:hover,nav.toc a:focus-visible{color:var(--ink);text-decoration:underline}
+nav.toc .sub{color:var(--muted);font-size:13px}
+main{min-width:0}
+header.top{margin-bottom:28px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(2rem,5vw,3.1rem);line-height:1.05;margin:.2em 0 .3em;text-wrap:balance}
+.lede{font-size:1.1rem;color:var(--muted);max-width:62ch}
+h2.part{font-family:var(--display);font-weight:800;font-size:1.9rem;margin:64px 0 6px;padding-top:18px;border-top:3px solid var(--fg);text-wrap:balance}
+h2.part small{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);font-weight:400}
+h3{font-family:var(--display);font-weight:700;font-size:1.35rem;margin:44px 0 8px;text-wrap:balance}
+h3 .yr{font-family:var(--mono);font-size:.75rem;color:var(--muted);font-weight:400;margin-left:6px}
+h4{font-family:var(--display);font-weight:700;font-size:1.05rem;margin:22px 0 4px}
+p,li{max-width:70ch}
+mark{background:var(--hl);color:var(--fg);padding:0 .2em;border-radius:3px}
+code,.m{font-family:var(--mono);font-size:.88em;background:var(--soft);padding:.05em .35em;border-radius:4px}
+.box{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:14px 18px;margin:16px 0;max-width:74ch}
+.box > :first-child{margin-top:0}.box > :last-child{margin-bottom:0}
+.box .lbl{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:4px}
+.kid{border-left:5px solid var(--ink)} .kid .lbl{color:var(--ink)}
+.ex{border-left:5px solid var(--pos)} .ex .lbl{color:var(--pos)}
+.tip{border-left:5px solid var(--warn)} .tip .lbl{color:var(--warn)}
+.trap{border-left:5px solid var(--neg)} .trap .lbl{color:var(--neg)}
+.formula{font-family:var(--mono);font-size:15px;background:var(--soft);border-radius:8px;padding:12px 14px;overflow-x:auto;white-space:pre;max-width:74ch;margin:12px 0;line-height:1.55}
+figure{margin:20px 0;max-width:820px}
+figure .svgwrap{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto}
+figure svg{display:block;width:100%;height:auto;min-width:520px}
+figcaption{font-size:14px;color:var(--muted);margin-top:6px}
+.tablewrap{overflow-x:auto;margin:14px 0;max-width:820px}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--paper)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-family:var(--display);font-weight:700}
+td.n{font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:14px}
+
+/* svg vocabulary */
+svg text{fill:var(--fg);font-family:var(--body);font-size:13px}
+svg .t-m{fill:var(--muted);font-size:11.5px}
+svg .t-b{font-weight:700}
+svg .t-mono{font-family:var(--mono);font-size:12px}
+svg .bx{fill:var(--paper);stroke:var(--line);stroke-width:1.5}
+svg .bx-s{fill:var(--soft);stroke:var(--line);stroke-width:1.5}
+svg .bx-i{fill:var(--soft);stroke:var(--ink);stroke-width:2}
+svg .bx-p{fill:var(--paper);stroke:var(--pos);stroke-width:2}
+svg .bx-n{fill:var(--paper);stroke:var(--neg);stroke-width:2}
+svg .ln{stroke:var(--muted);stroke-width:1.6;fill:none}
+svg .ln-i{stroke:var(--ink);stroke-width:2;fill:none}
+svg .ln-p{stroke:var(--pos);stroke-width:2.2;fill:none}
+svg .ln-n{stroke:var(--neg);stroke-width:2.2;fill:none}
+svg .dash{stroke-dasharray:5 4}
+svg .f-i{fill:var(--ink)} svg .f-p{fill:var(--pos)} svg .f-n{fill:var(--neg)} svg .f-m{fill:var(--muted)} svg .f-s{fill:var(--soft)} svg .f-fg{fill:var(--fg)} svg .f-hl{fill:var(--hl)}
+svg .t-i{fill:var(--ink)} svg .t-p{fill:var(--pos)} svg .t-n{fill:var(--neg)}
+
+/* calculator */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:640px){.calc{grid-template-columns:minmax(0,1fr)}}
+.calc label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;margin-bottom:10px}
+.calc input[type=range]{grid-column:1 / -1;width:100%;accent-color:var(--ink)}
+.calc output{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:90px minmax(0,1fr) 56px;gap:8px;align-items:center;font-size:14px}
+.bar .track{background:var(--soft);border-radius:4px;height:16px;overflow:hidden}
+.bar .fill{height:100%;border-radius:4px;transition:width .2s}
+.bar .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.loss{margin-top:12px;font-family:var(--mono);font-size:15px}
+@media (prefers-reduced-motion:reduce){.bar .fill{transition:none}}
+
+/* cheat sheet */
+#cheat h2.part{border-top-color:var(--ink)}
+.cs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin-top:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.card h4{margin:0 0 6px;font-size:1rem;color:var(--ink)}
+.card ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.5}
+.card li{margin:3px 0}
+.card .formula{font-size:12.5px;padding:8px 10px;margin:6px 0}
+.wide{grid-column:1 / -1}
+a{color:var(--ink)}
+a:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+</style>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#p1">The big idea</a><br><span class="sub">why SSL · semi vs self · pipeline · transfer</span></li>
+    <li><a href="#p2">Pretext tasks</a><br><span class="sub">Exemplar · Context · Jigsaw · Rotation · Autoencoders</span></li>
+    <li><a href="#p3">Math warm-up</a><br><span class="sub">softmax · cross-entropy · cosine · temperature</span></li>
+    <li><a href="#p4">Contrastive learning</a><br><span class="sub">InfoNCE · NPID · PIRL · MoCo · SimCLR · false negatives · SupCon</span></li>
+    <li><a href="#p5">Non-contrastive</a><br><span class="sub">collapse · BYOL · SimSiam · DINO/SwAV · Barlow/VICReg</span></li>
+    <li><a href="#p6">Masked modeling</a><br><span class="sub">BERT → MAE</span></li>
+    <li><a href="#p7">Family tree of methods</a></li>
+    <li><a href="#cheat"><b>Cheat sheet</b></a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="top">
+  <div class="eyebrow">DATA 266 · Lecture 06 · Self-supervised &amp; contrastive learning</div>
+  <h1>Teaching a model to see before anyone tells it what things are</h1>
+  <p class="lede">Every idea from the lecture, explained from zero with everyday analogies, worked numbers, and drawings. Read it top to bottom once, then use the cheat sheet at the end for revision.</p>
+</header>
+
+<!-- ============================ PART 1 ============================ -->
+<h2 class="part" id="p1"><small>Part 1</small>The big idea</h2>
+
+<h3 id="why">1.1 Why do we need self-supervised learning?</h3>
+<p>Normal ("supervised") deep learning needs a <mark>label</mark> for every training example. To teach a network to recognise dogs, a human must look at thousands of photos and type "dog", "cat", "car" next to each one. ImageNet, the famous dataset, has about 1.2 million photos that were labelled by hand. That is:</p>
+<ul>
+  <li><b>Expensive</b>: people are paid to label. Medical images need doctors to label them, which costs far more.</li>
+  <li><b>Slow</b>: it can take months.</li>
+  <li><b>Incomplete</b>: the labels only cover the categories someone thought of. The world has far more things than 1,000 classes.</li>
+</ul>
+<p>Meanwhile the internet has billions of photos, videos and sentences with <b>no labels at all</b>. Self-supervised learning (SSL) asks: can a model learn something useful from that unlabelled pile first?</p>
+
+<div class="box kid"><span class="lbl">Like you're 10</span>
+Imagine a baby. Nobody gives a baby a flashcard for every object. The baby just looks around for a year: things fall down, faces have two eyes above a mouth, a cup looks different from the side but is still the same cup. By the time a parent says "that's a dog" once or twice, the baby learns the word instantly, because it already understands what it's looking at. SSL is the "looking around for a year" part. Labels are the few flashcards at the end.</div>
+
+<h4>What is a "representation"?</h4>
+<p>The lecture's first slide shows AlexNet (a classic 2012 image network) with a red box around one layer marked <b>4096-dim vector</b>. That is the key object of this whole chapter. When an image flows through the network, just before the final "which class?" layer, the network has squeezed the whole image into a list of 4,096 numbers. That list is the network's <mark>representation</mark> (also called <b>features</b> or an <b>embedding</b>) of the image.</p>
+<figure><div class="svgwrap">
+<svg viewBox="0 0 760 170" role="img" aria-label="Image goes through convolution layers into a 4096 number vector then to class scores">
+  <rect x="10" y="45" width="90" height="80" rx="8" class="bx-s"/><text x="55" y="80" text-anchor="middle">photo</text><text x="55" y="98" text-anchor="middle" class="t-m">224×224 pixels</text>
+  <path d="M100 85 H140" class="ln"/><path d="M134 80 l6 5 -6 5" class="ln"/>
+  <rect x="140" y="30" width="60" height="110" rx="6" class="bx"/><rect x="215" y="40" width="50" height="90" rx="6" class="bx"/><rect x="280" y="50" width="40" height="70" rx="6" class="bx"/>
+  <text x="230" y="160" text-anchor="middle" class="t-m">conv layers (detect edges → shapes → parts)</text>
+  <path d="M320 85 H370" class="ln"/><path d="M364 80 l6 5 -6 5" class="ln"/>
+  <rect x="370" y="20" width="44" height="130" rx="6" class="bx-i"/>
+  <text x="392" y="14" text-anchor="middle" class="t-i t-b">4096 numbers</text>
+  <text x="392" y="56" text-anchor="middle" class="t-mono">0.12</text><text x="392" y="76" text-anchor="middle" class="t-mono">-0.9</text><text x="392" y="96" text-anchor="middle" class="t-mono">2.31</text><text x="392" y="116" text-anchor="middle" class="t-mono">…</text>
+  <path d="M414 85 H470" class="ln"/><path d="M464 80 l6 5 -6 5" class="ln"/>
+  <rect x="470" y="40" width="120" height="90" rx="8" class="bx"/><text x="530" y="72" text-anchor="middle">class scores</text><text x="530" y="92" text-anchor="middle" class="t-m">dog 0.91</text><text x="530" y="108" text-anchor="middle" class="t-m">cat 0.06 …</text>
+  <text x="680" y="70" text-anchor="middle" class="t-i t-b">the representation</text>
+  <text x="680" y="88" text-anchor="middle" class="t-m">a compact "summary"</text>
+  <text x="680" y="104" text-anchor="middle" class="t-m">of what is in the image</text>
+  <path d="M620 85 Q560 160 420 140" class="ln-i dash"/>
+</svg></div>
+<figcaption>Good representations put similar images close together. If two photos of different dogs give similar 4096-number lists, the last layer has an easy job.</figcaption></figure>
+<p>The whole goal of SSL is to <b>learn a good encoder</b> (the part that produces this vector) without labels. Once the encoder is good, a small number of labels is enough to finish the job.</p>
+
+<h3 id="semi">1.2 Semi-supervised vs self-supervised</h3>
+<p>These two names sound almost identical and are a favourite exam question. Both use a lot of unlabelled data plus a little labelled data. The difference is <b>when</b> they use each.</p>
+<figure><div class="svgwrap">
+<svg viewBox="0 0 760 230" role="img" aria-label="Semi-supervised one stage versus self-supervised two stages">
+  <text x="10" y="22" class="t-b">Semi-supervised: ONE stage, both at the same time</text>
+  <rect x="10" y="36" width="150" height="44" rx="8" class="bx-s"/><text x="85" y="63" text-anchor="middle">few labelled</text>
+  <rect x="10" y="88" width="150" height="44" rx="8" class="bx"/><text x="85" y="115" text-anchor="middle">many unlabelled</text>
+  <path d="M160 58 L240 80 M160 110 L240 90" class="ln"/>
+  <rect x="240" y="55" width="160" height="60" rx="8" class="bx-i"/><text x="320" y="82" text-anchor="middle" class="t-b">train once</text><text x="320" y="100" text-anchor="middle" class="t-m">loss = supervised + unsup.</text>
+  <path d="M400 85 H450" class="ln"/><rect x="450" y="62" width="120" height="46" rx="8" class="bx"/><text x="510" y="90" text-anchor="middle">final model</text>
+
+  <text x="10" y="168" class="t-b">Self-supervised: TWO stages, one after the other</text>
+  <rect x="10" y="180" width="150" height="40" rx="8" class="bx"/><text x="85" y="205" text-anchor="middle">many unlabelled</text>
+  <path d="M160 200 H200" class="ln"/>
+  <rect x="200" y="180" width="170" height="40" rx="8" class="bx-i"/><text x="285" y="205" text-anchor="middle">Stage 1: pre-train</text>
+  <path d="M370 200 H410" class="ln"/>
+  <rect x="410" y="180" width="120" height="40" rx="8" class="bx-s"/><text x="470" y="205" text-anchor="middle">few labelled</text>
+  <path d="M530 200 H570" class="ln"/>
+  <rect x="570" y="180" width="180" height="40" rx="8" class="bx-i"/><text x="660" y="205" text-anchor="middle">Stage 2: fine-tune</text>
+</svg></div></figure>
+<div class="tablewrap"><table>
+<tr><th></th><th>Semi-supervised</th><th>Self-supervised</th></tr>
+<tr><td>Stages</td><td>One</td><td>Two (pre-train, then fine-tune)</td></tr>
+<tr><td>How the loss looks</td><td>One combined loss: supervised loss on the labelled bit + unsupervised loss on the rest, minimised together</td><td>Stage 1 uses only a self-made loss on unlabelled data. Stage 2 uses a normal supervised loss on labels.</td></tr>
+<tr><td>Motto</td><td>"Learn the task now, using both kinds of data together."</td><td>"First learn general features, then learn the task."</td></tr>
+<tr><td>Reusable?</td><td>Model is built for one task</td><td>The pre-trained encoder can be reused for many different tasks</td></tr>
+</table></div>
+<div class="box kid"><span class="lbl">Like you're 10</span>
+<b>Semi-supervised</b> is doing homework with an answer key that only has answers for 5 of the 100 questions: you use the 5 answers and your own guesses on the other 95, all in the same evening.<br>
+<b>Self-supervised</b> is reading the whole textbook all summer with no test in sight (stage 1), then doing a short practice test with answers in September (stage 2).</div>
+<div class="box trap"><span class="lbl">Confusing point</span>The lecture later shows RotNet results under the heading "semi-supervised learning". That experiment uses SSL pre-training followed by training on a small labelled subset. The heading refers to the <i>setting</i> (only a few labels available), not to a one-stage method.</div>
+
+<h3 id="pipeline">1.3 The core SSL pipeline and its four key terms</h3>
+<figure><div class="svgwrap">
+<svg viewBox="0 0 760 170" role="img" aria-label="Unlabelled data to pretext task to pretrained encoder to downstream task">
+  <rect x="10" y="30" width="150" height="64" rx="10" class="bx-s"/><text x="85" y="58" text-anchor="middle" class="t-b">Unlabelled data</text><text x="85" y="78" text-anchor="middle" class="t-mono">x</text>
+  <path d="M160 62 H200" class="ln"/><path d="M194 57 l6 5 -6 5" class="ln"/>
+  <rect x="200" y="30" width="160" height="64" rx="10" class="bx"/><text x="280" y="58" text-anchor="middle" class="t-b">Pretext task</text><text x="280" y="78" text-anchor="middle" class="t-m">make fake label ỹ from x</text>
+  <path d="M360 62 H400" class="ln"/><path d="M394 57 l6 5 -6 5" class="ln"/>
+  <rect x="400" y="30" width="160" height="64" rx="10" class="bx-i"/><text x="480" y="58" text-anchor="middle" class="t-b">Pre-trained encoder</text><text x="480" y="78" text-anchor="middle" class="t-mono">f_θ</text>
+  <path d="M560 62 H600" class="ln"/><path d="M594 57 l6 5 -6 5" class="ln"/>
+  <rect x="600" y="30" width="150" height="64" rx="10" class="bx-p"/><text x="675" y="58" text-anchor="middle" class="t-b">Downstream task</text><text x="675" y="78" text-anchor="middle" class="t-m">real task, labelled</text>
+  <path d="M410 115 Q410 135 480 135 L670 135 Q750 135 750 115" class="ln-i"/>
+  <text x="580" y="158" text-anchor="middle" class="t-i">transfer learning: freeze or fine-tune</text>
+</svg></div></figure>
+<ul>
+  <li><b>Pretext task</b>: a made-up puzzle whose answer can be computed from the data itself. The answer is a <mark>pseudo-label</mark> (fake label). Example: rotate a photo 90° and ask the model "how much did I rotate it?" You know the answer because you did the rotating.</li>
+  <li><b>Pre-training</b>: training the network to solve that puzzle. We don't care about the puzzle; we care that solving it forces the encoder's weights to become good feature detectors.</li>
+  <li><b>Downstream task</b>: the job you actually care about (classify diseases, detect cars, answer search queries). Usually has a small labelled dataset.</li>
+  <li><b>Transfer learning</b>: re-using the pre-trained encoder for the downstream task.</li>
+</ul>
+
+<h4 id="transfer">Three ways to "transfer": linear probe, fine-tune, and the domain-shift problem</h4>
+<div class="tablewrap"><table>
+<tr><th>Mode</th><th>What you do</th><th>Why people use it</th></tr>
+<tr><td><b>Linear probe</b> (a.k.a. linear evaluation)</td><td>Freeze the whole encoder (weights never change). Train only one linear layer on top using labels.</td><td>A fair "exam" for the representation: if a single straight-line classifier can do well, the features already separate the classes. Most SSL papers report "linear evaluation on ImageNet top-1" for this reason.</td></tr>
+<tr><td><b>Fine-tune</b></td><td>Start from the pre-trained weights and keep training <i>all</i> layers (usually with a small learning rate) on the labelled data.</td><td>Usually gives the best final accuracy; the encoder adapts to the new task.</td></tr>
+<tr><td><b>Partial freeze</b></td><td>Freeze early layers, train later ones (RotNet experiment: freeze conv1+conv2, train conv3 + linear).</td><td>Early layers learn generic edges and textures that rarely need changing.</td></tr>
+</table></div>
+<p><b>Domain shift</b> means the data used for pre-training looks different from the downstream data. Pre-train on everyday internet photos, then use on chest X-rays: the colours, textures and objects are all different, so the features transfer less well. Fixes: fine-tune (rather than linear probe), or run more self-supervised pre-training on unlabelled data from the target domain (unlabelled X-rays are cheap even when labelled ones aren't).</p>
+<div class="box kid"><span class="lbl">Like you're 10</span>A linear probe is like checking whether someone who studied a lot can pass a quiz without studying again. Fine-tuning is letting them cram for a day first. Domain shift is studying English literature and then being quizzed on Spanish poetry: some skills carry over, a lot doesn't.</div>
+
+<!-- ============================ PART 2 ============================ -->
+<h2 class="part" id="p2"><small>Part 2</small>Pretext tasks: puzzles the data can grade itself</h2>
+
+<h3 id="patterns">2.1 Design patterns: what each puzzle teaches</h3>
+<p>A pretext task is only useful if solving it <b>forces the model to understand the content</b> of the image. The lecture groups the classic puzzles by the kind of understanding they force:</p>
+<div class="tablewrap"><table>
+<tr><th>Pattern</th><th>Puzzles</th><th>What the model must understand to win</th></tr>
+<tr><td>Spatial reasoning</td><td>Context prediction, Jigsaw</td><td>How parts of objects are arranged (ears above eyes, wheels below a car)</td></tr>
+<tr><td>Transformation prediction</td><td>Rotation (and Exemplar-CNN, which uses transformations)</td><td>What "upright" looks like for objects (sky up, legs down)</td></tr>
+<tr><td>Reconstruction</td><td>Autoencoders, denoising autoencoders, inpainting (context encoders), colourisation</td><td>Enough about the scene to fill in or rebuild missing pieces</td></tr>
+</table></div>
+<p>The lecture's picture shows the two-stage idea again: stage 1 trains a network on a big pile of unlabelled cats, dogs and rabbits with a <b>self-supervised loss</b> (also called the unsupervised loss, because no human labels are involved); stage 2 trains on a few labelled images with the normal <b>supervised loss</b>.</p>
+
+<h3 id="exemplar">2.2 Exemplar-CNN <span class="yr">2015</span></h3>
+<p><b>Paper:</b> Discriminative Unsupervised Feature Learning with Exemplar Convolutional Neural Networks.</p>
+<p><b>The trick:</b> pretend every single image is its own class.</p>
+<ol>
+  <li>Take, say, 10,000 unlabelled images. Give each one an ID number: image 1, image 2, …, image 10,000. These IDs are the pseudo-labels.</li>
+  <li>From each image, cut out patches and apply random changes (shift, zoom, rotate a bit, change colour and brightness). Every changed patch keeps its parent's ID.</li>
+  <li>Train a normal CNN classifier with 10,000 output classes. Question for the network: <i>"Which original image did this distorted patch come from?"</i></li>
+</ol>
+<figure><div class="svgwrap">
+<svg viewBox="0 0 760 200" role="img" aria-label="Each image becomes its own class; distorted patches keep the parent ID">
+  <rect x="10" y="20" width="90" height="70" rx="6" class="bx-s"/><text x="55" y="60" text-anchor="middle">🐕 img 1</text>
+  <rect x="10" y="110" width="90" height="70" rx="6" class="bx-s"/><text x="55" y="150" text-anchor="middle">🐈 img 2</text>
+  <g><rect x="140" y="15" width="44" height="34" rx="4" class="bx"/><rect x="194" y="15" width="44" height="34" rx="4" class="bx" transform="rotate(-8 216 32)"/><rect x="248" y="15" width="44" height="34" rx="4" class="bx-s"/>
+  <text x="300" y="38" class="t-mono t-i">→ label 1</text></g>
+  <text x="140" y="70" class="t-m">crops of img 1: shifted, rotated, recoloured</text>
+  <g><rect x="140" y="110" width="44" height="34" rx="4" class="bx"/><rect x="194" y="110" width="44" height="34" rx="4" class="bx-s" transform="rotate(10 216 127)"/><rect x="248" y="110" width="44" height="34" rx="4" class="bx"/>
+  <text x="300" y="133" class="t-mono t-i">→ label 2</text></g>
+  <path d="M100 55 H135 M100 145 H135" class="ln"/>
+  <rect x="420" y="40" width="130" height="120" rx="10" class="bx-i"/><text x="485" y="95" text-anchor="middle" class="t-b">CNN</text><text x="485" y="113" text-anchor="middle" class="t-m">classifier</text>
+  <path d="M390 32 L420 80 M390 127 L420 120" class="ln"/>
+  <path d="M550 100 H590" class="ln"/>
+  <rect x="590" y="20" width="160" height="160" rx="8" class="bx"/>
+  <text x="670" y="45" text-anchor="middle" class="t-b">10,000 outputs</text>
+  <text x="670" y="72" text-anchor="middle" class="t-mono">1  2  3 …</text><text x="670" y="96" text-anchor="middle" class="t-mono">… 9,999  10,000</text>
+  <text x="670" y="130" text-anchor="middle" class="t-m">one class per</text><text x="670" y="146" text-anchor="middle" class="t-m">original image</text>
+</svg></div></figure>
+<p><b>Why it works:</b> to tell image 1's crops apart from image 2's, while ignoring colour shifts and rotations, the network must notice real content: fur texture, eye shape, the background. Those are exactly the features useful for real classification later.</p>
+<p><b>Weakness:</b> one output per image does not scale. With a million images, the last layer needs a million outputs, and each "class" has only one real example. This problem is what NPID (section 4.4) later solves.</p>
+<div class="box kid"><span class="lbl">Like you're 10</span>A teacher hands you torn, faded pieces of 10,000 different postcards and asks "which postcard did this scrap come from?" To get good at it, you start noticing what's actually in each picture, not the fading.</div>
+<div class="box tip"><span class="lbl">Exam link</span>Exemplar-CNN is the grandparent of <b>instance discrimination</b> ("each image is its own class"), which is the core idea of NPID, MoCo and SimCLR.</div>
+
+<h3 id="context">2.3 Context prediction <span class="yr">2015</span></h3>
+<p><b>Paper:</b> Unsupervised Visual Representation Learning by Context Prediction (Doersch et al.).</p>
+<p><b>The puzzle:</b> cut the image into a 3×3 grid. The middle square is the <b>reference patch</b>. Pick one of the 8 surrounding squares at random. Show the network both patches and ask: <i>"Where is the second patch relative to the middle one? Position 1 to 8?"</i> That makes it an 8-way classification problem.</p>
+<figure><div class="svgwrap">
+<svg viewBox="0 0 760 210" role="img" aria-label="3 by 3 grid; centre patch is reference; network predicts which of 8 positions the other patch came from">
+  <g transform="translate(20,15)">
+    <rect x="0" y="0" width="60" height="60" class="bx"/><text x="30" y="36" text-anchor="middle">1</text>
+    <rect x="60" y="0" width="60" height="60" class="bx"/><text x="90" y="36" text-anchor="middle">2</text>
+    <rect x="120" y="0" width="60" height="60" class="bx-n"/><text x="150" y="36" text-anchor="middle" class="t-n t-b">3</text>
+    <rect x="0" y="60" width="60" height="60" class="bx"/><text x="30" y="96" text-anchor="middle">4</text>
+    <rect x="60" y="60" width="60" height="60" class="bx-i"/><text x="90" y="88" text-anchor="middle" class="t-i t-b">ref</text><text x="90" y="104" text-anchor="middle" class="t-m">cat face</text>
+    <rect x="120" y="60" width="60" height="60" class="bx"/><text x="150" y="96" text-anchor="middle">5</text>
+    <rect x="0" y="120" width="60" height="60" class="bx"/><text x="30" y="156" text-anchor="middle">6</text>
+    <rect x="60" y="120" width="60" height="60" class="bx"/><text x="90" y="156" text-anchor="middle">7</text>
+    <rect x="120" y="120" width="60" height="60" class="bx"/><text x="150" y="156" text-anchor="middle">8</text>
+  </g>
+  <text x="290" y="60" class="t-b">Input X = (</text><rect x="370" y="40" width="40" height="34" class="bx-i"/><text x="414" y="60">,</text><rect x="422" y="40" width="40" height="34" class="bx-n"/><text x="468" y="60" class="t-b">)</text>
+  <text x="300" y="100">"cat face" + "cat's right ear"</text>
+  <text x="300" y="130" class="t-b">Answer Y = 3</text><text x="410" y="130" class="t-m">(top-right)</text>
+  <rect x="560" y="40" width="190" height="120" rx="10" class="bx-s"/>
+  <text x="655" y="68" text-anchor="middle" class="t-b">Two CNN branches</text>
+  <text x="655" y="88" text-anchor="middle" class="t-m">(shared weights, AlexNet)</text>
+  <text x="655" y="110" text-anchor="middle" class="t-m">features joined →</text>
+  <text x="655" y="130" text-anchor="middle" class="t-m">8-way softmax</text>
+</svg></div></figure>
+<p><b>Why it works:</b> you can only answer "the ear is up-right of the face" if you recognise a face and an ear and know how a cat is put together. That knowledge is object understanding, learned with zero labels.</p>
+<p><b>The shortcut problem:</b> networks are lazy. They could cheat using low-level clues like lines that continue across the patch border, or colour fringes from camera lenses. The authors added random gaps between patches and jittered their positions so the network couldn't just "join the lines".</p>
+<div class="box ex"><span class="lbl">Example</span>Reference patch: a bus's front window. Second patch: a wheel. Right answer: position 7 (directly below). The lecture's "Question 1 / Question 2" images are exactly this: could you tell where a bus's side panel sits relative to its sign? A model that can is learning what buses look like.</div>
+
+<h3 id="jigsaw">2.4 Jigsaw puzzle <span class="yr">2016</span></h3>
+<p><b>Paper:</b> Unsupervised Learning of Visual Representations by Solving Jigsaw Puzzles (Noroozi &amp; Favaro).</p>
+<p><b>The puzzle:</b> cut the image into 9 tiles (3×3). Shuffle them using one of a fixed list of shuffles. The network sees all 9 shuffled tiles and must say <i>which shuffle was used</i>.</p>
+<p><b>Why only 100 shuffles?</b> 9 tiles can be ordered 9! = 362,880 ways (the slide rounds to "350K"). Asking the network to pick one of 362,880 would be impossibly hard, and many shuffles differ only by swapping two similar-looking tiles. So the authors picked a set of <b>100 permutations</b> that are as different from each other as possible, turning it into a <b>100-way classification</b>.</p>
+<figure><div class="svgwrap">
+<svg viewBox="0 0 760 180" role="img" aria-label="Nine tiles shuffled and network predicts permutation index out of 100">
+  <g transform="translate(20,20)">
+    <rect width="40" height="40" class="bx"/><text x="20" y="25" text-anchor="middle">1</text>
+    <rect x="40" width="40" height="40" class="bx"/><text x="60" y="25" text-anchor="middle">2</text>
+    <rect x="80" width="40" height="40" class="bx"/><text x="100" y="25" text-anchor="middle">3</text>
+    <rect y="40" width="40" height="40" class="bx"/><text x="20" y="65" text-anchor="middle">4</text>
+    <rect x="40" y="40" width="40" height="40" class="bx-i"/><text x="60" y="65" text-anchor="middle">5</text>
+    <rect x="80" y="40" width="40" height="40" class="bx"/><text x="100" y="65" text-anchor="middle">6</text>
+    <rect y="80" width="40" height="40" class="bx"/><text x="20" y="105" text-anchor="middle">7</text>
+    <rect x="40" y="80" width="40" height="40" class="bx"/><text x="60" y="105" text-anchor="middle">8</text>
+    <rect x="80" y="80" width="40" height="40" class="bx"/><text x="100" y="105" text-anchor="middle">9</text>
+    <text x="60" y="145" text-anchor="middle" class="t-m">original order</text>
+  </g>
+  <path d="M150 80 H190" class="ln"/><path d="M184 75 l6 5 -6 5" class="ln"/>
+  <g transform="translate(200,20)">
+    <rect width="40" height="40" class="bx-i"/><text x="20" y="25" text-anchor="middle">5</text>
+    <rect x="40" width="40" height="40" class="bx"/><text x="60" y="25" text-anchor="middle">2</text>
+    <rect x="80" width="40" height="40" class="bx"/><text x="100" y="25" text-anchor="middle">4</text>
+    <rect y="40" width="40" height="40" class="bx"/><text x="20" y="65" text-anchor="middle">6</text>
+    <rect x="40" y="40" width="40" height="40" class="bx"/><text x="60" y="65" text-anchor="middle">1</text>
+    <rect x="80" y="40" width="40" height="40" class="bx"/><text x="100" y="65" text-anchor="middle">3</text>
+    <rect y="80" width="40" height="40" class="bx"/><text x="20" y="105" text-anchor="middle">8</text>
+    <rect x="40" y="80" width="40" height="40" class="bx"/><text x="60" y="105" text-anchor="middle">9</text>
+    <rect x="80" y="80" width="40" height="40" class="bx"/><text x="100" y="105" text-anchor="middle">7</text>
+    <text x="60" y="145" text-anchor="middle" class="t-m">shuffled with permutation #?</text>
+  </g>
+  <path d="M330 80 H370" class="ln"/><path d="M364 75 l6 5 -6 5" class="ln"/>
+  <rect x="370" y="35" width="140" height="90" rx="10" class="bx-s"/><text x="440" y="70" text-anchor="middle" class="t-b">9 CNN copies</text><text x="440" y="90" text-anchor="middle" class="t-m">one per tile,</text><text x="440" y="106" text-anchor="middle" class="t-m">shared weights</text>
+  <path d="M510 80 H550" class="ln"/>
+  <rect x="550" y="20" width="200" height="120" rx="8" class="bx"/>
+  <text x="565" y="44" class="t-mono t-i t-b">#1  [5,2,4,6,1,3,8,9,7] ✓</text>
+  <text x="565" y="66" class="t-mono">#2  [1,2,3,4,5,6,7,8,9]</text>
+  <text x="565" y="88" class="t-mono">#3  [1,3,4,5,6,7,8,9,2]</text>
+  <text x="565" y="110" class="t-mono">…   up to #100</text>
+</svg></div></figure>
+<p><b>Why it works:</b> putting a dog back together needs knowing that the head goes on top and the paws at the bottom: object-part understanding again. Each tile goes through its own copy of the CNN (same weights), so the network must understand each piece on its own before combining.</p>
+<div class="box kid"><span class="lbl">Like you're 10</span>Someone scrambles a 9-piece puzzle of a puppy. You don't have to rebuild it; you only have to say which of 100 scrambling recipes they used. To do that you still have to know where a puppy's face, legs and tail belong.</div>
+<div class="box tip"><span class="lbl">Exam tip</span>Context prediction compares <b>2 patches</b> (8 classes). Jigsaw uses <b>all 9 patches</b> (100 classes, chosen out of 9! ≈ 362,880).</div>
+
+<h3 id="rotation">2.5 Rotation (RotNet) <span class="yr">2018</span></h3>
+<p><b>Paper:</b> Unsupervised Representation Learning by Predicting Image Rotations (Gidaris et al.).</p>
+<p><b>The puzzle:</b> rotate the <i>whole image</i> by 0°, 90°, 180° or 270°. The network must say which. That is a <b>4-way classification</b>. Each image produces 4 training examples for free, with labels y = 0, 1, 2, 3.</p>
+<figure><div class="svgwrap">
+<svg viewBox="0 0 760 175" role="img" aria-label="One image rotated four ways; ConvNet predicts rotation class">
+  <rect x="10" y="55" width="80" height="70" rx="6" class="bx-s"/><text x="50" y="95" text-anchor="middle">image X</text>
+  <path d="M90 90 H120" class="ln"/>
+  <path d="M120 30 V150" class="ln"/>
+  <g id="birds">
+    <path d="M120 30 H150 M120 70 H150 M120 110 H150 M120 150 H150" class="ln"/>
+  </g>
+  <g transform="translate(150,12)"><rect width="56" height="36" rx="4" class="bx"/><path d="M28 30 V8 M22 14 L28 6 34 14" class="ln-i"/></g>
+  <g transform="translate(150,52)"><rect width="56" height="36" rx="4" class="bx"/><path d="M10 18 H44 M38 12 L46 18 38 24" class="ln-i"/></g>
+  <g transform="translate(150,92)"><rect width="56" height="36" rx="4" class="bx"/><path d="M28 6 V28 M22 22 L28 30 34 22" class="ln-i"/></g>
+  <g transform="translate(150,132)"><rect width="56" height="36" rx="4" class="bx"/><path d="M46 18 H12 M18 12 L10 18 18 24" class="ln-i"/></g>
+  <text x="216" y="34" class="t-m">0°</text><text x="216" y="74" class="t-m">90°</text><text x="216" y="114" class="t-m">180°</text><text x="216" y="154" class="t-m">270°</text>
+  <path d="M250 30 L330 85 M250 70 L330 88 M250 110 L330 92 M250 150 L330 95" class="ln"/>
+  <rect x="330" y="50" width="140" height="80" rx="10" class="bx-i"/><text x="400" y="85" text-anchor="middle" class="t-b">same ConvNet F</text><text x="400" y="104" text-anchor="middle" class="t-m">for all four</text>
+  <path d="M470 90 H510" class="ln"/>
+  <rect x="510" y="20" width="240" height="140" rx="8" class="bx"/>
+  <text x="525" y="45" class="t-b">Objective</text>
+  <text x="525" y="70">maximise P(y = 0 | X⁰)</text>
+  <text x="525" y="92">maximise P(y = 1 | X¹)</text>
+  <text x="525" y="114">maximise P(y = 2 | X²)</text>
+  <text x="525" y="136">maximise P(y = 3 | X³)</text>
+</svg></div></figure>
+<p><b>Why it works:</b> to know a photo of a bird is upside down, the model must know what birds look like the right way up: head on top, feet on the branch, sky above. You cannot answer this question without recognising objects.</p>
+<p><b>Why exactly 0/90/180/270?</b> These rotations don't create blank corners or stretched pixels (a 45° rotation would leave black triangles, a giveaway the network could cheat with).</p>
+<div class="box trap"><span class="lbl">Where it fails</span>Round or symmetric things (a ball, an orange from above, a texture of grass) look the same at every angle, so the puzzle has no answer and teaches little for those images.</div>
+
+<h4>RotNet results 1: "Evaluation on semi-supervised learning" (CIFAR-10)</h4>
+<p>Setup: pre-train RotNet on all 50,000 CIFAR-10 images with no labels. Then freeze conv1 and conv2, and train conv3 plus a linear layer using only a small number of labelled images. Compare with a network trained from scratch on the same few labels.</p>
+<div class="tablewrap"><table>
+<tr><th>Labelled examples</th><th>SSL pre-trained (yellow)</th><th>Supervised from scratch (blue)</th></tr>
+<tr><td class="n">20</td><td class="n">≈ 65%</td><td class="n">≈ 38%</td></tr>
+<tr><td class="n">100</td><td class="n">≈ 76%</td><td class="n">≈ 63%</td></tr>
+<tr><td class="n">400</td><td class="n">≈ 85%</td><td class="n">≈ 79%</td></tr>
+<tr><td class="n">1000</td><td class="n">≈ 86%</td><td class="n">≈ 85%</td></tr>
+<tr><td class="n">5000</td><td class="n">≈ 91%</td><td class="n">≈ 93%</td></tr>
+</table></div>
+<p><b>Lesson:</b> pre-training helps most when labels are scarce. With very few labels, the gap is huge (+27 points). Once you have thousands of labels, the from-scratch model catches up and even slightly passes it.</p>
+
+<h4>RotNet results 2: "Transfer learned features to supervised learning" (Pascal VOC 2007)</h4>
+<p>Setup: pre-train AlexNet on all of ImageNet (without its labels), then fine-tune on Pascal VOC for three tasks: classification (% mAP), detection (% mAP) and segmentation (% mIoU).</p>
+<div class="tablewrap"><table>
+<tr><th>Pre-training</th><th>Classif. (all layers)</th><th>Detection</th><th>Segmentation</th></tr>
+<tr><td>ImageNet <b>with labels</b> (upper bound)</td><td class="n">79.9</td><td class="n">56.8</td><td class="n">48.0</td></tr>
+<tr><td>Random init (no pre-training)</td><td class="n">53.3</td><td class="n">43.4</td><td class="n">19.8</td></tr>
+<tr><td>Context (Doersch 2015)</td><td class="n">65.3</td><td class="n">51.1</td><td class="n">–</td></tr>
+<tr><td>Jigsaw (2016)</td><td class="n">67.6</td><td class="n">53.2</td><td class="n">37.6</td></tr>
+<tr><td><b>RotNet (rotation)</b></td><td class="n"><b>72.97</b></td><td class="n"><b>54.4</b></td><td class="n"><b>39.1</b></td></tr>
+</table></div>
+<p><b>Conclusions the lecture wants you to remember:</b></p>
+<ol>
+  <li>Self-supervised pre-training is <b>much better than no pre-training</b> (72.97 vs 53.3).</li>
+  <li>Predicting rotation learns <b>general-purpose</b> features that help classification, detection and segmentation, even though the model never saw a class label.</li>
+  <li>Supervised ImageNet pre-training is still the strongest (79.9), but needs human labels. RotNet <b>narrows the gap</b> using labels that cost nothing.</li>
+</ol>
+<div class="box kid"><span class="lbl">Like you're 10</span>The network only ever practised one silly question: "how much did I turn this picture?" But practising it a million times taught it what dogs, birds and cars look like, because you can't spot an upside-down dog unless you know what a dog is.</div>
+
+<h3 id="ae">2.6 Autoencoders</h3>
+<p>An autoencoder is a network trained to <b>copy its input to its output</b>, but through a narrow middle.</p>
+<ul>
+  <li>The <b>encoder</b> squeezes the input (e.g. 50,000 pixel values) into a short vector (e.g. 128 numbers). This is the embedding.</li>
+  <li>The <b>decoder</b> takes those 128 numbers and tries to rebuild the original image at full size.</li>
+  <li>The loss is the reconstruction error, usually mean squared error between input pixels and output pixels.</li>
+</ul>
+<figure><div class="svgwrap">
+<svg viewBox="0 0 760 180" role="img" aria-label="Autoencoder hourglass: input, encoder narrowing to bottleneck, decoder widening to output">
+  <rect x="10" y="40" width="100" height="100" rx="8" class="bx-s"/><text x="60" y="95" text-anchor="middle">input x</text>
+  <path d="M130 30 L300 70 L300 110 L130 150 Z" class="bx-i"/><text x="210" y="96" text-anchor="middle" class="t-b">encoder</text>
+  <rect x="305" y="65" width="60" height="50" rx="6" class="bx-p"/><text x="335" y="95" text-anchor="middle" class="t-b">z</text>
+  <text x="335" y="135" text-anchor="middle" class="t-m">bottleneck</text><text x="335" y="150" text-anchor="middle" class="t-m">(embedding)</text>
+  <path d="M370 70 L540 30 L540 150 L370 110 Z" class="bx"/><text x="460" y="96" text-anchor="middle" class="t-b">decoder</text>
+  <rect x="560" y="40" width="100" height="100" rx="8" class="bx-s"/><text x="610" y="95" text-anchor="middle">output x̂</text>
+  <text x="710" y="85" text-anchor="middle" class="t-b">loss</text><text x="710" y="103" text-anchor="middle" class="t-mono">‖x − x̂‖²</text>
+</svg></div></figure>
+<p><b>Why the bottleneck matters:</b> if the middle were as big as the input, the network could just copy pixels without understanding anything. Forcing everything through 128 numbers means it has to keep only the important stuff ("orange cat, lying down, wooden floor") and throw away noise.</p>
+<div class="box kid"><span class="lbl">Like you're 10</span>Describe a picture to a friend over the phone using only 20 words, then they redraw it. To do well, you must pick the words that matter most. The 20 words are the embedding.</div>
+<div class="box trap"><span class="lbl">Limitation</span>A plain autoencoder can get good at reconstruction by memorising pixel-level detail (exact colours, textures) that doesn't help recognise objects. This is why later methods add corruption (denoising, masking).</div>
+
+<h3 id="dae">2.7 Denoising autoencoder <span class="yr">2010, JMLR</span></h3>
+<p>One small change to the autoencoder: <b>add noise to the input, but ask for the clean image as output</b>.</p>
+<div class="formula">input  = x + noise         (grainy image)
+target = x                 (original clean image)
+loss   = ‖ decoder(encoder(x + noise)) − x ‖²</div>
+<p>A plain autoencoder takes the original image unchanged; a denoising one first corrupts it. Because the model can't just copy, it has to learn what real images look like so it can tell which specks are noise and which are actual content.</p>
+<div class="box kid"><span class="lbl">Like you're 10</span>Your friend sends you a blurry, staticky photo of their cat and you have to draw the clean version. You can only do it if you know what cats usually look like.</div>
+
+<h4 id="inpaint">Related reconstruction tasks (the "autoencoder-based" branch, 2016)</h4>
+<ul>
+  <li><b>Context Encoders: Feature Learning by Inpainting</b> (CVPR 2016): cut a big hole out of the image (say the centre square) and train the network to paint in the missing part. To fill in a missing dog's head convincingly, you must know what dogs look like. This is the image version of "fill in the blank".</li>
+  <li><b>Split-Brain Autoencoders</b> (2016): split the image's channels into two halves, for example brightness (L) and colour (ab). One half of the network predicts colour from brightness (colourisation); the other predicts brightness from colour. Together they learn the whole picture. Colourisation forces understanding: grass is green, sky is blue, but a car could be any colour.</li>
+</ul>
+
+<h3 id="modalities">2.8 Pretext tasks beyond images</h3>
+<p>The same idea, "hide part of the data and predict it", works everywhere:</p>
+<div class="tablewrap"><table>
+<tr><th>Data type</th><th>Pretext task</th><th>Everyday picture</th></tr>
+<tr><td>Images</td><td>rotation, jigsaw, instance discrimination, masked patch prediction (MAE)</td><td>Sections above</td></tr>
+<tr><td>Text (NLP)</td><td><b>Masked language modelling</b> (BERT): "The cat sat on the [MASK]" → "mat"; next-sentence prediction; span corruption (T5 hides whole phrases)</td><td>Fill-in-the-blank worksheet</td></tr>
+<tr><td>Audio / time series</td><td>Masked spectrogram modelling (hide chunks of a sound picture); <b>contrastive predictive coding</b> (CPC: predict the future from the past)</td><td>Guess the next note of a song</td></tr>
+<tr><td>Graphs</td><td>Mask nodes or edges and predict them; link prediction ("are these two people friends?"); context prediction</td><td>Guess the missing friend in a friend-network</td></tr>
+</table></div>
+<p><b>The golden rule:</b> a pretext task is valuable only when solving it requires understanding the <b>underlying structure</b> of the data. If there's a cheap shortcut, the network will find it and learn nothing useful.</p>
+
+<h3 id="pretext-summary">2.9 Summary of pretext tasks</h3>
+<div class="tablewrap"><table>
+<tr><th>Method</th><th>The question the network answers</th><th>Output type</th></tr>
+<tr><td>Exemplar-CNN</td><td>Which original image did this distorted patch come from?</td><td>N classes (one per image)</td></tr>
+<tr><td>Context prediction</td><td>Where is patch B relative to patch A?</td><td>8 classes</td></tr>
+<tr><td>Jigsaw</td><td>Which shuffle was applied to these 9 tiles?</td><td>100 classes</td></tr>
+<tr><td>RotNet</td><td>How much was the whole image rotated?</td><td>4 classes</td></tr>
+<tr><td>Denoising AE</td><td>What did the clean image look like?</td><td>Pixels</td></tr>
+<tr><td>Context encoder</td><td>What was in the cut-out hole?</td><td>Pixels</td></tr>
+</table></div>
+<p>The lecture's tree diagram: <b>Self-supervised learning</b> splits into three branches: <b>Pretext tasks</b> (which split into "self-supervision" puzzles like Exemplar-CNN and context prediction, and "autoencoder-based" ones like denoising AE and context encoder), <b>Contrastive learning</b>, and <b>Non-contrastive learning</b>. Parts 4 and 5 cover the other two branches.</p>
+
+<!-- ============================ PART 3 ============================ -->
+<h2 class="part" id="p3"><small>Part 3</small>Math warm-up you need for contrastive learning</h2>
+
+<h3 id="softmax">3.1 Softmax: turning scores into probabilities</h3>
+<p>A network's last layer outputs raw scores called <b>logits</b> (z₁, z₂, z₃ …). They can be any number, even negative. Softmax turns them into probabilities that are all positive and add up to 1:</p>
+<div class="formula">sᵢ = e^(zᵢ) / ( e^(z₁) + e^(z₂) + … + e^(z_K) )</div>
+<div class="box ex"><span class="lbl">Worked example</span>
+Logits for (dog, cat, car) = (2.0, 1.0, 0.1)<br>
+e^2.0 = 7.39, &nbsp; e^1.0 = 2.72, &nbsp; e^0.1 = 1.11, &nbsp; sum = 11.21<br>
+P(dog) = 7.39 / 11.21 = <b>0.66</b>, &nbsp; P(cat) = 0.24, &nbsp; P(car) = 0.10 &nbsp; (adds to 1 ✓)</div>
+<div class="box kid"><span class="lbl">Like you're 10</span>Three kids shout how sure they are. Softmax turns the shouting into fair shares of one pie. The loudest kid gets the biggest slice, and because of the "e to the power" step, a slightly louder kid gets a <i>much</i> bigger slice.</div>
+
+<h3 id="ce">3.2 Cross-entropy loss: punishing confident mistakes</h3>
+<div class="formula">L = − Σᵢ yᵢ · log(ŷᵢ)         y = true one-hot label, ŷ = predicted probability
+Binary version:  C(y, ŷ) = − y·log(ŷ) − (1 − y)·log(1 − ŷ)
+   if y = 1:  C = − log(ŷ)        if y = 0:  C = − log(1 − ŷ)</div>
+<p>Because y is 1 for the correct class and 0 for the rest, the loss is simply <b>−log(probability given to the correct answer)</b>.</p>
+<div class="tablewrap"><table>
+<tr><th>Probability on the right answer</th><th>Loss = −log(p)</th><th>Meaning</th></tr>
+<tr><td class="n">0.99</td><td class="n">0.01</td><td>Almost perfect, tiny penalty</td></tr>
+<tr><td class="n">0.66</td><td class="n">0.42</td><td>OK, some penalty</td></tr>
+<tr><td class="n">0.10</td><td class="n">2.30</td><td>Mostly wrong, big penalty</td></tr>
+<tr><td class="n">0.01</td><td class="n">4.61</td><td>Confidently wrong, huge penalty</td></tr>
+</table></div>
+<p>That's what the two curves on the slide show: when y = 1, the curve −log ŷ shoots up as ŷ → 0; when y = 0, −log(1 − ŷ) shoots up as ŷ → 1. Training minimises this loss.</p>
+
+<h3 id="cos">3.3 Cosine similarity: how "same direction" are two vectors?</h3>
+<div class="formula">sim(a, b) = (a · b) / (‖a‖ · ‖b‖)       ranges from −1 to +1</div>
+<ul><li><b>+1</b>: pointing the same way (very similar) &nbsp; <b>0</b>: unrelated (90° apart) &nbsp; <b>−1</b>: opposite.</li></ul>
+<div class="box ex"><span class="lbl">Example</span>a = [1, 0], b = [1, 1]. a·b = 1. ‖a‖ = 1, ‖b‖ = √2 ≈ 1.414. sim = 1 / 1.414 = <b>0.707</b> (45° apart).</div>
+<p>Most SSL methods <b>L2-normalise</b> embeddings (scale every vector to length 1), so all embeddings live on the surface of a ball (a "unit hypersphere"; the lecture shows a 128-D unit sphere). Then the dot product <i>is</i> the cosine similarity.</p>
+
+<h3 id="temp">3.4 Temperature τ: the "sharpness" knob</h3>
+<p>Contrastive losses divide similarities by a temperature τ (tau) before softmax. Cosine similarities only range from −1 to 1, which is too small to give confident probabilities. Dividing by a small τ (like 0.07 or 0.1) stretches the gaps.</p>
+<div class="box ex"><span class="lbl">Worked example</span>
+Similarities: positive 0.8, negative 0.5.<br>
+τ = 1 → logits 0.8 and 0.5 → P(positive) = <b>0.57</b> (barely prefers it)<br>
+τ = 0.1 → logits 8 and 5 → P(positive) = <b>0.95</b> (strongly prefers it)<br>
+Small τ = sharp, picky. Large τ = soft, relaxed. Too small focuses only on the hardest negatives and can be unstable.</div>
+
+<!-- ============================ PART 4 ============================ -->
+<h2 class="part" id="p4"><small>Part 4</small>Contrastive learning</h2>
+
+<h3 id="intuition">4.1 The intuition: pull friends together, push strangers apart</h3>
+<p>Pretext puzzles were designed by hand, and each one only teaches a slice of understanding. Contrastive learning asks a more general question: <b>"Are these two views of the same image, or of different images?"</b></p>
+<ol>
+  <li>Take one image. Make two randomly changed copies of it (crop, flip, change colours, blur). These are two <b>views</b>.</li>
+  <li>The two views of the same image form a <mark>positive pair</mark>.</li>
+  <li>Views of any other image in the batch (or in a stored queue) are <mark>negatives</mark>.</li>
+  <li>Train the encoder so positive pairs land <b>close</b> together in embedding space and negatives land <b>far</b> apart.</li>
+</ol>
+<figure><div class="svgwrap">
+<svg viewBox="0 0 760 240" role="img" aria-label="Embedding space: anchor and positive pulled together, negatives pushed away">
+  <rect x="5" y="5" width="750" height="230" rx="10" class="bx-s"/>
+  <circle cx="330" cy="125" r="13" class="f-i"/><text x="330" y="160" text-anchor="middle" class="t-i t-b">anchor</text><text x="330" y="176" text-anchor="middle" class="t-m">view A of dog photo</text>
+  <circle cx="430" cy="100" r="13" class="f-i"/><text x="452" y="92" class="t-i t-b">positive</text><text x="452" y="108" class="t-m">view B of same dog photo</text>
+  <path d="M348 120 L410 104" class="ln-p"/><path d="M402 99 l10 4 -8 7" class="ln-p"/><text x="372" y="96" class="t-p t-b">pull</text>
+  <circle cx="150" cy="55" r="11" class="f-n"/><text x="150" y="35" text-anchor="middle" class="t-m">chair</text>
+  <circle cx="140" cy="195" r="11" class="f-n"/><text x="140" y="222" text-anchor="middle" class="t-m">car</text>
+  <circle cx="600" cy="200" r="11" class="f-n"/><text x="600" y="227" text-anchor="middle" class="t-m">flower</text>
+  <circle cx="620" cy="45" r="11" class="f-n"/><text x="620" y="28" text-anchor="middle" class="t-m">cat</text>
+  <path d="M310 115 L172 62" class="ln-n dash"/><path d="M310 135 L160 188" class="ln-n dash"/><path d="M345 135 L580 195" class="ln-n dash"/>
+  <text x="225" y="70" class="t-n t-b">push</text>
+</svg></div><figcaption>Blue = the positive pair (pull together). Red = negatives (push apart).</figcaption></figure>
+<div class="box kid"><span class="lbl">Like you're 10</span>A game of "spot your twin". Each kid gets two photos of themselves, one in sunglasses and one with a hat. Everyone's photos are mixed up. You win by matching your two photos and saying "not me" to everyone else's. To win, you learn what really makes your face <i>your</i> face (not the hat or the sunglasses).</div>
+
+<h4 id="aug">Why augmentations matter so much</h4>
+<p>The augmentations decide what the model learns to <b>ignore</b> (be <mark>invariant</mark> to) versus what it must <b>keep</b> (be <mark>distinctive</mark> about).</p>
+<ul>
+  <li>If you change colour between two views but still call them "the same", the model learns colour doesn't define identity.</li>
+  <li>If you crop differently, it learns that a dog's head and a dog's body belong to the same thing.</li>
+  <li>Identity (which image it came from) must survive all these changes, so the model holds onto shape, parts, texture of the object.</li>
+</ul>
+<div class="box trap"><span class="lbl">Careful</span>Pick augmentations that match the downstream task. If you rotate images during contrastive training, the model learns to ignore rotation, which would hurt a task that needs to know orientation (e.g. reading digits where 6 vs 9 matters).</div>
+
+<h3 id="infonce">4.2 InfoNCE loss: the core formula</h3>
+<div class="formula">            exp( sim(zᵢ, zᵢ⁺) / τ )
+Lᵢ = − log ─────────────────────────────────
+            Σₖ exp( sim(zᵢ, zₖ) / τ )         (sum over the positive AND all negatives)</div>
+<ul>
+  <li><b>zᵢ</b> = anchor embedding, <b>zᵢ⁺</b> = positive embedding, <b>zₖ</b> = every candidate (1 positive + many negatives).</li>
+  <li><b>sim</b> = cosine similarity, <b>τ</b> = temperature.</li>
+</ul>
+<p><b>How to read it:</b> the fraction is just a <b>softmax</b>: "Out of all the candidates, what probability does the model give to the correct partner?" Then −log turns it into cross-entropy. So InfoNCE = <mark>a classification problem where the "correct class" is the positive</mark>. If the model is perfect, the fraction ≈ 1 and the loss ≈ −log(1) = 0.</p>
+<p>The name: <b>NCE</b> = Noise-Contrastive Estimation (tell the real thing apart from "noise" samples); <b>Info</b> = minimising it maximises a lower bound on the <b>mutual information</b> between the two views (how much knowing one view tells you about the other).</p>
+
+<div class="box ex"><span class="lbl">Try it: InfoNCE calculator</span>
+<div class="calc">
+  <div>
+    <label for="sp">sim(anchor, positive)<output id="spo"></output><input id="sp" type="range" min="-1" max="1" step="0.01" value="0.8"></label>
+    <label for="s1">sim(anchor, negative 1)<output id="s1o"></output><input id="s1" type="range" min="-1" max="1" step="0.01" value="0.5"></label>
+    <label for="s2">sim(anchor, negative 2)<output id="s2o"></output><input id="s2" type="range" min="-1" max="1" step="0.01" value="0.3"></label>
+    <label for="tau">temperature τ<output id="tauo"></output><input id="tau" type="range" min="0.05" max="1" step="0.01" value="0.1"></label>
+  </div>
+  <div>
+    <div class="bars">
+      <div class="bar"><span>positive</span><div class="track"><div class="fill" id="bp" style="background:var(--pos)"></div></div><span class="v" id="vp"></span></div>
+      <div class="bar"><span>negative 1</span><div class="track"><div class="fill" id="b1" style="background:var(--neg)"></div></div><span class="v" id="v1"></span></div>
+      <div class="bar"><span>negative 2</span><div class="track"><div class="fill" id="b2" style="background:var(--neg)"></div></div><span class="v" id="v2"></span></div>
+    </div>
+    <div class="loss">Loss = −log P(positive) = <b id="lv"></b></div>
+    <p style="font-size:14px;color:var(--muted);margin:8px 0 0">Drag negative 1 up toward 0.75 to see a "hard negative" blow up the loss. Raise τ to see the probabilities flatten.</p>
+  </div>
+</div></div>
+
+<h3 id="rag">4.3 Worked example: contrastive learning for search (how RAG retrievers are trained)</h3>
+<p>This one is from your lecture and is directly about retrieval systems like the RAG search you work with. In a dense retriever, the <b>anchor is a query</b>, the <b>positive is the passage that answers it</b>, and the <b>negatives are other passages</b>.</p>
+<div class="tablewrap"><table>
+<tr><th>Role</th><th>Text</th><th>cos sim to query</th></tr>
+<tr><td>Anchor (query)</td><td>"Who painted the Mona Lisa?"</td><td>–</td></tr>
+<tr><td>Positive p⁺</td><td>"Leonardo da Vinci painted the Mona Lisa in the early 1500s."</td><td class="n">0.80</td></tr>
+<tr><td>Negative n₁</td><td>"The Mona Lisa hangs in the Louvre in Paris."</td><td class="n">0.50</td></tr>
+<tr><td>Negative n₂</td><td>"Leonardo DiCaprio starred in Titanic."</td><td class="n">0.30</td></tr>
+</table></div>
+<div class="formula">Step 1  divide by τ = 0.1     → logits 8.0, 5.0, 3.0
+Step 2  exponentiate          → e⁸ = 2981,  e⁵ = 148,  e³ = 20
+Step 3  softmax               → P(p⁺) = 2981 / (2981 + 148 + 20) = 2981 / 3149 = 0.946
+Step 4  loss                  → L = −log(0.946) = 0.055   (small: model is doing well)</div>
+<p><b>The hard negative twist:</b> suppose n₁ were much closer, sim = 0.75 (it mentions the Mona Lisa, so it looks relevant but doesn't answer the question).</p>
+<div class="formula">logits 8.0, 7.5, 3.0 → e⁸ = 2981, e⁷·⁵ = 1808, e³ = 20
+P(p⁺) = 2981 / 4809 = 0.62      L = −log(0.62) = 0.48   (≈ 9× bigger)</div>
+<p>A bigger loss means bigger gradients, so training pushes that <b>near-miss</b> passage away much harder. That's why people deliberately mine <mark>hard negatives</mark>: they teach the fine distinctions. DPR (Dense Passage Retrieval, Karpukhin et al. 2020) trains exactly this way, using the other passages in the batch as negatives ("in-batch negatives").</p>
+<div class="box kid"><span class="lbl">Like you're 10</span>Easy negatives are like asking "is this a cat or a truck?" Hard negatives are "is this a cat or a lynx?" You learn far more from the second kind.</div>
+
+<h3 id="npid">4.4 NPID: Non-Parametric Instance Discrimination <span class="yr">2018</span></h3>
+<p><b>Paper:</b> Unsupervised Feature Learning via Non-Parametric Instance-level Discrimination (Wu et al.). Also called <b>InstDisc</b> in some results tables.</p>
+<h4>The observation that started it</h4>
+<p>Train a normal supervised classifier, show it a leopard, and look at its second, third and fourth guesses: jaguar, cheetah, snow leopard. The bottom guesses are lifeboat, shopping cart, bookcase. Nobody taught it that leopards resemble jaguars; it noticed by itself, because the images look alike. So <b>visual similarity emerges naturally from the data</b>. Maybe we don't need class labels at all: push it to the extreme and treat <b>every image as its own class</b> (this is <mark>instance discrimination</mark>, the Exemplar-CNN idea).</p>
+<figure><div class="svgwrap">
+<svg viewBox="0 0 760 210" role="img" aria-label="Classification makes 4 regions by class; instance discrimination gives each image its own slice">
+  <text x="170" y="20" text-anchor="middle" class="t-b">Classification: 4 class regions</text>
+  <circle cx="170" cy="115" r="80" class="bx"/><path d="M90 115 H250 M170 35 V195" class="ln-n"/>
+  <text x="130" y="85" text-anchor="middle">dog</text><text x="210" y="85" text-anchor="middle">flower</text><text x="130" y="150" text-anchor="middle">cat</text><text x="210" y="150" text-anchor="middle">vehicle</text>
+  <path d="M300 115 H400" class="ln"/><path d="M394 110 l6 5 -6 5" class="ln"/>
+  <text x="570" y="20" text-anchor="middle" class="t-b">Instance discrimination: one slice per image</text>
+  <circle cx="570" cy="115" r="80" class="bx"/>
+  <g class="ln-n"><path d="M490 115 H650"/><path d="M570 35 V195"/><path d="M513 58 L627 172"/><path d="M627 58 L513 172"/><path d="M500 75 L640 155"/><path d="M640 75 L500 155"/></g>
+  <text x="570" y="205" text-anchor="middle" class="t-m">12 images → 12 "classes", no labels used</text>
+</svg></div></figure>
+<p>Problem: with 1.28 million ImageNet images that's 1.28 million classes. A normal last layer would need a learned weight vector for every one (1.28M × 128 numbers) and each "class" is seen only once per epoch, so those weights barely train. NPID fixes this with three ideas:</p>
+
+<h4>(1) Non-parametric classifier</h4>
+<div class="formula">Parametric (normal):      P(i | v) = exp(wᵢᵀ v) / Σⱼ exp(wⱼᵀ v)        wᵢ = learned class weights
+Non-parametric (NPID):    P(i | v) = exp(vᵢᵀ v / τ) / Σⱼ exp(vⱼᵀ v / τ)  vᵢ = stored feature of image i</div>
+<p>Instead of learning a separate weight vector per class, NPID uses <b>the image's own feature vector</b> as its "class weight". "Non-parametric" means there are no extra learned parameters in the classifier. Pipeline: CNN backbone → 2048-D → shrink to 128-D → L2-normalise (so it sits on a 128-D unit sphere) → compare by dot product (cosine similarity).</p>
+
+<h4>(2) Memory bank</h4>
+<p>To compute that softmax, we need the vector for every image, but we can't run all 1.28M images through the network every step. So NPID keeps a <mark>memory bank</mark>: a big table with one 128-D vector per image (V₁, V₂, …, V_N). When an image passes through the network during training, its slot in the table is updated with the new vector. Other slots are reused as they are.</p>
+<figure><div class="svgwrap">
+<svg viewBox="0 0 760 170" role="img" aria-label="Encoder writes each image's vector into its slot in the memory bank">
+  <rect x="10" y="55" width="90" height="60" rx="6" class="bx-s"/><text x="55" y="90" text-anchor="middle">image i</text>
+  <path d="M100 85 H130" class="ln"/>
+  <path d="M130 45 L220 65 L220 105 L130 125 Z" class="bx-i"/><text x="175" y="90" text-anchor="middle" class="t-b">CNN f_θ</text>
+  <path d="M220 85 H260" class="ln"/>
+  <rect x="260" y="65" width="60" height="40" rx="6" class="bx-p"/><text x="290" y="90" text-anchor="middle" class="t-mono">vᵢ</text>
+  <text x="290" y="125" text-anchor="middle" class="t-m">128-D, length 1</text>
+  <path d="M320 85 H400" class="ln-p"/><text x="360" y="77" text-anchor="middle" class="t-p">write</text>
+  <g transform="translate(400,10)">
+    <rect width="150" height="150" rx="6" class="bx"/>
+    <text x="75" y="22" text-anchor="middle" class="t-mono">V₁</text><text x="75" y="44" text-anchor="middle" class="t-mono">V₂</text>
+    <rect x="6" y="62" width="138" height="24" rx="4" class="bx-p"/><text x="75" y="79" text-anchor="middle" class="t-mono">Vᵢ (updated)</text>
+    <text x="75" y="106" text-anchor="middle" class="t-mono">…</text><text x="75" y="138" text-anchor="middle" class="t-mono">V_N</text>
+  </g>
+  <text x="660" y="70" text-anchor="middle" class="t-b">Memory bank</text>
+  <text x="660" y="90" text-anchor="middle" class="t-m">one row per image</text>
+  <text x="660" y="106" text-anchor="middle" class="t-m">other rows: old vectors,</text>
+  <text x="660" y="122" text-anchor="middle" class="t-m">sampled as negatives</text>
+</svg></div></figure>
+
+<h4>(3) Noise-Contrastive Estimation (NCE)</h4>
+<p>Even with the memory bank, a softmax over 1.28M entries every step is expensive. NCE approximates it: instead of comparing against every image, compare against the correct entry plus <b>k randomly sampled "noise" entries</b> (e.g. k = 4,096) and train the model to tell the real one apart from the noise. It needs <b>no ground-truth class labels</b>: it pushes up similarity to your own stored vector and pushes down similarity to the sampled others. The slide's example: P(V₁|V) = 0.3, P(V₂|V) = 0.1, …, P(V_k|V) = 0.6, and training minimises J(θ) = −Σ log P(i | f_θ(xᵢ)), i.e. it raises the probability on each image's own entry.</p>
+
+<h4>After pre-training</h4>
+<p>Stage 1 (the NCE + memory bank training) produces a CNN encoder. Stage 2 throws away the memory bank and fine-tunes or linearly probes the encoder on labelled data. ImageNet linear accuracy ≈ 54% (ResNet-50).</p>
+<div class="box kid"><span class="lbl">Like you're 10</span>A school yearbook with one photo per kid (the memory bank). Each day you see one kid in new clothes and must find their page in the yearbook rather than any other page. You update their photo whenever you see them. You don't know anyone's name or class; you just get good at recognising faces.</div>
+<div class="box trap"><span class="lbl">NPID's weak spots (fixed by MoCo)</span>(a) The stored vectors are <b>stale</b>: most were computed by an older version of the network, so you're comparing new-style vectors to old-style ones. (b) Random sampling from the bank can pick duplicates and some entries rarely get picked.</div>
+
+<h3 id="pirl">4.5 PIRL: Pretext-Invariant Representation Learning <span class="yr">2020</span></h3>
+<p><b>Paper:</b> Self-Supervised Learning of Pretext-Invariant Representations (Misra &amp; van der Maaten, Facebook).</p>
+<p><b>The key insight:</b> in a standard pretext task like Jigsaw, the network must <b>predict</b> the transformation (which shuffle?). That forces the representation to <i>remember</i> the transformation. But shuffling doesn't change what the image is about! A tree is still a tree with its pieces shuffled. So the representation should <b>ignore</b> the transformation instead.</p>
+<figure><div class="svgwrap">
+<svg viewBox="0 0 760 200" role="img" aria-label="Standard pretext learning predicts the transform; PIRL makes representations of original and transformed images similar">
+  <rect x="10" y="10" width="300" height="180" rx="10" class="bx-s"/><text x="160" y="34" text-anchor="middle" class="t-b">Standard pretext learning</text>
+  <rect x="110" y="48" width="100" height="30" rx="6" class="bx"/><text x="160" y="68" text-anchor="middle">Iᵗ (shuffled)</text>
+  <path d="M160 78 V95" class="ln"/><rect x="110" y="95" width="100" height="30" rx="6" class="bx-i"/><text x="160" y="115" text-anchor="middle">ConvNet</text>
+  <path d="M160 125 V142" class="ln"/><rect x="90" y="142" width="140" height="30" rx="6" class="bx-n"/><text x="160" y="162" text-anchor="middle">predict t (which shuffle)</text>
+  <rect x="340" y="10" width="410" height="180" rx="10" class="bx-s"/><text x="545" y="34" text-anchor="middle" class="t-b">PIRL</text>
+  <rect x="380" y="48" width="100" height="30" rx="6" class="bx"/><text x="430" y="68" text-anchor="middle">I (original)</text>
+  <rect x="610" y="48" width="100" height="30" rx="6" class="bx"/><text x="660" y="68" text-anchor="middle">Iᵗ (shuffled)</text>
+  <path d="M430 78 V95 M660 78 V95" class="ln"/>
+  <rect x="380" y="95" width="100" height="30" rx="6" class="bx-i"/><text x="430" y="115" text-anchor="middle">ConvNet θ</text>
+  <rect x="610" y="95" width="100" height="30" rx="6" class="bx-i"/><text x="660" y="115" text-anchor="middle">ConvNet θ</text>
+  <path d="M430 125 L520 150 M660 125 L570 150" class="ln-p"/>
+  <rect x="460" y="150" width="170" height="28" rx="6" class="bx-p"/><text x="545" y="169" text-anchor="middle" class="t-p">make them similar</text>
+</svg></div></figure>
+<p><b>How it's trained:</b></p>
+<ul>
+  <li>Original image I → ConvNet (ResNet "res5" features) → head f → vector f(v_I).</li>
+  <li>Jigsaw-transformed Iᵗ: each of the 9 patches → same ConvNet → combined → head g → vector g(v_Iᵗ).</li>
+  <li>A <b>memory bank</b> (borrowed from NPID) stores a running vector m_I for every image.</li>
+  <li><b>Positive pairs:</b> g(v_Iᵗ) with m_I, and f(v_I) with m_I ("similar").</li>
+  <li><b>Negatives:</b> memory-bank vectors m_I′ of other images ("dissimilar").</li>
+  <li>Loss is NCE with cosine similarity s(·,·) and temperature τ. The function h(·,·) is the softmax-style score "how likely is this pair the real match versus noise". The slide's summary:</li>
+</ul>
+<div class="formula">L_NCE = − log h(positive pair) − Σ_negatives log( 1 − h(negative pair) )</div>
+<p>So: raise h for the positive, lower h for each negative.</p>
+<p><b>Results</b> (ResNet-50, linear evaluation on ImageNet): PIRL <b>63.6%</b> vs plain Jigsaw 45.7%, Rotation 48.9%, NPID++ 59.0%, MoCo 60.6%. With only 1% of ImageNet labels (top-5): PIRL 57.2 vs random init 22.0. Making Jigsaw <i>invariant</i> instead of <i>predictive</i> added about 18 points.</p>
+<div class="box kid"><span class="lbl">Like you're 10</span>Old way: "Here's a scrambled photo, tell me how it was scrambled." PIRL: "Here's a photo and a scrambled copy; prove you know it's the same photo." The second question teaches you about the photo, not about scrambling.</div>
+<div class="box trap"><span class="lbl">Slide note</span>A couple of PIRL slides are titled "NPID uses NCE…". They describe PIRL, which reuses NPID's NCE loss and memory bank. If asked "what did PIRL borrow from NPID?": the memory bank and NCE loss.</div>
+
+<h3 id="moco">4.6 MoCo: Momentum Contrast <span class="yr">2020</span></h3>
+<p><b>Paper:</b> Momentum Contrast for Unsupervised Visual Representation Learning (He et al., Facebook).</p>
+<p>MoCo trains with InfoNCE: raise the similarity (mutual information) of the positive pair, lower it between the anchor and negatives. Its contribution is <b>where the negatives come from</b>. Think of it as a <mark>dictionary look-up</mark>: the anchor is a <b>query</b> q, and it must find its matching <b>key</b> k⁺ among many keys.</p>
+<figure><div class="svgwrap">
+<svg viewBox="0 0 760 260" role="img" aria-label="MoCo: query encoder trained by gradients, key encoder updated by momentum, queue of keys as negatives">
+  <rect x="20" y="200" width="90" height="46" rx="6" class="bx-s"/><text x="65" y="228" text-anchor="middle">cat photo</text>
+  <path d="M50 200 L50 175 M80 200 L180 175" class="ln"/><text x="120" y="196" class="t-m">augment ×2</text>
+  <rect x="10" y="140" width="80" height="34" rx="6" class="bx"/><text x="50" y="162" text-anchor="middle">view 1</text>
+  <rect x="140" y="140" width="80" height="34" rx="6" class="bx"/><text x="180" y="162" text-anchor="middle">view 2</text>
+  <path d="M50 140 V120 M180 140 V120" class="ln"/>
+  <rect x="5" y="80" width="90" height="40" rx="6" class="bx-i"/><text x="50" y="98" text-anchor="middle" class="t-b">query</text><text x="50" y="113" text-anchor="middle" class="t-m">encoder θ_q</text>
+  <rect x="135" y="80" width="90" height="40" rx="6" class="bx"/><text x="180" y="98" text-anchor="middle" class="t-b">key</text><text x="180" y="113" text-anchor="middle" class="t-m">encoder θ_k</text>
+  <path d="M95 92 H135" class="ln-i dash"/><text x="115" y="72" text-anchor="middle" class="t-i">EMA</text><text x="115" y="58" text-anchor="middle" class="t-m">copy slowly</text>
+  <path d="M50 80 V30 H300" class="ln"/><text x="250" y="22" class="t-mono">q</text>
+  <path d="M180 80 V50 H300" class="ln"/><text x="250" y="44" class="t-mono">k⁺</text>
+  <rect x="300" y="15" width="140" height="44" rx="6" class="bx-p"/><text x="370" y="42" text-anchor="middle" class="t-p t-b">positive pair</text>
+  <path d="M225 100 H310" class="ln dash"/><text x="265" y="94" class="t-m">enqueue</text>
+  <g transform="translate(310,80)">
+    <rect width="380" height="44" rx="6" class="bx-n"/>
+    <rect x="8" y="8" width="40" height="28" rx="4" class="f-s"/><text x="28" y="27" text-anchor="middle" class="t-mono">k_new</text>
+    <rect x="56" y="8" width="40" height="28" rx="4" class="f-s"/><rect x="104" y="8" width="40" height="28" rx="4" class="f-s"/><rect x="152" y="8" width="40" height="28" rx="4" class="f-s"/>
+    <text x="230" y="27" text-anchor="middle">… 65,536 keys …</text>
+    <rect x="330" y="8" width="40" height="28" rx="4" class="f-s"/><text x="350" y="27" text-anchor="middle" class="t-mono">k_old</text>
+  </g>
+  <path d="M690 102 H740" class="ln"/><text x="715" y="94" text-anchor="middle" class="t-m">dequeue</text>
+  <text x="500" y="145" text-anchor="middle" class="t-n t-b">memory queue = negatives (first in, first out)</text>
+  <rect x="300" y="170" width="440" height="80" rx="8" class="bx"/>
+  <text x="315" y="194" class="t-b">Each step:</text>
+  <text x="315" y="214">1. InfoNCE: q vs (k⁺ + all queue keys) → backprop into θ_q only</text>
+  <text x="315" y="234">2. θ_k ← m·θ_k + (1−m)·θ_q,  m = 0.999   3. push k⁺ in, drop oldest</text>
+</svg></div></figure>
+<h4>Piece 1: two encoders</h4>
+<ul>
+  <li><b>Query encoder</b> (θ_query): processes view 1. It is trained normally with gradients from the InfoNCE loss.</li>
+  <li><b>Key encoder</b> (θ_key): processes view 2. It gets <b>no gradients</b>. Instead it slowly follows the query encoder with a <mark>momentum update</mark> (an exponential moving average, EMA):</li>
+</ul>
+<div class="formula">θ_key ← m · θ_key + (1 − m) · θ_query          m = momentum coefficient, e.g. 0.999</div>
+<p>With m = 0.999, every step the key encoder keeps 99.9% of itself and takes only 0.1% from the query encoder. It changes slowly and smoothly.</p>
+<h4>Piece 2: the memory queue</h4>
+<p>NPID drew negatives by randomly sampling the memory bank (duplicates, and some entries rarely chosen, plus stale vectors). MoCo instead keeps a <b>queue</b>: after each batch, the newest keys go in at one end and the oldest keys fall out the other (<b>FIFO</b>, first in first out). The queue is much bigger than a batch (65,536 keys), so you get tons of negatives with a normal batch size like 256.</p>
+<h4>Why the momentum is essential</h4>
+<p>The queue holds keys from many past batches. If the key encoder changed quickly, keys made 100 steps ago would look nothing like keys made now, and comparing against them would be meaningless. Because the key encoder drifts slowly, all keys in the queue are roughly <b>consistent</b> with each other. (The paper found m = 0.9 works poorly and 0.999 works well.)</p>
+<div class="box kid"><span class="lbl">Like you're 10</span>The query encoder is a student who changes their mind every day. The key encoder is the student's diary, which only updates a tiny bit each day so old pages still make sense next to new ones. The queue is a line of the last 65,536 strangers you met: new ones join the back, the oldest leave the front. You practise telling your twin apart from everyone in the line.</div>
+<h4>MoCo results</h4>
+<ul>
+  <li><b>Three ways to get negatives</b> (ResNet-50, ImageNet linear eval, K = number of negatives): end-to-end (negatives from the current batch, both encoders get gradients) does well but runs out of GPU memory past K ≈ 1,024 (57.3%). Memory bank reaches 58.0% at K = 65,536. MoCo beats both at every K and reaches <b>60.6%</b> at K = 65,536. More negatives → better.</li>
+  <li>Bigger models help: ResNet-50 60.6%, RX50 63.9%, R50w2× 65.4%, R50w4× (375M params) <b>68.6%</b>.</li>
+</ul>
+
+<h3 id="simclr">4.7 SimCLR: A Simple Framework for Contrastive Learning <span class="yr">2020</span></h3>
+<p><b>Paper:</b> A Simple Framework for Contrastive Learning of Visual Representations (Chen et al., Google).</p>
+<p>SimCLR asks: what if we drop the memory bank, the queue and the second encoder, and just use <b>one encoder and a giant batch</b>? Its pipeline is four words: <mark>augment → encode → project → contrast</mark>.</p>
+<figure><div class="svgwrap">
+<svg viewBox="0 0 760 210" role="img" aria-label="SimCLR: image augmented twice, shared encoder f gives h, projection head g gives z, contrast z">
+  <rect x="10" y="80" width="80" height="50" rx="6" class="bx-s"/><text x="50" y="110" text-anchor="middle">image x</text>
+  <path d="M90 100 L130 55 M90 110 L130 155" class="ln"/><text x="100" y="80" class="t-m">t</text><text x="100" y="140" class="t-m">t′</text>
+  <rect x="130" y="35" width="70" height="40" rx="6" class="bx"/><text x="165" y="60" text-anchor="middle" class="t-mono">x̃ᵢ</text>
+  <rect x="130" y="135" width="70" height="40" rx="6" class="bx"/><text x="165" y="160" text-anchor="middle" class="t-mono">x̃ⱼ</text>
+  <path d="M200 55 H240 M200 155 H240" class="ln"/>
+  <rect x="240" y="30" width="110" height="150" rx="8" class="bx-i"/><text x="295" y="100" text-anchor="middle" class="t-b">encoder f(·)</text><text x="295" y="118" text-anchor="middle" class="t-m">ResNet-50</text><text x="295" y="134" text-anchor="middle" class="t-m">(shared)</text>
+  <path d="M350 55 H390 M350 155 H390" class="ln"/>
+  <rect x="390" y="35" width="50" height="40" rx="6" class="bx-p"/><text x="415" y="60" text-anchor="middle" class="t-mono">hᵢ</text>
+  <rect x="390" y="135" width="50" height="40" rx="6" class="bx-p"/><text x="415" y="160" text-anchor="middle" class="t-mono">hⱼ</text>
+  <path d="M415 175 V200" class="ln-p"/><text x="425" y="198" class="t-p t-b">keep h for downstream tasks</text>
+  <path d="M440 55 H480 M440 155 H480" class="ln"/>
+  <rect x="480" y="30" width="120" height="150" rx="8" class="bx"/><text x="540" y="90" text-anchor="middle" class="t-b">projection g(·)</text><text x="540" y="110" text-anchor="middle" class="t-m">Dense → ReLU</text><text x="540" y="126" text-anchor="middle" class="t-m">→ Dense</text>
+  <path d="M600 55 H640 M600 155 H640" class="ln"/>
+  <rect x="640" y="35" width="50" height="40" rx="6" class="bx"/><text x="665" y="60" text-anchor="middle" class="t-mono">zᵢ</text>
+  <rect x="640" y="135" width="50" height="40" rx="6" class="bx"/><text x="665" y="160" text-anchor="middle" class="t-mono">zⱼ</text>
+  <path d="M700 55 Q740 105 700 155" class="ln-p"/><text x="712" y="100" class="t-p">max</text><text x="712" y="116" class="t-p">sim</text>
+</svg></div></figure>
+<h4>How the batch works (NT-Xent loss)</h4>
+<p>Take a batch of N images. Augment each twice → 2N views. For each view, its <b>one positive</b> is its twin; the other <b>2N − 2 views</b> in the batch are its negatives. With N = 4,096, each view has 8,190 negatives, all freshly computed by the current network (no stale vectors). The loss is InfoNCE with cosine similarity and temperature, which SimCLR calls NT-Xent (normalised temperature-scaled cross-entropy).</p>
+<p>The lecture phrases this as "SimCLR also applies data augmentation to negative samples": every image in the batch, not just the anchor, gets augmented, so negatives are themselves varied views, which increases their diversity.</p>
+<h4>The projection head (the "one more MLP layer")</h4>
+<p>SimCLR adds a small MLP g(·) after the encoder: Dense → <b>ReLU</b> → Dense. The ReLU makes it a <b>nonlinear</b> transformation. The contrastive loss is computed on z = g(h), but after training you <b>throw g away</b> and use h for downstream tasks.</p>
+<p><b>Why does this help?</b> The loss forces z to ignore things like colour and crop position. Some of that information may be useful later (e.g. colour for identifying bird species). With the projection head, z throws that information away, but h, one step earlier, still keeps it. Using a nonlinear head improved linear-probe accuracy by over 10 points compared with no head.</p>
+<h4>Augmentation study (the heatmap)</h4>
+<p>The authors tried pairs of augmentations (row = first, column = second) and measured accuracy. Most single or paired augmentations scored poorly. The standout winner: <b>random crop + colour distortion</b> (56.3% and 55.8%).</p>
+<p><b>Why colour matters with crop:</b> two random crops of the same photo share the same colour palette (same overall colour histogram). Without colour distortion, the network cheats: "same colours = same image". Colour jitter blocks the shortcut, forcing it to look at shapes and objects.</p>
+<h4>The cost</h4>
+<p>More negatives help, but in SimCLR negatives come only from the batch, so it needs <b>very large batches</b> (4,096 to 8,192) and big compute (it was trained on TPUs). Training time and memory go up with batch size.</p>
+<h4>Results</h4>
+<ul>
+  <li>ImageNet linear eval, ResNet-50: <b>69.3% top-1</b> (vs MoCo 60.6, PIRL 63.6, CPC v2 63.8).</li>
+  <li>ResNet-50 (4×) wider: <b>76.5% top-1</b>, matching a fully supervised ResNet-50.</li>
+  <li>With only 1% of labels (top-5): SimCLR ResNet-50 (4×) <b>85.8%</b> vs supervised baseline 48.4%. With 10% labels: 92.6 vs 80.4.</li>
+</ul>
+<div class="box kid"><span class="lbl">Like you're 10</span>A class photo day where every kid gets two silly photos (different hats, different filters). Everyone's photos go in one huge pile. Your job: find your other photo. The bigger the class, the harder (and more useful) the game.</div>
+
+<h3 id="vs">4.8 SimCLR vs MoCo (very likely exam question)</h3>
+<div class="tablewrap"><table>
+<tr><th>Aspect</th><th>SimCLR</th><th>MoCo</th></tr>
+<tr><td>Where negatives come from</td><td>The current batch (in-batch)</td><td>A queue (dictionary) of past keys</td></tr>
+<tr><td>Encoders</td><td>One encoder, shared by both views</td><td>Query encoder + momentum key encoder</td></tr>
+<tr><td>Batch size</td><td>Very large (4k–8k)</td><td>Moderate (256); the queue supplies many negatives</td></tr>
+<tr><td>Extra state to keep</td><td>None (no memory bank)</td><td>Queue + momentum update</td></tr>
+<tr><td>Projection head</td><td>Nonlinear MLP (key contribution)</td><td>Linear in v1; MoCo v2 borrowed SimCLR's MLP head and augmentations</td></tr>
+<tr><td>Use when</td><td>You can afford huge batches</td><td>You want many negatives without huge batches</td></tr>
+</table></div>
+<p>Both are 2020 papers, both use InfoNCE, and both learned from each other (MoCo v2 reached 71.1% by adding SimCLR's tricks).</p>
+
+<h3 id="fn">4.9 The false negative problem and False Negative Cancellation <span class="yr">2020</span></h3>
+<p>Contrastive learning assumes <b>any other image is a negative</b>. But what if the batch contains another photo of the <i>same</i> dog, or a different dog of the same breed, or even another crop of the same original photo? It's labelled "negative" because it came from a different image entry, yet it's actually <b>semantically similar</b>. That's a <mark>false negative</mark>. Pushing it away teaches the model the wrong thing: "these two collies are different".</p>
+<figure><div class="svgwrap">
+<svg viewBox="0 0 760 190" role="img" aria-label="Anchor and positive from same collie photo; negatives include car, cats, roses and a crop of collie fur that is a false negative">
+  <rect x="10" y="60" width="90" height="60" rx="6" class="bx-s"/><text x="55" y="95" text-anchor="middle">collie photo</text>
+  <path d="M100 80 L140 45 M100 100 L140 140" class="ln"/>
+  <rect x="140" y="25" width="80" height="40" rx="6" class="bx-i"/><text x="180" y="50" text-anchor="middle" class="t-i">anchor</text>
+  <rect x="140" y="120" width="80" height="40" rx="6" class="bx-p"/><text x="180" y="145" text-anchor="middle" class="t-p">positive</text>
+  <path d="M180 65 V120" class="ln-p"/><text x="190" y="97" class="t-p">pull</text>
+  <path d="M220 45 H300" class="ln-n"/><text x="260" y="38" text-anchor="middle" class="t-n">push</text>
+  <rect x="300" y="15" width="440" height="160" rx="10" class="bx-s"/>
+  <text x="520" y="35" text-anchor="middle" class="t-b">negatives</text>
+  <rect x="320" y="50" width="70" height="40" rx="5" class="bx"/><text x="355" y="75" text-anchor="middle">car</text>
+  <rect x="400" y="50" width="70" height="40" rx="5" class="bx"/><text x="435" y="75" text-anchor="middle">cat</text>
+  <rect x="480" y="50" width="70" height="40" rx="5" class="bx"/><text x="515" y="75" text-anchor="middle">rose</text>
+  <rect x="560" y="50" width="70" height="40" rx="5" class="bx"/><text x="595" y="75" text-anchor="middle">cat</text>
+  <rect x="320" y="105" width="70" height="40" rx="5" class="bx"/><text x="355" y="130" text-anchor="middle">rose</text>
+  <rect x="400" y="105" width="70" height="40" rx="5" class="bx"/><text x="435" y="130" text-anchor="middle">car</text>
+  <rect x="560" y="105" width="160" height="40" rx="5" class="bx-n"/><text x="640" y="125" text-anchor="middle" class="t-n t-b">collie fur crop</text><text x="640" y="140" text-anchor="middle" class="t-n">FALSE NEGATIVE</text>
+</svg></div></figure>
+<p><b>False Negative Cancellation</b> (Huynh et al., 2020) detects these without labels:</p>
+<ol>
+  <li>Make a <mark>support set</mark>: several extra augmented views of the anchor's original image (different crops, greyscale, colour shifts).</li>
+  <li>Measure the similarity between every support view and every negative, and add them up (aggregate).</li>
+  <li>A negative that scores very high against the support set (the slide shows scores 0.1, 0.4, 0.2 and <b>0.9</b>) is probably a false negative.</li>
+  <li>Then either <b>remove</b> it from the denominator (stop pushing it away) or <b>treat it as an extra positive</b> (pull it closer).</li>
+</ol>
+<div class="box kid"><span class="lbl">Like you're 10</span>In "spot your twin", sometimes a stranger's photo is actually your cousin who looks just like you. Before pushing them away, you check: does this "stranger" look like you from lots of angles? If yes, you stop treating them as a stranger.</div>
+
+<h3 id="supcon">4.10 Supervised Contrastive Learning (SupCon) <span class="yr">2020 NeurIPS</span></h3>
+<p><b>Paper:</b> Supervised Contrastive Learning (Khosla et al.).</p>
+<p>If you <b>do</b> have class labels, false negatives disappear: you know which other images are dogs. SupCon uses the labels to <b>re-label every same-class image as a positive</b>. Now an anchor has many positives (its own augmented view plus every other dog in the batch) and the negatives are only other classes.</p>
+<figure><div class="svgwrap">
+<svg viewBox="0 0 760 230" role="img" aria-label="Normalised embedding space with clusters for dog, flower and car">
+  <circle cx="380" cy="115" r="100" class="bx-s"/>
+  <text x="380" y="120" text-anchor="middle" class="t-m">normalised embedding space</text>
+  <ellipse cx="290" cy="80" rx="40" ry="22" class="bx-i" transform="rotate(-40 290 80)"/>
+  <circle cx="280" cy="72" r="6" class="f-i"/><circle cx="296" cy="88" r="6" class="f-i"/><circle cx="305" cy="70" r="6" class="f-i"/>
+  <text x="200" y="70" text-anchor="end" class="t-i t-b">Dog cluster</text><text x="200" y="86" text-anchor="end" class="t-m">every dog = positive</text>
+  <ellipse cx="460" cy="70" rx="38" ry="20" class="bx-p" transform="rotate(35 460 70)"/>
+  <circle cx="450" cy="62" r="6" class="f-p"/><circle cx="470" cy="76" r="6" class="f-p"/>
+  <text x="560" y="62" class="t-p t-b">Flower cluster</text>
+  <ellipse cx="420" cy="185" rx="42" ry="18" class="bx-n" transform="rotate(-20 420 185)"/>
+  <circle cx="405" cy="188" r="6" class="f-n"/><circle cx="430" cy="180" r="6" class="f-n"/><circle cx="446" cy="186" r="6" class="f-n"/>
+  <text x="520" y="200" class="t-n t-b">Car cluster</text>
+  <path d="M325 95 L425 70" class="ln dash"/><path d="M300 110 L400 170" class="ln dash"/>
+  <text x="352" y="150" class="t-m">negative</text>
+</svg></div></figure>
+<div class="formula">L_SupCon = Σ_i  ( −1 / |P(i)| ) · Σ_{p ∈ P(i)}  log [ exp(zᵢ·z_p / τ) / Σ_{a ∈ A(i)} exp(zᵢ·z_a / τ) ]
+
+P(i) = all positives of anchor i (same class)      A(i) = everything in the batch except i</div>
+<p><b>The only change from InfoNCE:</b> InfoNCE has one positive per anchor. SupCon has many, so it computes the log-probability term for each positive, adds them up, and <b>averages</b> (divide by |P(i)|).</p>
+<div class="tablewrap"><table>
+<tr><th>Dataset</th><th>SimCLR</th><th>Cross-entropy</th><th>Max-margin</th><th>SupCon</th></tr>
+<tr><td>CIFAR-10</td><td class="n">93.6</td><td class="n">95.0</td><td class="n">92.4</td><td class="n"><b>96.0</b></td></tr>
+<tr><td>CIFAR-100</td><td class="n">70.7</td><td class="n">75.3</td><td class="n">70.5</td><td class="n"><b>76.5</b></td></tr>
+<tr><td>ImageNet</td><td class="n">70.2</td><td class="n">78.2</td><td class="n">78.0</td><td class="n"><b>78.7</b></td></tr>
+</table></div>
+<p><b>Surprising lesson:</b> when labels exist, people normally use cross-entropy. SupCon beats it. So <b>even with labels, a contrastive objective can be worth trying</b>.</p>
+<div class="box tip"><span class="lbl">Exam tip</span>SupCon is <b>not</b> self-supervised. It is a supervised method that borrows the contrastive loss. It fixes false negatives by using labels.</div>
+
+<h3 id="limits">4.11 Limitations of contrastive learning</h3>
+<div class="tablewrap"><table>
+<tr><th>Limitation</th><th>What it means</th></tr>
+<tr><td>Large batches needed</td><td>Relies on many in-batch negatives → high GPU memory and compute</td></tr>
+<tr><td>More negatives = better (usually)</td><td>Performance keeps improving with more negatives → training becomes resource-heavy</td></tr>
+<tr><td>Augmentation-sensitive</td><td>Results depend strongly on which augmentations you choose, because they define the invariances (SimCLR without colour jitter loses about 22 points)</td></tr>
+<tr><td>Hard to choose good negatives</td><td>Without labels you can't tell if a negative is truly different</td></tr>
+<tr><td>False negatives</td><td>Some "negatives" are similar to the anchor; pushing them away hurts learning</td></tr>
+<tr><td>→ Led to non-contrastive methods</td><td>BYOL and SimSiam drop negatives entirely, avoiding the batch-size and false-negative issues, but need other tricks to avoid collapse</td></tr>
+</table></div>
+
+<!-- ============================ PART 5 ============================ -->
+<h2 class="part" id="p5"><small>Part 5</small>Non-contrastive learning: no negatives at all</h2>
+
+<h3 id="collapse">5.1 The idea and the danger: collapse</h3>
+<p>Non-contrastive methods use <b>only positive pairs</b>: two views of the same image. The loss simply says "make the two embeddings match" (MSE or cosine similarity). No "push others away".</p>
+<p>That forces the encoder to learn features that stay stable under augmentation: object identity, shape, structure.</p>
+<p><b>The obvious danger:</b> what's the easiest way to make every pair match? Output the <b>same vector for every image</b>. Then every pair matches perfectly, loss = 0, and the model has learned nothing. This is <mark>representation collapse</mark>.</p>
+<figure><div class="svgwrap">
+<svg viewBox="0 0 760 170" role="img" aria-label="Healthy embeddings spread out; collapsed embeddings all at one point">
+  <rect x="10" y="10" width="360" height="150" rx="10" class="bx-s"/><text x="190" y="32" text-anchor="middle" class="t-p t-b">Healthy: spread out</text>
+  <circle cx="60" cy="70" r="7" class="f-i"/><circle cx="75" cy="80" r="7" class="f-i"/><circle cx="170" cy="120" r="7" class="f-p"/><circle cx="185" cy="128" r="7" class="f-p"/><circle cx="300" cy="65" r="7" class="f-n"/><circle cx="315" cy="78" r="7" class="f-n"/><circle cx="250" cy="130" r="7" class="f-m"/><circle cx="262" cy="120" r="7" class="f-m"/>
+  <text x="190" y="152" text-anchor="middle" class="t-m">pairs match, different images differ</text>
+  <rect x="390" y="10" width="360" height="150" rx="10" class="bx-s"/><text x="570" y="32" text-anchor="middle" class="t-n t-b">Collapsed: everything at one point</text>
+  <circle cx="570" cy="95" r="7" class="f-i"/><circle cx="572" cy="93" r="7" class="f-p"/><circle cx="568" cy="97" r="7" class="f-n"/><circle cx="571" cy="96" r="7" class="f-m"/>
+  <text x="570" y="152" text-anchor="middle" class="t-m">loss = 0, but useless</text>
+</svg></div></figure>
+<p>Contrastive methods avoid collapse automatically, because negatives must be pushed apart. Without negatives, you need a different safety mechanism. The lecture lists five:</p>
+<div class="tablewrap"><table>
+<tr><th>Anti-collapse trick</th><th>How it helps</th><th>Used by</th></tr>
+<tr><td><b>Stop-gradient</b></td><td>Only one branch receives gradients, so both sides can't "agree to collapse" together</td><td>BYOL, SimSiam</td></tr>
+<tr><td><b>Momentum (EMA) encoder</b></td><td>One network changes slowly, giving a stable target to chase</td><td>BYOL, DINO</td></tr>
+<tr><td><b>Predictor head</b></td><td>Extra MLP on one side only, making the two branches different (asymmetric)</td><td>BYOL, SimSiam</td></tr>
+<tr><td><b>Normalisation / whitening</b></td><td>Keeps embedding scale and structure healthy</td><td>W-MSE, BatchNorm in BYOL</td></tr>
+<tr><td><b>Variance / covariance constraints</b></td><td>Explicitly demand that dimensions vary across images and don't duplicate each other</td><td>VICReg, Barlow Twins</td></tr>
+</table></div>
+<div class="box kid"><span class="lbl">Like you're 10</span>A teacher grades you on "your two drawings of the same dog must look alike." A lazy kid draws a blank square every time: perfect score, zero learning. The anti-collapse tricks are rules that stop the blank-square cheat.</div>
+
+<h3 id="byol">5.2 BYOL: Bootstrap Your Own Latent <span class="yr">2020</span></h3>
+<p><b>Paper:</b> Bootstrap Your Own Latent: A New Approach to Self-Supervised Learning (Grill et al., DeepMind).</p>
+<p><b>Key facts:</b> positive pairs only, two networks (online and target), MSE loss, target updated by EMA.</p>
+<figure><div class="svgwrap">
+<svg viewBox="0 0 760 250" role="img" aria-label="BYOL: online branch with encoder, projector, predictor; target branch with encoder, projector; EMA between; MSE loss; stop gradient on target">
+  <rect x="10" y="100" width="80" height="50" rx="6" class="bx-s"/><text x="50" y="130" text-anchor="middle">image</text>
+  <path d="M90 115 L120 60 M90 135 L120 190" class="ln"/><text x="96" y="80" class="t-m">t</text><text x="96" y="178" class="t-m">t′</text>
+  <rect x="115" y="20" width="560" height="80" rx="10" class="bx-s"/><text x="130" y="38" class="t-i t-b">Online network θ (trained by backprop)</text>
+  <rect x="140" y="48" width="60" height="38" rx="6" class="bx"/><text x="170" y="72" text-anchor="middle">view v</text>
+  <path d="M200 67 H230" class="ln"/><rect x="230" y="48" width="90" height="38" rx="6" class="bx-i"/><text x="275" y="72" text-anchor="middle">encoder</text>
+  <path d="M320 67 H350" class="ln"/><rect x="350" y="48" width="90" height="38" rx="6" class="bx-i"/><text x="395" y="72" text-anchor="middle">projector</text>
+  <path d="M440 67 H470" class="ln"/><rect x="470" y="48" width="90" height="38" rx="6" class="bx-p"/><text x="515" y="72" text-anchor="middle" class="t-b">predictor</text>
+  <path d="M560 67 H600" class="ln"/><rect x="600" y="48" width="50" height="38" rx="6" class="bx"/><text x="625" y="72" text-anchor="middle" class="t-mono">h</text>
+  <path d="M275 86 V150 M395 86 V150" class="ln-i dash"/><text x="335" y="125" text-anchor="middle" class="t-i">EMA</text>
+  <rect x="115" y="150" width="560" height="80" rx="10" class="bx-s"/><text x="130" y="222" class="t-n t-b">Target network ξ (no backprop)</text>
+  <rect x="140" y="158" width="60" height="38" rx="6" class="bx"/><text x="170" y="182" text-anchor="middle">view v′</text>
+  <path d="M200 177 H230" class="ln"/><rect x="230" y="158" width="90" height="38" rx="6" class="bx-n"/><text x="275" y="182" text-anchor="middle">encoder</text>
+  <path d="M320 177 H350" class="ln"/><rect x="350" y="158" width="90" height="38" rx="6" class="bx-n"/><text x="395" y="182" text-anchor="middle">projector</text>
+  <path d="M440 177 H600" class="ln"/><text x="515" y="171" text-anchor="middle" class="t-m">no predictor</text>
+  <rect x="600" y="158" width="50" height="38" rx="6" class="bx"/><text x="625" y="182" text-anchor="middle" class="t-mono">h*</text>
+  <path d="M650 67 Q720 67 720 120 Q720 177 650 177" class="ln"/>
+  <text x="728" y="110" class="t-b">MSE</text><text x="700" y="140" class="t-n t-b">✕ stop-grad</text>
+</svg></div></figure>
+<h4>The parts</h4>
+<ul>
+  <li><b>Online network</b> (weights θ): encoder → projector → <b>predictor</b> → output h. This is the only network trained with backpropagation.</li>
+  <li><b>Target network</b> (weights ξ, "xi"): encoder → projector → output h*. <b>No predictor</b>. Never receives gradients (<b>stop-gradient</b>).</li>
+  <li>The online network tries to <b>predict</b> the target network's output for the other view. The predictor on only one side creates <b>asymmetry</b>.</li>
+</ul>
+<h4>The target update (EMA, same idea as MoCo's momentum)</h4>
+<div class="formula">ξ_new ← τ · ξ_old + (1 − τ) · θ
+
+τ = 1 − (1 − τ_base) · ( cos(π·k / K) + 1 ) / 2       τ_base = 0.996,  k = current step,  K = total steps</div>
+<p>Note: here τ is the <b>EMA rate</b>, not a temperature. Plug in: at the start, k = 0, cos(0) = 1, so τ = 1 − 0.004 × 1 = <b>0.996</b>. At the end, k = K, cos(π) = −1, so τ = 1 − 0.004 × 0 = <b>1.0</b>. This "cosine annealing" makes the target change more and more slowly as training goes on, so it becomes very stable near the end.</p>
+<h4>The loss</h4>
+<ol>
+  <li>L2-normalise the online prediction h and the target projection h*.</li>
+  <li>Compute MSE: L = ‖h − h*‖². (For unit-length vectors, this equals 2 − 2·cos(h, h*), so it's really cosine similarity in disguise.)</li>
+  <li>For <b>symmetry</b>, swap the views (feed v′ to online and v to target) and compute it again: L̃.</li>
+  <li><b>Total loss = L + L̃</b>. Minimise the sum.</li>
+</ol>
+<h4>Why doesn't BYOL collapse?</h4>
+<p>The target is a slow-moving average of the online network, and the online network is chasing it through an extra predictor. The two networks never have the same weights at the same time, and the predictor lets the online network learn without dragging the target along. Collapse is a possible solution but not one the training dynamics fall into.</p>
+<div class="box kid"><span class="lbl">Like you're 10</span>BYOL is a student (online network) learning from a teacher (target network) who is just the student's own past self, averaged over time. The student keeps trying to guess what the "older, calmer me" would say. The teacher slowly absorbs what the student learns. They pull each other up by their own bootstraps, which is where the name comes from.</div>
+<h4>BYOL results</h4>
+<ul>
+  <li>ImageNet linear eval, ResNet-50: <b>74.3% top-1</b> (SimCLR 69.3, MoCo v2 71.1). ResNet-200 (2×): <b>79.6%</b>.</li>
+  <li>Transfer to 12 datasets: often beats SimCLR and the supervised ImageNet baseline.</li>
+  <li><b>Batch size robustness:</b> going from 4,096 down to 256, BYOL drops only 72.5 → 71.8, while SimCLR drops 67.9 → 64.3. No negatives means no hunger for big batches.</li>
+  <li><b>Augmentation robustness:</b> removing colour augmentation: BYOL 63.4 vs SimCLR 45.7. Crop only: BYOL 59.4 vs SimCLR 40.3. BYOL still cares about augmentations, just much less.</li>
+</ul>
+
+<h3 id="simsiam">5.3 SimSiam: Simple Siamese networks <span class="yr">2021</span></h3>
+<p><b>Paper:</b> Exploring Simple Siamese Representation Learning (Chen &amp; He, Facebook).</p>
+<p>SimSiam asks: which parts of BYOL are actually necessary? It strips things away.</p>
+<div class="tablewrap"><table>
+<tr><th></th><th>BYOL</th><th>SimSiam</th></tr>
+<tr><td>Target network</td><td>Separate weights, updated by EMA</td><td><b>Same weights</b> as online ("copy"), no EMA</td></tr>
+<tr><td>Predictor</td><td>Online side only</td><td>Both branches have encoder, projector and predictor (one shared network)</td></tr>
+<tr><td>Stop-gradient</td><td>On target</td><td>On whichever side is the "target" in each term</td></tr>
+<tr><td>Loss</td><td>MSE on normalised vectors</td><td><b>Negative cosine similarity</b></td></tr>
+<tr><td>Batch size</td><td>4,096</td><td>256</td></tr>
+</table></div>
+<div class="formula">D(p, z) = − ( p / ‖p‖₂ ) · ( z / ‖z‖₂ )            negative cosine similarity
+
+Total loss = ½ · D( p₁, stopgrad(z₂) ) + ½ · D( p₂, stopgrad(z₁) )
+
+z = projector output,  p = predictor output,  subscripts = view 1 / view 2</div>
+<p>In words: the prediction from view 1 should point the same direction as the projection of view 2 (which is treated as a fixed target), and vice versa. Each half gets weight ½.</p>
+<figure><div class="svgwrap">
+<svg viewBox="0 0 760 170" role="img" aria-label="SimSiam: two views through same encoder and projector; predictor on one side matches stop-gradient projection of other side, symmetrised">
+  <rect x="10" y="20" width="70" height="36" rx="6" class="bx"/><text x="45" y="43" text-anchor="middle">view 1</text>
+  <rect x="10" y="110" width="70" height="36" rx="6" class="bx"/><text x="45" y="133" text-anchor="middle">view 2</text>
+  <path d="M80 38 H120 M80 128 H120" class="ln"/>
+  <rect x="120" y="15" width="150" height="140" rx="8" class="bx-i"/><text x="195" y="78" text-anchor="middle" class="t-b">encoder +</text><text x="195" y="96" text-anchor="middle" class="t-b">projector</text><text x="195" y="116" text-anchor="middle" class="t-m">(same weights)</text>
+  <path d="M270 38 H310 M270 128 H310" class="ln"/>
+  <rect x="310" y="20" width="44" height="36" rx="6" class="bx"/><text x="332" y="43" text-anchor="middle" class="t-mono">z₁</text>
+  <rect x="310" y="110" width="44" height="36" rx="6" class="bx"/><text x="332" y="133" text-anchor="middle" class="t-mono">z₂</text>
+  <path d="M354 38 H390" class="ln"/><rect x="390" y="20" width="90" height="36" rx="6" class="bx-p"/><text x="435" y="43" text-anchor="middle">predictor</text>
+  <path d="M480 38 H520" class="ln"/><rect x="520" y="20" width="44" height="36" rx="6" class="bx"/><text x="542" y="43" text-anchor="middle" class="t-mono">p₁</text>
+  <path d="M354 128 H600" class="ln"/><text x="470" y="122" class="t-n t-b">✕ stop-grad</text>
+  <path d="M564 38 Q640 38 640 85 Q640 128 600 128" class="ln-p"/>
+  <text x="652" y="80" class="t-b">D(p₁, z₂)</text><text x="652" y="98" class="t-m">− cos sim</text>
+  <text x="652" y="140" class="t-m">+ swapped term</text><text x="652" y="156" class="t-m">D(p₂, z₁)</text>
+</svg></div></figure>
+<h4>Results and the big lesson</h4>
+<div class="tablewrap"><table>
+<tr><th>Method</th><th>Batch</th><th>Negatives?</th><th>Momentum encoder?</th><th>100 ep</th><th>800 ep</th></tr>
+<tr><td>SimCLR</td><td class="n">4096</td><td>✓</td><td></td><td class="n">66.5</td><td class="n">70.4</td></tr>
+<tr><td>MoCo v2</td><td class="n">256</td><td>✓</td><td>✓</td><td class="n">67.4</td><td class="n">72.2</td></tr>
+<tr><td>BYOL</td><td class="n">4096</td><td></td><td>✓</td><td class="n">66.5</td><td class="n"><b>74.3</b></td></tr>
+<tr><td>SwAV</td><td class="n">4096</td><td></td><td></td><td class="n">66.5</td><td class="n">71.8</td></tr>
+<tr><td><b>SimSiam</b></td><td class="n"><b>256</b></td><td></td><td></td><td class="n"><b>68.1</b></td><td class="n">71.3</td></tr>
+</table></div>
+<ul>
+  <li>BYOL is better in the long run, but SimSiam's selling point is <b>simplicity</b>.</li>
+  <li>No negatives → works with a <b>small batch</b> (256).</li>
+  <li>Reaches similar performance <b>without a momentum encoder</b>. It's actually the best at 100 epochs.</li>
+  <li>The paper's key finding: <b>stop-gradient is the essential ingredient</b>. Remove it and the model collapses immediately.</li>
+</ul>
+<div class="box kid"><span class="lbl">Like you're 10</span>BYOL needed a student and a slowly-updating teacher. SimSiam says: just use yourself, but freeze one copy of your answer each time so you can't cheat by changing both answers at once.</div>
+
+<h3 id="dino">5.4 DINO and SwAV, and the "three ways to avoid collapse"</h3>
+<ul>
+  <li><b>DINO</b> (self-<b>DI</b>stillation with <b>NO</b> labels, 2021): a student network learns to match a teacher network's output distribution for different views. The teacher is an EMA of the student. It avoids collapse with "centering" and "sharpening" of the teacher's outputs. Works especially well with Vision Transformers (ViTs); the attention maps end up outlining objects without ever being told what they are.</li>
+  <li><b>SwAV</b> (Swapping Assignments between Views, 2020): a <b>clustering</b> method. It assigns each view to one of a set of learned "prototype" clusters and trains each view to predict the <b>other</b> view's cluster assignment. Collapse is avoided by forcing images to be spread evenly across clusters.</li>
+</ul>
+<p>Takeaway: you can get contrastive-like invariances <b>without explicit negatives</b>, but you must prevent collapse somehow. The lecture's big-picture summary:</p>
+<div class="tablewrap"><table>
+<tr><th>Strategy</th><th>How it prevents collapse</th><th>Methods</th></tr>
+<tr><td>1. Contrastive</td><td>Explicit negatives are pushed apart</td><td>InfoNCE, NPID, MoCo, SimCLR</td></tr>
+<tr><td>2. Non-contrastive (asymmetry)</td><td>Stop-gradient, predictor, EMA target</td><td>BYOL, SimSiam (DINO)</td></tr>
+<tr><td>3. Redundancy reduction</td><td>Constraints on variance / covariance of embeddings force diversity</td><td>Barlow Twins, VICReg</td></tr>
+</table></div>
+<h4>Redundancy reduction, briefly</h4>
+<ul>
+  <li><b>Barlow Twins</b> (2021): compute the correlation between every dimension of view 1's embedding and every dimension of view 2's embedding (a cross-correlation matrix). Push it toward the <b>identity matrix</b>: diagonal = 1 (each dimension agrees across views → invariance), off-diagonal = 0 (dimensions don't copy each other → no redundancy). A collapsed output can't satisfy this.</li>
+  <li><b>VICReg</b> (2022): three terms. <b>V</b>ariance: each dimension must vary across the batch (a minimum standard deviation, so no constant outputs). <b>I</b>nvariance: MSE between the two views. <b>C</b>ovariance: different dimensions must be uncorrelated.</li>
+  <li><b>W-MSE</b> (2021): "whiten" the embeddings (decorrelate and rescale them) before the MSE, so they can't collapse.</li>
+</ul>
+
+<!-- ============================ PART 6 ============================ -->
+<h2 class="part" id="p6"><small>Part 6</small>Masked modeling: BERT → MAE</h2>
+
+<h3 id="mae">6.1 From fill-in-the-blank words to fill-in-the-blank pictures</h3>
+<p><b>BERT</b> (for text) hides about 15% of the words in a sentence and trains the model to predict them: "The [MASK] barked at the mailman" → "dog". This simple pretext task powered a revolution in NLP.</p>
+<p><b>MAE</b> (Masked Autoencoders, He et al. 2021) brings the same idea to images: <b>hide patches, predict the missing pixels</b>.</p>
+<figure><div class="svgwrap">
+<svg viewBox="0 0 760 200" role="img" aria-label="MAE: image split into patches, 75 percent masked, encoder sees visible patches only, decoder reconstructs full image">
+  <g transform="translate(10,30)">
+    <rect width="30" height="30" class="f-m"/><rect x="30" width="30" height="30" class="f-m"/><rect x="60" width="30" height="30" class="bx-i"/><rect x="90" width="30" height="30" class="f-m"/>
+    <rect y="30" width="30" height="30" class="bx-i"/><rect x="30" y="30" width="30" height="30" class="f-m"/><rect x="60" y="30" width="30" height="30" class="f-m"/><rect x="90" y="30" width="30" height="30" class="f-m"/>
+    <rect y="60" width="30" height="30" class="f-m"/><rect x="30" y="60" width="30" height="30" class="f-m"/><rect x="60" y="60" width="30" height="30" class="f-m"/><rect x="90" y="60" width="30" height="30" class="bx-i"/>
+    <rect y="90" width="30" height="30" class="f-m"/><rect x="30" y="90" width="30" height="30" class="bx-i"/><rect x="60" y="90" width="30" height="30" class="f-m"/><rect x="90" y="90" width="30" height="30" class="f-m"/>
+    <text x="60" y="145" text-anchor="middle" class="t-m">grey = masked (75%)</text>
+  </g>
+  <path d="M140 90 H175" class="ln"/>
+  <g transform="translate(175,40)"><rect width="26" height="20" class="bx-i"/><rect y="26" width="26" height="20" class="bx-i"/><rect y="52" width="26" height="20" class="bx-i"/><rect y="78" width="26" height="20" class="bx-i"/></g>
+  <text x="188" y="160" text-anchor="middle" class="t-m">only 4 visible</text>
+  <path d="M205 90 H235" class="ln"/>
+  <rect x="235" y="40" width="110" height="100" rx="10" class="bx-i"/><text x="290" y="85" text-anchor="middle" class="t-b">Encoder</text><text x="290" y="103" text-anchor="middle" class="t-m">big ViT</text>
+  <path d="M345 90 H380" class="ln"/>
+  <g transform="translate(380,20)">
+    <rect width="22" height="12" class="f-p"/><rect y="16" width="22" height="12" class="f-m"/><rect y="32" width="22" height="12" class="f-m"/><rect y="48" width="22" height="12" class="f-p"/>
+    <rect y="64" width="22" height="12" class="f-m"/><rect y="80" width="22" height="12" class="f-p"/><rect y="96" width="22" height="12" class="f-m"/><rect y="112" width="22" height="12" class="f-p"/><rect y="128" width="22" height="12" class="f-m"/>
+  </g>
+  <text x="391" y="182" text-anchor="middle" class="t-m">encoded + mask tokens</text>
+  <path d="M410 90 H440" class="ln"/>
+  <rect x="440" y="55" width="90" height="70" rx="10" class="bx"/><text x="485" y="88" text-anchor="middle" class="t-b">Decoder</text><text x="485" y="106" text-anchor="middle" class="t-m">small</text>
+  <path d="M530 90 H560" class="ln"/>
+  <g transform="translate(560,30)">
+    <rect width="120" height="120" class="bx-p"/><path d="M30 0 V120 M60 0 V120 M90 0 V120 M0 30 H120 M0 60 H120 M0 90 H120" class="ln"/>
+    <text x="60" y="145" text-anchor="middle" class="t-p t-b">full image rebuilt</text>
+  </g>
+  <text x="720" y="85" text-anchor="middle" class="t-b">loss</text><text x="720" y="102" text-anchor="middle" class="t-m">MSE on</text><text x="720" y="117" text-anchor="middle" class="t-m">masked only</text>
+</svg></div></figure>
+<h4>What makes MAE work</h4>
+<ol>
+  <li><b>Hide a large fraction</b> of the input. Images are very redundant (a missing patch of sky is easy to guess from its neighbours), so MAE hides about <b>75%</b> of patches, far more than BERT's 15%. Fewer than 25% stay visible. The task is hard only if you hide a lot.</li>
+  <li><b>Reconstruct the missing content</b>: predict the pixel values of the masked patches. Loss is mean squared error, computed on the masked patches only.</li>
+  <li><b>Asymmetric encoder–decoder for efficiency</b>: the big encoder (a Vision Transformer) processes <b>only the visible 25%</b> of patches, so it's about 3–4× cheaper. A small, lightweight decoder receives the encoded visible patches plus placeholder "mask tokens" (with their positions) and rebuilds the full image.</li>
+  <li><b>Transfer</b>: after pre-training, throw away the decoder and fine-tune the encoder on downstream tasks.</li>
+</ol>
+<div class="box kid"><span class="lbl">Like you're 10</span>Cover three-quarters of a picture with sticky notes and ask a friend to draw what's under them. If you only covered one small spot, they'd just copy the colour next to it. Covering most of the picture forces them to understand "this is a flamingo standing in water" to fill it in.</div>
+<div class="box tip"><span class="lbl">Exam tip: NLP analogy</span>BERT masks <b>tokens</b> (words) and predicts them. MAE masks <b>patches</b> and predicts <b>pixels</b>. MAE is a modern descendant of the denoising autoencoder and context-encoder (inpainting) ideas from Part 2, now scaled up with transformers. Unlike contrastive methods, it needs no negatives and no augmentation pairs.</div>
+
+<!-- ============================ PART 7 ============================ -->
+<h2 class="part" id="p7"><small>Part 7</small>The family tree of methods</h2>
+<p>The lecture lists the important papers grouped by family. Here they are with a one-line explanation each, in time order within each family.</p>
+<div class="tablewrap"><table>
+<tr><th>Family</th><th>Method (year)</th><th>One-line idea</th></tr>
+<tr><td rowspan="6">Pretext tasks</td><td>Exemplar-CNN (2015)</td><td>Each image is its own class; classify distorted patches</td></tr>
+<tr><td>Context prediction (2015)</td><td>Predict where a patch sits relative to the centre (8-way)</td></tr>
+<tr><td>Jigsaw (2016)</td><td>Predict which of 100 shuffles was applied to 9 tiles</td></tr>
+<tr><td>Rotation / RotNet (2018)</td><td>Predict 0/90/180/270° (4-way)</td></tr>
+<tr><td>Context Encoders (2016)</td><td>Inpaint a cut-out region</td></tr>
+<tr><td>Split-Brain AE (2016)</td><td>Predict one set of channels (colour) from another (brightness)</td></tr>
+<tr><td rowspan="4">Contrastive</td><td>NPID (2018)</td><td>Instance discrimination with memory bank + NCE</td></tr>
+<tr><td>PIRL (2020)</td><td>Make a jigsaw-shuffled image's representation match the original's</td></tr>
+<tr><td>MoCo (2020)</td><td>Momentum key encoder + FIFO queue of negatives</td></tr>
+<tr><td>SimCLR (2020)</td><td>One encoder, huge batch, nonlinear projection head, strong augmentations</td></tr>
+<tr><td rowspan="3">Non-contrastive (distillation)</td><td>BYOL (2020)</td><td>Online predicts EMA target; MSE; no negatives</td></tr>
+<tr><td>SimSiam (2021)</td><td>Same network both sides + stop-gradient; negative cosine</td></tr>
+<tr><td>OBoW (2021)</td><td>Predict a "bag of visual words" (histogram of visual parts) of the image from a perturbed view; the vocabulary is built online by a teacher network</td></tr>
+<tr><td rowspan="2">Clustering</td><td>DeepCluster (2018)</td><td>Run k-means on features → use cluster IDs as pseudo-labels → train → repeat</td></tr>
+<tr><td>SwAV (2020)</td><td>Predict one view's cluster assignment from the other view</td></tr>
+<tr><td rowspan="3">Information maximisation</td><td>W-MSE (2021)</td><td>Whiten embeddings, then MSE between views</td></tr>
+<tr><td>Barlow Twins (2021)</td><td>Cross-correlation matrix of two views → identity matrix</td></tr>
+<tr><td>VICReg (2022)</td><td>Variance + Invariance + Covariance terms</td></tr>
+<tr><td>Masked modeling</td><td>MAE (2021)</td><td>Mask 75% of patches, reconstruct pixels</td></tr>
+<tr><td>Supervised + contrastive</td><td>SupCon (2020)</td><td>Same-class samples are all positives</td></tr>
+<tr><td>Fixing contrastive</td><td>False Negative Cancellation (2020)</td><td>Use a support set to spot and remove/attract false negatives</td></tr>
+</table></div>
+
+<!-- ============================ CHEAT SHEET ============================ -->
+<section id="cheat">
+<h2 class="part"><small>Revision</small>Cheat sheet</h2>
+<div class="cs">
+
+<div class="card"><h4>Core vocabulary</h4><ul>
+<li><b>SSL</b>: learn features from unlabelled data with self-made labels</li>
+<li><b>Pretext task</b>: auxiliary puzzle → pseudo-labels from the data itself</li>
+<li><b>Pre-training</b>: optimise the pretext objective → encoder weights</li>
+<li><b>Downstream task</b>: the real (labelled) task</li>
+<li><b>Transfer</b>: reuse encoder; freeze or fine-tune</li>
+<li><b>Representation / embedding</b>: the feature vector (e.g. AlexNet 4096-D)</li>
+<li><b>Linear probe</b>: frozen encoder + 1 linear layer = quality test</li>
+<li><b>Domain shift</b>: pre-train data ≠ target data → weaker transfer</li>
+</ul></div>
+
+<div class="card"><h4>Semi vs self-supervised</h4><ul>
+<li><b>Semi</b>: 1 stage. Loss = supervised (few labels) + unsupervised (lots unlabelled), together</li>
+<li><b>Self</b>: 2 stages. Stage 1 pre-train on unlabelled; stage 2 fine-tune on labelled</li>
+<li>Pipeline: pretext → pre-train → downstream → transfer</li>
+</ul></div>
+
+<div class="card"><h4>Pretext tasks (# classes)</h4><ul>
+<li><b>Exemplar-CNN '15</b>: which image did this patch come from? (N)</li>
+<li><b>Context '15</b>: patch position vs centre (8)</li>
+<li><b>Jigsaw '16</b>: which permutation? (100 of 9! = 362,880)</li>
+<li><b>RotNet '18</b>: 0/90/180/270° (4)</li>
+<li><b>Autoencoder</b>: compress → reconstruct, bottleneck</li>
+<li><b>Denoising AE '10</b>: noisy in, clean target</li>
+<li><b>Context encoder '16</b>: inpaint hole; <b>Split-brain</b>: cross-channel</li>
+<li>Patterns: spatial · transformation · reconstruction</li>
+</ul></div>
+
+<div class="card"><h4>RotNet numbers</h4><ul>
+<li>CIFAR-10, 20 labels: SSL ≈ 65% vs scratch ≈ 38%; scratch wins by 5,000</li>
+<li>VOC classif.: ImageNet-labels 79.9 · RotNet 72.97 · random 53.3</li>
+<li>Lesson: SSL ≫ none; supervised still best; gap narrows for free</li>
+</ul></div>
+
+<div class="card"><h4>Math</h4>
+<div class="formula">softmax  sᵢ = e^zᵢ / Σⱼ e^zⱼ
+CE       L = −log(p_correct)
+cosine   a·b / (‖a‖‖b‖)  ∈ [−1, 1]
+τ small → sharper softmax</div></div>
+
+<div class="card"><h4>InfoNCE</h4>
+<div class="formula">Lᵢ = −log  e^(sim(zᵢ,zᵢ⁺)/τ)
+          ───────────────────
+          Σₖ e^(sim(zᵢ,zₖ)/τ)</div>
+<ul><li>= softmax classification where the positive is the right class</li>
+<li>Perfect → loss = −log 1 = 0</li>
+<li>Maximises mutual info between views</li>
+<li>RAG: query/pos 0.8, negs 0.5, 0.3, τ 0.1 → P 0.946, L 0.055. Hard neg 0.75 → P 0.62, L 0.48 (≈9×). DPR uses in-batch negatives</li></ul></div>
+
+<div class="card"><h4>Contrastive basics</h4><ul>
+<li>Positive = 2 augmented views of same image; negatives = other images</li>
+<li>Pull positives, push negatives</li>
+<li>Augmentations define invariant (crop, colour) vs distinctive (identity)</li>
+<li>Root idea: <b>instance discrimination</b> (each image = own class)</li>
+</ul></div>
+
+<div class="card"><h4>NPID '18</h4><ul>
+<li>Insight: supervised nets already rank leopard ≈ jaguar</li>
+<li><b>Non-parametric softmax</b>: stored feature vᵢ replaces class weight wᵢ</li>
+<li>CNN → 128-D → L2-norm (unit sphere), τ</li>
+<li><b>Memory bank</b>: one vector per image</li>
+<li><b>NCE</b>: real entry vs k noise samples, no labels</li>
+<li>Weakness: stale vectors, random sampling</li>
+</ul></div>
+
+<div class="card"><h4>PIRL '20</h4><ul>
+<li>Representation should be <b>invariant</b> to the pretext transform, not predict it</li>
+<li>I and jigsaw Iᵗ → f(v_I), g(v_Iᵗ) → match memory bank m_I</li>
+<li>Borrowed from NPID: memory bank + NCE</li>
+<li>L = −log h(pos) − Σ log(1 − h(neg))</li>
+<li>63.6% vs Jigsaw 45.7%</li>
+</ul></div>
+
+<div class="card"><h4>MoCo '20</h4><ul>
+<li>Query encoder (backprop) + key encoder (momentum)</li>
+<li>θ_k ← m·θ_k + (1−m)·θ_q, m ≈ 0.999</li>
+<li>Negatives: <b>FIFO queue</b> (65,536 keys) → consistent keys</li>
+<li>Fixes NPID duplicates/never-sampled; moderate batch (256)</li>
+<li>R50 60.6% · R50w4× 68.6%; beats memory bank at every K</li>
+</ul></div>
+
+<div class="card"><h4>SimCLR '20</h4><ul>
+<li>Augment → encode (f) → project (g) → contrast</li>
+<li>N images → 2N views; 2N−2 negatives each (in-batch)</li>
+<li>Nonlinear projection head (Dense-ReLU-Dense); use <b>h</b> downstream, loss on <b>z</b></li>
+<li>Best aug: <b>crop + colour</b> (blocks colour-histogram shortcut)</li>
+<li>Huge batches (4–8k) → costly</li>
+<li>R50 69.3% · R50 4× 76.5% (= supervised R50)</li>
+</ul></div>
+
+<div class="card wide"><h4>SimCLR vs MoCo</h4>
+<div class="tablewrap" style="margin:4px 0 0"><table>
+<tr><th>Aspect</th><th>SimCLR</th><th>MoCo</th></tr>
+<tr><td>Negatives</td><td>in-batch</td><td>queue (dictionary)</td></tr>
+<tr><td>Encoders</td><td>one</td><td>query + momentum key</td></tr>
+<tr><td>Batch</td><td>very large</td><td>moderate</td></tr>
+<tr><td>State</td><td>none</td><td>queue + momentum update</td></tr>
+<tr><td>Use when</td><td>can afford big batches</td><td>many negatives, small batches</td></tr>
+</table></div></div>
+
+<div class="card"><h4>False negatives</h4><ul>
+<li>"Negative" from a different image but semantically similar</li>
+<li><b>FNC '20</b>: support set = many augments of anchor → similarity sum to each negative → high score = false negative → remove or make positive</li>
+<li><b>SupCon '20</b>: use class labels → all same-class = positives; average over |P(i)|</li>
+<li>SupCon ImageNet 78.7 &gt; CE 78.2 → contrastive can beat CE even with labels</li>
+</ul></div>
+
+<div class="card"><h4>Limits of contrastive</h4><ul>
+<li>Large batches / memory</li><li>Needs many negatives</li><li>Augmentation-sensitive</li><li>Hard to pick good negatives</li><li>False negatives</li><li>→ motivated BYOL / SimSiam</li>
+</ul></div>
+
+<div class="card"><h4>Collapse &amp; fixes</h4><ul>
+<li>Positives only → trivial solution: constant output (loss 0)</li>
+<li>Fixes: stop-gradient · EMA target · predictor (asymmetry) · normalisation/whitening · variance/covariance constraints</li>
+<li>3 ways overall: <b>contrastive</b> (negatives) · <b>asymmetry</b> (BYOL, SimSiam) · <b>redundancy reduction</b> (Barlow Twins, VICReg)</li>
+</ul></div>
+
+<div class="card"><h4>BYOL '20</h4><ul>
+<li>Online (enc → proj → <b>pred</b>) vs target (enc → proj), no negatives</li>
+<li>Only online gets backprop; target = EMA, stop-grad</li>
+<li>ξ ← τξ + (1−τ)θ; τ: 0.996 → 1 (cosine)</li>
+<li>Loss: MSE of L2-normalised outputs (= 2 − 2cos), symmetric: L + L̃</li>
+<li>R50 74.3% · R200 2× 79.6%</li>
+<li>Robust: batch 256 only −0.7; no colour aug 63.4 vs SimCLR 45.7</li>
+</ul></div>
+
+<div class="card"><h4>SimSiam '21</h4><ul>
+<li>Like BYOL, simpler: same weights both sides (copy), <b>no EMA</b></li>
+<li>Stop-gradient + predictor; stop-grad is essential</li>
+<li>Loss: ½D(p₁, sg z₂) + ½D(p₂, sg z₁), D = −cosine</li>
+<li>Batch 256; 68.1% @100 ep (best), 71.3 @800 (BYOL 74.3)</li>
+</ul></div>
+
+<div class="card"><h4>Others</h4><ul>
+<li><b>DINO</b>: student matches EMA teacher; centering + sharpening; great for ViTs</li>
+<li><b>SwAV</b>: predict other view's cluster code</li>
+<li><b>DeepCluster</b>: k-means pseudo-labels, iterate</li>
+<li><b>Barlow Twins</b>: cross-corr → identity</li>
+<li><b>VICReg</b>: variance + invariance + covariance</li>
+<li><b>W-MSE</b>: whitening + MSE · <b>OBoW</b>: bag of visual words</li>
+</ul></div>
+
+<div class="card"><h4>Masked modeling</h4><ul>
+<li><b>BERT</b>: mask ~15% tokens → predict words</li>
+<li><b>MAE</b>: mask ~75% patches → predict pixels (MSE on masked)</li>
+<li>Asymmetric: big ViT encoder sees visible patches only; small decoder adds mask tokens</li>
+<li>Drop decoder, fine-tune encoder</li>
+</ul></div>
+
+<div class="card wide"><h4>Likely exam traps</h4><ul>
+<li>τ means <b>temperature</b> in InfoNCE but <b>EMA rate</b> in BYOL's update formula.</li>
+<li>MoCo's key encoder and BYOL's target both use EMA; SimSiam has <b>no</b> EMA.</li>
+<li>Predictor: BYOL has it on the online side only; SimSiam has it in the shared network, used on each side in turn.</li>
+<li>SimCLR keeps <b>h</b> (before projection head) for downstream, not z.</li>
+<li>SupCon needs labels, so it is supervised, not self-supervised.</li>
+<li>Context prediction uses 2 patches / 8 classes; Jigsaw uses 9 patches / 100 classes.</li>
+<li>The "NPID uses NCE…" slides with the tree-image diagram are about PIRL.</li>
+<li>More negatives help contrastive methods; non-contrastive methods don't need them, so they handle small batches better.</li>
+</ul></div>
+
+</div>
+</section>
+</main>
+</div>
+
+<script>
+(function(){
+  var ids=['sp','s1','s2','tau'];
+  function g(id){return document.getElementById(id)}
+  function upd(){
+    var sp=+g('sp').value,s1=+g('s1').value,s2=+g('s2').value,t=+g('tau').value;
+    g('spo').textContent=sp.toFixed(2);g('s1o').textContent=s1.toFixed(2);g('s2o').textContent=s2.toFixed(2);g('tauo').textContent=t.toFixed(2);
+    var l=[sp/t,s1/t,s2/t],m=Math.max.apply(null,l),e=l.map(function(x){return Math.exp(x-m)}),s=e[0]+e[1]+e[2],p=e.map(function(x){return x/s});
+    [['bp','vp'],['b1','v1'],['b2','v2']].forEach(function(k,i){g(k[0]).style.width=(p[i]*100).toFixed(1)+'%';g(k[1]).textContent=p[i].toFixed(3)});
+    g('lv').textContent=(-Math.log(p[0])).toFixed(3);
+  }
+  ids.forEach(function(id){g(id).addEventListener('input',upd)});
+  upd();
+})();
+</script>
+
+</body></html>

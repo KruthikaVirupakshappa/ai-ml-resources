@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multimodal AI Study Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: patient tutor, clear and calm; a control-room study console
+   IDEA: a colour-coded wiring diagram: every model is built from the same four coloured parts
+   PICTURE: the master pipeline Image+Text → Vision Encoder → Bridge → LLM → Answer, reused in every topic
+   COLOUR and TYPE: steel ground, white panels, blue=vision, amber=text, red=bridge, ink=language model; Inter Tight + Inter
+   LAYOUT: sticky topic rail on wide screens, one topic at a time, prev/next, quiz and cheat sheet at the end */
+:root{color-scheme:light dark;
+--bg:light-dark(#e3e8ec,#16191c);--panel:light-dark(#ffffff,#1f2428);--panel2:light-dark(#f3f5f7,#262c31);
+--ink:light-dark(#111417,#eceff1);--mute:light-dark(#4d5761,#a7b0b8);--line:light-dark(#cdd4da,#363d44);
+--v:light-dark(#2563d6,#78a6ff);--vb:light-dark(#e3ecfd,#1c2a45);
+--t:light-dark(#b86b00,#ffb547);--tb:light-dark(#fdf0dc,#3a2c14);
+--b:light-dark(#d81f14,#ff6d60);--bb:light-dark(#fde4e2,#43201d);
+--l:light-dark(#15191c,#e9edf0);--lt:light-dark(#ffffff,#15191c);
+--g:light-dark(#5b6670,#9aa5ae);--gb:light-dark(#eceff2,#2b3137)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px;margin-top:1.4em}h4{font-size:17px}
+p{margin:.5em 0 .8em;max-width:72ch}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--l);color:var(--lt);padding:28px max(5vw,16px) 26px}
+.top h1{font-size:clamp(32px,5vw,52px);margin:0 0 8px;color:var(--lt)}
+.top p{color:color-mix(in srgb,var(--lt) 78%,transparent);margin:0 0 16px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.prog{margin-top:16px;display:flex;align-items:center;gap:12px;font-size:14px}
+.prog .bar{flex:1;max-width:360px;height:8px;border-radius:9px;background:color-mix(in srgb,var(--lt) 22%,transparent);overflow:hidden}
+.prog .bar b{display:block;height:100%;width:0;background:var(--b);transition:width .4s}
+</style>
+<header class="top">
+  <h1>Multimodal AI, from zero</h1>
+  <p>15 exam topics explained for a complete beginner, with diagrams, comparisons, a quiz and a 15-minute cheat sheet. Every diagram uses the same four colours:</p>
+  <div class="legend">
+    <span><i style="background:var(--v)"></i>Vision part (sees images)</span>
+    <span><i style="background:var(--t)"></i>Text part (reads words)</span>
+    <span><i style="background:var(--b)"></i>Bridge / alignment (connects the two)</span>
+    <span><i style="background:var(--lt);outline:2px solid var(--lt)"></i>Language model (writes the answer)</span>
+  </div>
+  <div class="prog"><span id="progTxt">0 of 15 topics studied</span><div class="bar"><b id="progBar"></b></div></div>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);max-width:1320px;margin:0 auto}
+.rail{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,12px);background:var(--panel);border-bottom:1px solid var(--line)}
+.rail a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:9px 12px;border-radius:9px;min-height:40px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.rail a:hover{background:var(--panel2)}.rail a.on{background:var(--l);color:var(--lt)}
+.rail a .rn{font:600 12px "Inter Tight";color:var(--mute);width:20px}.rail a.on .rn{color:inherit}
+.rail a.done::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--b);margin-left:auto}
+.rail .grp{flex:none;font:600 12px Inter;color:var(--mute);padding:12px 12px 4px;display:none}
+@media(min-width:900px){.wrap{grid-template-columns:270px minmax(0,1fr)}
+.rail{flex-direction:column;overflow:auto;position:sticky;top:0;height:100vh;border:0;border-right:1px solid var(--line);padding:14px 10px}
+.rail a{white-space:normal}.rail .grp{display:block}}
+main{padding:clamp(20px,3.5vw,48px) max(4vw,16px) 80px}
+.view{display:none}.view.on{display:block;animation:fade .35s ease}
+body.all .view{display:block;border-bottom:3px solid var(--line);padding-bottom:40px;margin-bottom:40px}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kicker{font:600 14px "Inter Tight";color:var(--b);margin-bottom:6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,26px);margin:16px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.grid2>.card{margin:0}
+.lbl{font:600 13px "Inter Tight";color:var(--mute);margin-bottom:4px;display:block}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:18px;background:var(--panel2);border-radius:12px;margin:12px 0}
+.flow.col{flex-direction:column;align-items:stretch;max-width:440px;margin-inline:auto}
+.flow.col .ar{transform:rotate(90deg);align-self:center}
+.n{padding:10px 14px;border-radius:10px;font:600 15px/1.25 "Inter Tight";border:2px solid var(--g);background:var(--gb);text-align:center}
+.n small{display:block;font:500 12px Inter;opacity:.8;margin-top:2px}
+.n.v{border-color:var(--v);background:var(--vb);color:var(--v)}
+.n.t{border-color:var(--t);background:var(--tb);color:var(--t)}
+.n.b{border-color:var(--b);background:var(--bb);color:var(--b)}
+.n.l{border-color:var(--l);background:var(--l);color:var(--lt)}
+.n.fz::after{content:" (frozen)";font:500 12px Inter;opacity:.85}
+.ar{color:var(--mute);font:600 20px Inter;flex:none}
+.below{font-size:15px;color:var(--mute);margin:-4px 0 10px}
+ol.steps{padding-left:0;list-style:none;counter-reset:s;margin:8px 0}
+ol.steps li{counter-increment:s;position:relative;padding:4px 0 10px 42px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:28px;height:28px;border-radius:50%;background:var(--l);color:var(--lt);font:600 14px/28px "Inter Tight";text-align:center}
+.terms{display:flex;flex-wrap:wrap;gap:8px}.terms span{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14.5px}
+.terms b{font-weight:600}
+.box{border-radius:12px;padding:14px 16px;margin:14px 0;border:1px solid}
+.box.an{background:var(--vb);border-color:var(--v)}.box.mi{background:var(--bb);border-color:var(--b)}.box.ex{background:var(--tb);border-color:var(--t)}
+.box>b:first-child{display:block;font-family:"Inter Tight";margin-bottom:2px}
+.sum{background:var(--l);color:var(--lt);border-radius:12px;padding:16px 18px;margin-top:18px}
+.sum b{font-family:"Inter Tight"}
+details.q{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--panel)}
+details.q summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:44px;list-style-position:outside;margin-left:18px}
+details.q div{padding:0 16px 14px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:"Inter Tight";background:var(--panel2)}
+td:first-child{font-weight:600}
+.nav2{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:28px}
+.btn{font:600 15px Inter;border:2px solid var(--l);background:var(--panel);color:var(--ink);border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
+.btn.pri{background:var(--l);color:var(--lt)}
+.btn:focus-visible,.rail a:focus-visible,summary:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.check{display:flex;align-items:center;gap:10px;margin-top:20px;font-weight:600;cursor:pointer;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--b)}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.formula{font:500 17px "Inter Tight";background:var(--panel2);border-radius:10px;padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+</style>
+
+<div class="wrap">
+<nav class="rail" id="rail">
+  <span class="grp">Start here</span>
+  <a href="#intro"><span class="rn">0</span>Big picture &amp; learning path</a>
+  <span class="grp">Foundations</span>
+  <a href="#vlm-mllm"><span class="rn">1</span>VLM vs MLLM</a>
+  <a href="#attention"><span class="rn">2</span>Self- vs cross-attention</a>
+  <a href="#vit"><span class="rn">3</span>Vision Transformer</a>
+  <span class="grp">Matching images and text</span>
+  <a href="#clip"><span class="rn">4</span>CLIP &amp; contrastive learning</a>
+  <a href="#embeddings"><span class="rn">5</span>Image-text embeddings</a>
+  <a href="#zero-shot"><span class="rn">6</span>Zero-shot classification</a>
+  <span class="grp">Talking about images</span>
+  <a href="#blip"><span class="rn">7</span>BLIP-1 vs BLIP-2</a>
+  <a href="#qformer"><span class="rn">8</span>Q-Former</a>
+  <a href="#objectives"><span class="rn">9</span>ITC, ITM, LM</a>
+  <a href="#flamingo"><span class="rn">10</span>Flamingo</a>
+  <span class="grp">Pointing and seeing</span>
+  <a href="#grounding"><span class="rn">11</span>Grounding &amp; Grounding DINO</a>
+  <a href="#dino"><span class="rn">12</span>DINO &amp; self-supervised</a>
+  <a href="#deepseek-vl"><span class="rn">13</span>DeepSeek-VL stages</a>
+  <span class="grp">Predicting meaning, not pixels</span>
+  <a href="#ijepa"><span class="rn">14</span>I-JEPA</a>
+  <a href="#lcm"><span class="rn">15</span>Large Concept Models</a>
+  <span class="grp">Revise</span>
+  <a href="#compare"><span class="rn">C</span>All comparison tables</a>
+  <a href="#exam"><span class="rn">E</span>Exam prep &amp; quiz</a>
+  <a href="#cheatsheet"><span class="rn">S</span>Cheat sheet</a>
+  <button class="btn" id="allBtn" style="margin:12px 6px 0;flex:none">Show all on one page</button>
+</nav>
+<main>
+
+<!-- ========== INTRO ========== -->
+<style>
+.path{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin:12px 0}
+.path a{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.path a:hover{border-color:var(--l)}
+.path b{font:600 13px "Inter Tight";color:var(--b);display:block}
+.path span{font-size:14.5px}
+.hero-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px;align-items:stretch;margin:16px 0}
+.hero-flow .n{display:flex;flex-direction:column;justify-content:center;min-height:96px;font-size:17px}
+</style>
+<section class="view on" id="v-intro">
+  <div class="kicker">Section 0 · Big picture</div>
+  <h2>What is multimodal AI?</h2>
+  <p><b>Multimodal AI</b> is AI that can take in, and connect, more than one <i>kind</i> of information at once, for example a photo <i>and</i> a question about it.</p>
+
+  <div class="hero-flow" aria-label="Master pipeline">
+    <div class="n v">Image + Text<small>"What colour is the car?"</small></div>
+    <div class="n v">Vision Encoder<small>turns pixels into numbers</small></div>
+    <div class="n b">Bridge / Alignment<small>translates image numbers into "word-like" numbers</small></div>
+    <div class="n l">Language Model<small>reads everything, writes</small></div>
+    <div class="n">Text Answer<small>"The car is red."</small></div>
+  </div>
+  <p class="below">The master pipeline. Read left to right (on a phone, top to bottom). Almost every model in this guide is a variation of these five boxes. Keep coming back to it.</p>
+
+  <div class="grid2">
+    <div class="card"><span class="lbl">What is a modality?</span>
+      <p>A <b>modality</b> is one type of data, a "channel" of information. Examples: <b>text</b>, <b>images</b>, <b>audio</b>, <b>video</b>. Humans are multimodal: you see a dog <i>and</i> hear it bark, and your brain links both to the word "dog".</p></div>
+    <div class="card"><span class="lbl">Why combine images and text?</span>
+      <p>Images hold things words miss (layout, colours, exact positions); text holds things images miss (names, questions, instructions). Together an AI can <b>describe photos</b>, <b>answer questions about a chart</b>, <b>match a picture to a caption</b>, or <b>find "the red car"</b> in a scene.</p></div>
+  </div>
+
+  <h3>Words you need before anything else</h3>
+  <div class="card">
+    <p><b>Neural network:</b> a big function with millions of adjustable numbers (<b>parameters</b> or <b>weights</b>). Training = nudging those numbers so the outputs become correct.</p>
+    <p><b>Encoder:</b> a network that turns raw input (pixels, words) into a list of numbers that captures its meaning. <b>Decoder:</b> a network that turns numbers back into output (usually words).</p>
+    <p><b>Token:</b> a small piece of input. For text, roughly a word or part of a word ("play" + "ing"). For images, a small square patch.</p>
+    <p><b>Vector / embedding:</b> a list of numbers, like [0.2, −1.3, 0.7, …]. Think of it as <b>coordinates on a meaning map</b>: things with similar meaning get nearby coordinates.</p>
+    <p><b>Transformer:</b> the most popular network design today. Its key trick is <b>attention</b>, letting every token look at the other tokens that matter to it (topic 2).</p>
+    <p><b>LLM (Large Language Model):</b> a huge Transformer trained on lots of text to predict the next token, which is how ChatGPT-style models write. <b>Frozen</b> means a part's weights are locked and not changed during training.</p>
+  </div>
+
+  <h3>LLM vs VLM vs MLLM at a glance</h3>
+  <table class="stack"><thead><tr><th>Model type</th><th>Takes in</th><th>Gives out</th><th>Example</th></tr></thead><tbody>
+    <tr><td>Traditional LLM</td><td>Text only</td><td>Text</td><td>GPT-3, LLaMA. Cannot see a photo at all.</td></tr>
+    <tr><td>VLM (Vision-Language Model)</td><td>Images + text</td><td>Scores, embeddings or text</td><td>CLIP (matches), BLIP (captions)</td></tr>
+    <tr><td>MLLM (Multimodal LLM)</td><td>Text + images (+ often audio, video)</td><td>Text (sometimes images/speech)</td><td>GPT-4o, Gemini, LLaVA, DeepSeek-VL</td></tr>
+  </tbody></table>
+  <p class="below">Full comparison in topic 1.</p>
+
+  <h3>Learning path: study in this order</h3>
+  <div class="path">
+    <a href="#attention"><b>Step 1 · Foundations</b><span>2 Attention → 3 ViT → 1 VLM vs MLLM</span></a>
+    <a href="#clip"><b>Step 2 · Matching</b><span>5 Embeddings → 4 CLIP → 6 Zero-shot</span></a>
+    <a href="#objectives"><b>Step 3 · Generating</b><span>9 ITC/ITM/LM → 7 BLIP → 8 Q-Former → 10 Flamingo</span></a>
+    <a href="#dino"><b>Step 4 · Seeing &amp; pointing</b><span>12 DINO → 11 Grounding DINO → 13 DeepSeek-VL</span></a>
+    <a href="#ijepa"><b>Step 5 · Beyond tokens</b><span>14 I-JEPA → 15 LCMs</span></a>
+    <a href="#exam"><b>Step 6 · Revise</b><span>Comparisons → Quiz → Cheat sheet</span></a>
+  </div>
+
+  <h3>A timeline of the models</h3>
+  <style>.tl{display:flex;gap:0;overflow-x:auto;padding:6px 0 4px}.tl div{flex:1 0 120px;border-top:4px solid var(--l);padding:10px 10px 0 0;position:relative;font-size:14px}.tl div::before{content:"";position:absolute;top:-9px;left:0;width:14px;height:14px;border-radius:50%;background:var(--b)}.tl b{font:700 17px "Inter Tight";display:block}</style>
+  <div class="tl">
+    <div><b>2017</b>Transformer</div><div><b>2020</b>ViT</div><div><b>2021</b>CLIP · DINO</div><div><b>2022</b>BLIP-1 · Flamingo · GLIP</div><div><b>2023</b>BLIP-2 · Grounding DINO · I-JEPA · DINOv2</div><div><b>2024</b>DeepSeek-VL · LCM</div><div><b>2025</b>DINOv3</div>
+  </div>
+</section>
+
+<!-- ========== 1 VLM vs MLLM ========== -->
+<section class="view" id="v-vlm-mllm">
+  <div class="kicker">Topic 1</div>
+  <h2>VLM vs MLLM</h2>
+  <div class="grid2">
+    <div class="card"><span class="lbl">Simple definition</span>
+      <p><b>VLM (Vision-Language Model):</b> any model that connects <b>images</b> and <b>language</b>. It may only <i>compare</i> them (CLIP gives a match score) or also <i>write</i> about them (BLIP writes captions).</p>
+      <p><b>MLLM (Multimodal Large Language Model):</b> a big <b>LLM at the centre</b> that has been given "extra senses". Images (and often audio or video) are converted into token-like vectors and fed in, and the LLM reasons and chats about them in text.</p></div>
+    <div class="card"><span class="lbl">Why the distinction is needed</span>
+      <p>Not every image-text model can hold a conversation. CLIP can tell you <i>"this photo matches 'a dog' with 92% score"</i> but cannot answer <i>"why is the dog sad?"</i>. An MLLM can, because it has an LLM brain that generates free text and follows instructions.</p></div>
+  </div>
+
+  <div class="grid2">
+    <div><span class="lbl">Typical VLM (dual encoder, e.g. CLIP)</span>
+      <div class="flow col"><div class="n v">Image → Image Encoder</div><div class="n t">Text → Text Encoder</div><div class="ar">→</div><div class="n b">Compare vectors</div><div class="ar">→</div><div class="n">Match score</div></div></div>
+    <div><span class="lbl">Typical MLLM (e.g. LLaVA, DeepSeek-VL)</span>
+      <div class="flow col"><div class="n v">Image → Vision Encoder</div><div class="ar">→</div><div class="n b">Projector / Adaptor</div><div class="ar">→</div><div class="n l">LLM (+ your text prompt)</div><div class="ar">→</div><div class="n">Free-text answer</div></div></div>
+  </div>
+  <p class="below">Left: two separate encoders whose outputs are compared. Right: the image is translated into the LLM's "language" and the LLM does all the thinking.</p>
+
+  <h3>How an MLLM works, step by step</h3>
+  <ol class="steps">
+    <li>A <b>vision encoder</b> (often a ViT from CLIP or SigLIP) turns the photo into a grid of feature vectors.</li>
+    <li>A <b>bridge</b> (a small MLP called a projector, or a Q-Former, or a Perceiver Resampler) converts those vectors into the same size and "style" as the LLM's word embeddings.</li>
+    <li>These visual tokens are placed in front of your text tokens, like extra "words".</li>
+    <li>The <b>LLM</b> reads the whole sequence and generates the answer one token at a time.</li>
+  </ol>
+
+  <h3>Comparison table</h3>
+  <table class="stack"><thead><tr><th>Aspect</th><th>VLM</th><th>MLLM</th></tr></thead><tbody>
+    <tr><td>Inputs</td><td>Image + text</td><td>Text + image, often audio, video, documents</td></tr>
+    <tr><td>Architecture</td><td>Dual encoders (CLIP), or encoder-decoder (BLIP); LLM optional</td><td>Modality encoders + bridge + large LLM backbone (always)</td></tr>
+    <tr><td>Outputs</td><td>Similarity scores, embeddings, labels, short captions</td><td>Free-form text: explanations, chat, reasoning; some also output images or speech</td></tr>
+    <tr><td>Capabilities</td><td>Retrieval, zero-shot classification, captioning, simple VQA</td><td>Instruction following, multi-turn dialogue, chart/document reading, multi-step reasoning</td></tr>
+    <tr><td>Examples</td><td>CLIP, ALIGN, BLIP-1, SigLIP</td><td>GPT-4o, Gemini, LLaVA, DeepSeek-VL, Qwen-VL</td></tr>
+    <tr><td>Size</td><td>Hundreds of millions of parameters</td><td>Billions of parameters (because of the LLM)</td></tr>
+  </tbody></table>
+
+  <div class="box ex"><b>Realistic example</b>You upload a bar chart of monthly sales and ask "Which month had the biggest drop?". A CLIP-style VLM can only say how well the image matches the words "bar chart". An MLLM reads the bars and answers "March, falling about 30% from February".</div>
+  <div class="box an"><b>Analogy</b>A VLM is like a <b>librarian who can match photos to captions</b> very fast. An MLLM is like a <b>knowledgeable friend</b> who looks at the photo and then talks with you about it.</div>
+  <div class="box mi"><b>Common mistake</b>The words overlap. Many papers call GPT-4V-style models "VLMs" too. A safe exam answer: <i>an MLLM is an LLM-centred model extended to several modalities; "VLM" is the broader family of any vision + language model, including non-generative ones like CLIP. Every MLLM that handles images is a VLM, but not every VLM is an MLLM.</i></div>
+
+  <h3>Important terms</h3>
+  <div class="terms"><span><b>Modality</b>: a data type</span><span><b>Backbone</b>: the main network</span><span><b>Projector</b>: small layer mapping image vectors to LLM size</span><span><b>Visual tokens</b>: image pieces fed to the LLM as if they were words</span><span><b>Instruction tuning</b>: training on question-answer examples</span></div>
+
+  <h3>Common exam questions</h3>
+  <details class="q"><summary>Define VLM and MLLM and give one example of each.</summary><div>VLM: a model jointly using images and language, such as CLIP. MLLM: an LLM extended to accept several modalities and respond in text, such as LLaVA or GPT-4o.</div></details>
+  <details class="q"><summary>Why can't CLIP answer open-ended questions?</summary><div>CLIP has no decoder or language model. It only outputs embeddings, which are compared to give a similarity score. It can choose among given texts, not write new ones.</div></details>
+  <details class="q"><summary>What are the three main parts of a typical MLLM?</summary><div>Vision encoder, bridge (projector / Q-Former / resampler), and LLM backbone.</div></details>
+  <div class="sum"><b>Summary.</b> VLM = any vision + language model (may only match). MLLM = LLM brain + extra senses, generates free text and follows instructions.</div>
+  <label class="check"><input type="checkbox" data-done="vlm-mllm"> I've studied this topic</label>
+</section>
+
+<!-- ========== 2 ATTENTION ========== -->
+<style>
+.att{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.toks{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tok{font:600 15px "Inter Tight";padding:9px 12px;border-radius:9px;border:2px solid var(--t);background:var(--panel);color:var(--ink);cursor:pointer;min-height:44px;position:relative}
+.tok.sel{background:var(--t);color:var(--lt)}
+.tok .w{position:absolute;left:0;bottom:0;height:5px;background:var(--b);border-radius:0 0 7px 7px;transition:width .3s}
+.regions{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:320px}
+.reg{min-height:74px;border-radius:9px;border:2px solid var(--v);background:var(--vb);color:var(--v);font:600 14px "Inter Tight";cursor:pointer;padding:8px}
+.reg.sel{background:var(--v);color:#fff}
+.mode{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.mode .btn.on{background:var(--l);color:var(--lt)}
+</style>
+<section class="view" id="v-attention">
+  <div class="kicker">Topic 2</div>
+  <h2>Self-attention vs cross-attention</h2>
+  <div class="card"><span class="lbl">Simple definition</span>
+    <p><b>Attention</b> is a way for each token to <b>look at the other tokens and decide which ones matter most to it</b>, then mix in information from them.</p>
+    <p><b>Self-attention:</b> tokens look at other tokens <b>from the same sequence</b> (words look at words, or image patches look at image patches).<br><b>Cross-attention:</b> tokens from one sequence look at tokens <b>from a different sequence</b>, for example image features looking at words.</p></div>
+
+  <h3>Why it's needed</h3>
+  <p>The meaning of a word depends on its neighbours. In "the <b>bank</b> of the river", "bank" should pay attention to "river", not to money. In multimodal AI, a picture region showing a car must connect with the word "car" in the sentence. Attention is the mechanism that makes those connections.</p>
+
+  <h3>Queries, keys and values, explained like a library</h3>
+  <div class="grid2">
+    <div class="card"><span class="lbl">Query (Q)</span><p>"What am I looking for?" Each token creates a question vector.</p></div>
+    <div class="card"><span class="lbl">Key (K)</span><p>"What do I contain?" Each token creates a label vector, like the title on a book spine.</p></div>
+    <div class="card"><span class="lbl">Value (V)</span><p>"Here is my actual content." What gets handed over if you are chosen, like the book's pages.</p></div>
+  </div>
+  <ol class="steps">
+    <li>Each token makes its Q, K and V by multiplying its embedding by three learned weight matrices.</li>
+    <li>Compare one token's <b>query</b> with every <b>key</b> using a dot product (multiply matching numbers and add up). Big result = good match.</li>
+    <li>Divide by √d (the square root of the vector length) so numbers don't get too large, then apply <b>softmax</b>, which turns scores into percentages that add up to 100%.</li>
+    <li>Take a weighted average of the <b>values</b> using those percentages. That mix is the token's new, context-aware representation.</li>
+  </ol>
+  <div class="formula">Attention(Q, K, V) = softmax( Q·Kᵀ / √d ) · V</div>
+  <p class="below"><b>Tiny example:</b> query "car" scores the keys "red" = 4, "the" = 1, "left" = 3. Softmax turns [4, 1, 3] into roughly [70%, 4%, 26%]. So "car" mostly absorbs information from "red", a bit from "left", almost nothing from "the".</p>
+
+  <h3>Try it: click a word or an image region</h3>
+  <div class="card">
+    <div class="mode"><button class="btn on" id="mSelf">Self-attention (words ↔ words)</button><button class="btn" id="mCross">Cross-attention (image ↔ words)</button></div>
+    <div class="att">
+      <div><span class="lbl">Sentence tokens (amber = text)</span><div class="toks" id="toks"></div></div>
+      <div id="regWrap" style="display:none"><span class="lbl">Image regions (blue = vision)</span><div class="regions" id="regs"></div></div>
+    </div>
+    <p id="attMsg" class="below" style="margin-top:10px">Click "car" to see which words it attends to. The red bar under each word shows the attention weight.</p>
+    <p class="below" style="font-size:13px">Weights are illustrative, chosen to show the idea.</p>
+  </div>
+
+  <h3>Visual comparison</h3>
+  <div class="grid2">
+    <div><span class="lbl">Self-attention: Q, K, V all from the same source</span>
+      <div class="flow col"><div class="n t">Text tokens</div><div class="ar">→</div><div class="n t">Q, K, V from text</div><div class="ar">→</div><div class="n t">Context-aware text</div></div></div>
+    <div><span class="lbl">Cross-attention: Q from one source, K and V from another</span>
+      <div class="flow col"><div class="n v">Image features → Q</div><div class="n t">Words → K, V</div><div class="ar">→</div><div class="n b">Image enriched with relevant words</div></div></div>
+  </div>
+  <p class="below">In cross-attention, <b>image features ask: "Which words in the sentence are relevant to this image region?"</b> The region showing a red car will give high weight to "red" and "car". It can also go the other way: words as queries, image patches as keys/values (this is what Flamingo and BLIP do).</p>
+
+  <table class="stack"><thead><tr><th>Aspect</th><th>Self-attention</th><th>Cross-attention</th></tr></thead><tbody>
+    <tr><td>Where Q comes from</td><td>Sequence A</td><td>Sequence A</td></tr>
+    <tr><td>Where K, V come from</td><td>The same sequence A</td><td>A different sequence B</td></tr>
+    <tr><td>Purpose</td><td>Understand context inside one modality</td><td>Fuse information between modalities</td></tr>
+    <tr><td>Example</td><td>"bank" attends to "river"; a patch of fur attends to other fur patches</td><td>Image region attends to "red car"; Q-Former queries attend to image features</td></tr>
+    <tr><td>Used in</td><td>Every Transformer (ViT, BERT, GPT)</td><td>BLIP, Q-Former, Flamingo, Grounding DINO, translation decoders</td></tr>
+  </tbody></table>
+  <div class="box an"><b>Analogy</b>Self-attention is a team meeting where colleagues listen to <b>each other</b>. Cross-attention is when the team <b>calls an outside expert</b>: the team asks the questions (Q), the expert supplies the answers (K, V).</div>
+  <div class="box mi"><b>Common mistake</b>"Cross-attention means Q, K and V come from two modalities each." No: <b>Q from one side; K and V together from the other side</b>. Also, <b>multi-head</b> attention just runs several attentions in parallel, each free to focus on a different kind of relationship (colour, position, grammar).</div>
+  <div class="terms"><span><b>Query / Key / Value</b></span><span><b>Dot product</b>: similarity score</span><span><b>Softmax</b>: scores → percentages</span><span><b>Multi-head</b>: several attentions in parallel</span><span><b>Causal mask</b>: a token may only look at earlier tokens (used when generating text)</span></div>
+  <h3>Common exam questions</h3>
+  <details class="q"><summary>Explain Q, K, V in your own words.</summary><div>Query = what a token is looking for; Key = what each token offers as a label; Value = the content passed along. Q·K decides how much of each V to take.</div></details>
+  <details class="q"><summary>What is the difference between self- and cross-attention?</summary><div>Self: Q, K, V from the same sequence. Cross: Q from one sequence, K and V from another, which lets one modality pull information from the other.</div></details>
+  <details class="q"><summary>Why divide by √d?</summary><div>Dot products of long vectors become large; large numbers make softmax put ~100% on one item and slow learning. Scaling keeps values in a healthy range.</div></details>
+  <div class="sum"><b>Summary.</b> Attention = weighted look-up. Self = within one source. Cross = one source asks, another answers. Cross-attention is the glue of multimodal models.</div>
+  <label class="check"><input type="checkbox" data-done="attention"> I've studied this topic</label>
+</section>
+
+<!-- ========== 3 ViT ========== -->
+<style>
+.vitfig{display:grid;grid-template-columns:auto auto 1fr;gap:14px;align-items:center;background:var(--panel2);border-radius:12px;padding:16px;margin:12px 0}
+.img4{display:grid;grid-template-columns:repeat(4,34px);grid-template-rows:repeat(4,34px);gap:3px}
+.img4 i{border-radius:4px;display:block}
+.seq{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.seq i{width:22px;height:30px;border-radius:4px;display:block;position:relative}
+.seq i.cls{background:var(--b)!important;width:30px}
+@media(max-width:600px){.vitfig{grid-template-columns:1fr}}
+</style>
+<section class="view" id="v-vit">
+  <div class="kicker">Topic 3</div>
+  <h2>Vision Transformer (ViT)</h2>
+  <div class="card"><span class="lbl">Simple definition</span><p>A <b>Vision Transformer</b> treats an image like a sentence: it cuts the image into small square <b>patches</b>, treats each patch as a "word" (token), and runs a standard Transformer over them. Introduced by Google in 2020 ("An Image is Worth 16×16 Words").</p></div>
+  <h3>Why it's needed</h3>
+  <p>Transformers were amazing for text. Researchers wanted the same architecture for images so one design could handle both, scale well with data, and let image tokens later be mixed with word tokens. ViT is now the vision encoder inside CLIP, BLIP-2, DINO, DeepSeek-VL and most MLLMs.</p>
+
+  <div class="vitfig" aria-label="ViT patch diagram">
+    <div><span class="lbl">1. Image cut into 16 patches</span><div class="img4" id="img4"></div></div>
+    <div class="ar">→</div>
+    <div><span class="lbl">2–3. Flattened into a token sequence, [CLS] in red, + position numbers</span><div class="seq" id="seq"></div></div>
+  </div>
+  <div class="flow"><div class="n v">Image</div><span class="ar">→</span><div class="n v">Image patches</div><span class="ar">→</span><div class="n v">Patch embeddings</div><span class="ar">→</span><div class="n v">+ Positional embeddings</div><span class="ar">→</span><div class="n v">Transformer encoder</div><span class="ar">→</span><div class="n">Output (class / features)</div></div>
+  <p class="below">Each box is one step below. Real ViTs use more patches: a 224×224 image with 16×16 patches gives 14 × 14 = <b>196 patches</b>.</p>
+
+  <h3>How it works, step by step</h3>
+  <ol class="steps">
+    <li><b>Split into patches.</b> A 224×224-pixel image is cut into 16×16-pixel squares → 196 patches, like cutting a photo into stamps.</li>
+    <li><b>Patch embeddings.</b> Each patch has 16×16×3 = 768 numbers (pixels × red/green/blue). A learned linear layer turns it into one vector (e.g. 768 numbers) that the Transformer understands. Now each patch is a "token".</li>
+    <li><b>Add a [CLS] token.</b> An extra learned token is put at the front. It has no picture of its own; its job is to collect a summary of the whole image.</li>
+    <li><b>Positional embeddings.</b> Transformers see tokens as an unordered bag. So we add a learned "position vector" to each patch (patch 1 = top-left, patch 196 = bottom-right) so the model knows where each patch was.</li>
+    <li><b>Transformer encoder.</b> Layers of <b>self-attention</b> (every patch looks at every other patch) plus small feed-forward networks. A patch of a dog's ear can now "see" the dog's nose on the other side of the image.</li>
+    <li><b>Classification output.</b> The final [CLS] vector goes into a small classifier head that outputs probabilities: "dog 91%, cat 6%…". For CLIP or MLLMs we instead keep all patch vectors as image features.</li>
+  </ol>
+  <div class="box ex"><b>Realistic example</b>A photo of a golden retriever on grass. Patches with fur attend strongly to other fur patches and to the face patches; grass patches attend to grass. The [CLS] token gathers "dog-like" evidence and the head says "golden retriever".</div>
+  <div class="box an"><b>Analogy</b>A jigsaw puzzle where every piece is numbered with its position and all pieces can talk to each other at once to agree on what the full picture is.</div>
+
+  <h3>ViT vs CNN</h3>
+  <p>A <b>CNN (Convolutional Neural Network)</b>, the older standard, slides small filters (e.g. 3×3 pixels) across the image, so it first sees edges, then shapes, then objects, building up from small local areas.</p>
+  <table class="stack"><thead><tr><th>Aspect</th><th>CNN</th><th>ViT</th></tr></thead><tbody>
+    <tr><td>Basic operation</td><td>Sliding filters (convolution)</td><td>Self-attention over patches</td></tr>
+    <tr><td>What it sees first</td><td>Local neighbourhood only; global view builds up over many layers</td><td>Every patch can see every other patch from layer 1</td></tr>
+    <tr><td>Built-in assumptions ("inductive bias")</td><td>Strong: nearby pixels matter, objects look the same anywhere</td><td>Weak: must learn spatial rules from data</td></tr>
+    <tr><td>Data needed</td><td>Works well on smaller datasets</td><td>Needs huge datasets (or self-supervised pre-training) to beat CNNs</td></tr>
+    <tr><td>Scaling</td><td>Gains flatten at large size</td><td>Keeps improving with more data and compute</td></tr>
+    <tr><td>Multimodal fit</td><td>Output is a feature map; needs conversion</td><td>Output is already tokens, easy to mix with words</td></tr>
+    <tr><td>Examples</td><td>ResNet, VGG, EfficientNet</td><td>ViT-B/16, ViT-L/14, DeiT</td></tr>
+  </tbody></table>
+  <div class="box mi"><b>Common mistakes</b>(1) "ViT has no position information." Wrong: positional embeddings provide it. (2) "ViT is always better than CNNs." Only with lots of data; on small datasets CNNs often win. (3) In "ViT-L/14", the <b>/14</b> means 14×14-pixel patches, and L = Large size.</div>
+  <div class="terms"><span><b>Patch</b>: small square of the image</span><span><b>Patch embedding</b>: patch → vector</span><span><b>[CLS] token</b>: summary token</span><span><b>Positional embedding</b>: "where" information</span><span><b>Inductive bias</b>: built-in assumptions</span></div>
+  <h3>Common exam questions</h3>
+  <details class="q"><summary>How many patches does a 224×224 image with 16×16 patches produce?</summary><div>224 ÷ 16 = 14 per side, so 14 × 14 = 196 patches (plus 1 [CLS] token = 197 tokens).</div></details>
+  <details class="q"><summary>Why does ViT need positional embeddings?</summary><div>Self-attention is order-blind. Without positions, a shuffled image would look identical to the model.</div></details>
+  <details class="q"><summary>Compare ViT with CNNs in two points.</summary><div>Global attention from the first layer vs local filters; weak vs strong inductive bias, so ViT needs more data but scales better.</div></details>
+  <div class="sum"><b>Summary.</b> ViT = image → patches → vectors + positions → Transformer → [CLS] for class. It's the "eyes" of nearly every modern multimodal model.</div>
+  <label class="check"><input type="checkbox" data-done="vit"> I've studied this topic</label>
+</section>
+
+<!-- ========== 4 CLIP ========== -->
+<style>
+.mx{display:grid;grid-template-columns:110px repeat(4,minmax(0,1fr));gap:4px;font-size:13.5px;max-width:620px}
+.mx div{padding:8px 4px;border-radius:6px;text-align:center;display:flex;align-items:center;justify-content:center;min-height:44px}
+.mx .h{font-weight:600;background:var(--panel2)}
+.mx .hv{color:var(--v);border:2px solid var(--v)}.mx .ht{color:var(--t);border:2px solid var(--t)}
+.mx .c{background:var(--gb);color:var(--mute)}
+.mx .c.d{background:var(--b);color:#fff;font-weight:700}
+</style>
+<section class="view" id="v-clip">
+  <div class="kicker">Topic 4</div>
+  <h2>CLIP and contrastive learning</h2>
+  <div class="card"><span class="lbl">Simple definition</span><p><b>CLIP</b> (Contrastive Language–Image Pre-training, OpenAI, 2021) learns to put an image and its matching caption at <b>the same spot on a shared meaning map</b>. It uses two encoders, one for images and one for text, trained on about <b>400 million image-caption pairs</b> from the internet so that matching pairs come out similar and mismatched pairs come out different.</p></div>
+  <h3>Why it's needed</h3>
+  <p>Before CLIP, image classifiers learned a fixed list of labels (e.g. the 1,000 ImageNet classes) from hand-labelled data, which is expensive and inflexible. CLIP learns from free, natural captions on the web, so it understands any concept that can be described in words, and can classify new categories without retraining (topic 6).</p>
+
+  <div class="flow col" style="max-width:560px">
+    <div class="n v">Image → Image Encoder (ViT or ResNet) → Image Embedding</div>
+    <div class="n t">Text → Text Encoder (Transformer) → Text Embedding</div>
+    <div class="ar">→</div>
+    <div class="n b">Shared embedding space<small>matching pairs pulled close · mismatched pairs pushed far apart</small></div>
+  </div>
+  <p class="below">Two separate towers ("dual encoder"). They never look at each other's input; they only meet at the end, where their vectors are compared.</p>
+
+  <h3>The parts</h3>
+  <div class="grid2">
+    <div class="card"><span class="lbl">Image encoder</span><p>A ViT (or ResNet CNN) turns the photo into one vector. A small linear "projection" layer resizes it to the shared size (e.g. 512 numbers).</p></div>
+    <div class="card"><span class="lbl">Text encoder</span><p>A Transformer reads the caption and outputs one vector, also projected to 512 numbers.</p></div>
+    <div class="card"><span class="lbl">Shared embedding space</span><p>A common "meaning map" where both kinds of vector live. Similar meaning ⇒ nearby, whether it's a photo or a sentence.</p></div>
+    <div class="card"><span class="lbl">Cosine similarity</span><p>Measures the <b>angle</b> between two vectors: 1 = same direction (perfect match), 0 = unrelated, −1 = opposite. Vectors are normalised to length 1 first, so only direction matters.</p></div>
+  </div>
+  <div class="formula">cos(a, b) = (a · b) / (|a| × |b|)</div>
+  <p class="below"><b>Example:</b> a = [1, 2], b = [2, 4]. a·b = 1×2 + 2×4 = 10. |a| = √5 ≈ 2.24, |b| = √20 ≈ 4.47. cos = 10 ÷ 10 = <b>1.0</b>: same direction, perfect match. For c = [2, −1]: a·c = 2 − 2 = 0, so cos = 0, unrelated.</p>
+
+  <h3>Contrastive learning, step by step</h3>
+  <ol class="steps">
+    <li>Take a <b>batch</b> of N image-caption pairs (CLIP used N = 32,768!). Say N = 4: dog photo + "a dog", cat photo + "a cat", car photo + "a red car", pizza photo + "a pizza".</li>
+    <li>Encode all 4 images and all 4 captions → 4 image vectors and 4 text vectors.</li>
+    <li>Compute the cosine similarity of <b>every image with every caption</b>: a 4×4 grid (below).</li>
+    <li>The <b>diagonal</b> (dog↔"a dog", etc.) are the <b>positive pairs</b>: these should be high. All other cells are <b>negative pairs</b>: these should be low. With N pairs you get N positives and N² − N negatives for free.</li>
+    <li>The loss pushes diagonal scores up and the rest down. Repeat over billions of examples.</li>
+  </ol>
+  <div class="card"><span class="lbl">Similarity matrix for one batch (red = positive pairs on the diagonal)</span>
+    <div class="mx" id="mx"></div>
+    <p class="below" style="margin-top:8px">Each row is like a 4-way multiple-choice question: "which caption belongs to this image?" Values are illustrative.</p></div>
+
+  <h3>The loss: InfoNCE (multi-class N-pair loss)</h3>
+  <p>For each image, treat the N captions as N answer options and apply ordinary <b>cross-entropy</b> (the standard classification loss), where the correct "class" is its own caption. Then do the same in the other direction (each caption picks its image) and average. This is called a <b>symmetric</b> InfoNCE loss.</p>
+  <div class="formula">Loss for image i = − log [ exp(sim(i, i) / τ) ÷ Σⱼ exp(sim(i, j) / τ) ]</div>
+  <ul>
+    <li><b>sim(i, j)</b>: cosine similarity between image i and caption j.</li>
+    <li><b>exp</b>: the exponential function; it makes all scores positive and exaggerates differences.</li>
+    <li><b>Σⱼ</b>: "add up over all captions j in the batch".</li>
+    <li><b>The fraction</b>: softmax, the probability the model gives to the correct caption.</li>
+    <li><b>− log</b>: if that probability is 1 the loss is 0; if it is 0.01 the loss is about 4.6. Low probability = big penalty.</li>
+    <li><b>τ (tau), temperature</b>: a learned number that sharpens (small τ) or softens (large τ) the probabilities.</li>
+  </ul>
+  <p class="below"><b>Worked example:</b> image "dog" has similarities [0.9, 0.2, 0.1, 0.0] with the 4 captions, and τ = 0.1. Dividing gives [9, 2, 1, 0]; exp gives ≈ [8103, 7.4, 2.7, 1]. Probability of correct caption = 8103 ÷ 8114 ≈ 0.999, so loss ≈ 0.001. Training is working.</p>
+
+  <h3>What CLIP can do</h3>
+  <div class="grid2">
+    <div class="card"><span class="lbl">Zero-shot classification</span><p>Write each label as "a photo of a {label}", pick the label whose text vector is closest to the image vector. Details in topic 6.</p></div>
+    <div class="card"><span class="lbl">Image-text retrieval</span><p><b>Text → image:</b> type "a red car at night", compare with millions of stored image vectors, return the closest. <b>Image → text:</b> find the best caption for a photo. Very fast, because vectors can be pre-computed.</p></div>
+  </div>
+  <h3>CLIP limitations</h3>
+  <ul>
+    <li><b>Cannot generate text</b>: only scores the options you give it.</li>
+    <li><b>Weak at counting and spatial relations</b>: "two dogs left of a cat" vs "a cat left of two dogs" often score the same; it acts like a "bag of words".</li>
+    <li><b>Fine-grained detail</b>: struggles with exact car models, small text, medical images.</li>
+    <li><b>Prompt sensitivity</b>: "a photo of a dog" vs "dog" can change accuracy.</li>
+    <li><b>Typographic attacks</b>: an apple with a paper label saying "iPod" may be classified as an iPod.</li>
+    <li><b>Bias</b> from internet data, and needs <b>very large batches</b> and compute to train.</li>
+  </ul>
+  <div class="box an"><b>Analogy</b>A speed-dating event: each round, every photo must find its own caption among strangers. Correct couples are rewarded for standing closer; wrong couples are pushed apart. After millions of rounds everyone knows where they belong on the map.</div>
+  <div class="box mi"><b>Common mistake</b>"CLIP is trained on labelled classes." No: it learns from <b>natural-language captions</b>; there is no fixed class list. Also: the image and text encoders do <b>not</b> use cross-attention; they only meet via the similarity score.</div>
+  <div class="terms"><span><b>Dual encoder</b></span><span><b>Shared embedding space</b></span><span><b>Positive pair</b>: matching image + text</span><span><b>Negative pair</b>: non-matching</span><span><b>Cosine similarity</b></span><span><b>InfoNCE</b></span><span><b>Temperature τ</b></span><span><b>Retrieval</b></span></div>
+  <h3>Common exam questions</h3>
+  <details class="q"><summary>Describe CLIP's training objective.</summary><div>Contrastive: in a batch of N pairs, maximise cosine similarity of the N correct pairs and minimise it for the N² − N incorrect pairs, using a symmetric cross-entropy (InfoNCE) loss over image→text and text→image.</div></details>
+  <details class="q"><summary>Where do negative examples come from in CLIP?</summary><div>From the other pairs in the same batch: every other caption is a negative for a given image. That's why large batches help.</div></details>
+  <details class="q"><summary>Name three limitations of CLIP.</summary><div>No text generation; poor counting/spatial reasoning; prompt sensitivity; typographic attacks; fine-grained weaknesses; data bias.</div></details>
+  <div class="sum"><b>Summary.</b> CLIP = image tower + text tower → shared map. Trained contrastively: pull true pairs together, push the rest apart. Gives zero-shot classification and retrieval, but cannot write.</div>
+  <label class="check"><input type="checkbox" data-done="clip"> I've studied this topic</label>
+</section>
+
+<!-- ========== 5 EMBEDDINGS ========== -->
+<section class="view" id="v-embeddings">
+  <div class="kicker">Topic 5</div>
+  <h2>Image-text embeddings</h2>
+  <div class="card"><span class="lbl">Simple definition</span><p>An <b>embedding</b> is a list of numbers (a vector) that represents the <b>meaning</b> of something. An <b>image-text embedding</b> space is one map where both pictures and sentences get coordinates, so a photo of a dog and the sentence "a dog playing" end up as neighbours.</p></div>
+  <h3>Why it's needed</h3>
+  <p>Computers can't compare a picture with a sentence directly: one is pixels, the other letters. Once both become vectors in the same space, comparing them is just measuring distance or angle. This powers search ("find photos of a red car"), zero-shot classification and recommendation.</p>
+
+  <div class="card"><span class="lbl">The meaning map (2-D toy version; real ones have 512+ dimensions)</span>
+    <div class="mode"><button class="btn" id="eBefore">Before training</button><button class="btn on" id="eAfter">After training</button></div>
+    <div class="fig" style="min-height:330px"><svg id="emb" role="img" aria-label="Embedding map"></svg></div>
+    <p class="below">Circles = image embeddings (blue), squares = text embeddings (amber). Lines join each image to its own caption. Before training, the points are scattered randomly; after training, each photo sits right next to its caption, and related ideas (dog, puppy) are close while unrelated ones (car, pizza) are far away.</p>
+  </div>
+
+  <h3>How it works, step by step</h3>
+  <ol class="steps">
+    <li>The photo of a dog goes through the image encoder → vector such as [0.81, 0.12, −0.40, …].</li>
+    <li>The caption "a dog playing in the park" goes through the text encoder → [0.79, 0.15, −0.38, …].</li>
+    <li>Both vectors are scaled to length 1 (normalised).</li>
+    <li>Cosine similarity ≈ 0.98, so they are neighbours. "a plate of pizza" might score 0.05: far away.</li>
+  </ol>
+  <div class="box ex"><b>Realistic example</b>Phone photo search: you type "beach sunset". The app turns your words into a vector once, compares it with the stored vectors of all your photos, and shows the closest. No one ever labelled your photos.</div>
+  <div class="box an"><b>Analogy</b><b>Embeddings are coordinates on a meaning map.</b> Like a city map where all the Italian restaurants cluster in one neighbourhood: here, everything "dog-like" (photos, words "dog", "puppy") lives in one neighbourhood, cars in another.</div>
+  <div class="box mi"><b>Common mistakes</b>(1) The individual numbers have no human meaning ("dimension 3 = fur" is usually false); only <b>relative positions</b> matter. (2) Image and text vectors are only comparable if the model was <b>trained to share a space</b> (like CLIP); vectors from two unrelated models can't be compared.</div>
+  <div class="terms"><span><b>Vector</b>: list of numbers</span><span><b>Dimension</b>: how many numbers</span><span><b>Normalise</b>: scale to length 1</span><span><b>Joint / shared space</b></span><span><b>Nearest neighbour search</b></span></div>
+  <h3>Common exam questions</h3>
+  <details class="q"><summary>What is an embedding and why is a shared space useful?</summary><div>A vector capturing meaning. A shared space makes images and texts directly comparable with cosine similarity, enabling retrieval and zero-shot classification.</div></details>
+  <details class="q"><summary>How does a model learn to put matching pairs close together?</summary><div>Contrastive training (CLIP/ITC): reward high similarity for matching pairs, penalise high similarity for mismatched pairs.</div></details>
+  <div class="sum"><b>Summary.</b> Embedding = meaning coordinates. Shared image-text space = photo and caption become neighbours. Similarity = closeness on the map.</div>
+  <label class="check"><input type="checkbox" data-done="embeddings"> I've studied this topic</label>
+</section>
+
+<!-- ========== 6 ZERO-SHOT ========== -->
+<style>
+.zs{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:600px){.zs{grid-template-columns:1fr}}
+.pick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.zimg{aspect-ratio:1;border-radius:12px;background:var(--vb);border:2px solid var(--v);display:flex;align-items:center;justify-content:center}
+.zimg svg{width:80%;height:80%}
+.brow{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 62px;gap:10px;align-items:center;margin:8px 0;font-size:14.5px}
+.brow .tr{height:22px;background:var(--panel2);border-radius:6px;overflow:hidden}
+.brow .tr b{display:block;height:100%;background:var(--t);transition:width .4s}
+.brow.win .tr b{background:var(--b)}.brow.win{font-weight:700}
+.brow span:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;max-width:320px;accent-color:var(--b);min-height:44px}
+</style>
+<section class="view" id="v-zero-shot">
+  <div class="kicker">Topic 6</div>
+  <h2>Zero-shot image classification</h2>
+  <div class="card"><span class="lbl">Simple definition</span><p><b>Zero-shot</b> means the model classifies images into categories it was <b>never specifically trained on</b>, with <b>zero</b> labelled examples of those categories. CLIP does this by turning each candidate label into a sentence and picking the sentence most similar to the image.</p></div>
+  <h3>Why it's needed</h3>
+  <p>Training a new classifier for every new task needs thousands of labelled images. With zero-shot, you just <b>type the class names</b>. New categories ("electric scooter") can be added instantly.</p>
+
+  <div class="card"><span class="lbl">Try it: pick an image, watch CLIP choose a label</span>
+    <div class="zs">
+      <div><div class="pick" id="zpick"></div><div class="zimg" id="zimg"></div></div>
+      <div>
+        <div id="zbars"></div>
+        <label class="lbl" for="temp" style="margin-top:12px">Temperature τ: <span id="tval">0.05</span> (smaller = more confident)</label>
+        <input type="range" id="temp" min="0.01" max="0.5" step="0.01" value="0.05">
+        <p class="below">Bar length = probability after softmax. Raw cosine similarities are shown in each label. Numbers are illustrative.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>How it works, step by step</h3>
+  <ol class="steps">
+    <li><b>Write candidate labels as sentences</b> (a "prompt template"): "A photo of a dog", "A photo of a cat", "A photo of a car". Sentences work better than single words because CLIP was trained on captions.</li>
+    <li><b>Encode each sentence</b> with the text encoder → 3 text vectors. (Done once and reused.)</li>
+    <li><b>Encode the image</b> with the image encoder → 1 image vector.</li>
+    <li><b>Compute cosine similarity</b> between the image vector and each text vector, e.g. dog 0.31, cat 0.24, car 0.12.</li>
+    <li><b>Softmax</b> (divide by τ first) turns them into probabilities: dog ≈ 79%, cat ≈ 19%, car ≈ 2%.</li>
+    <li><b>Pick the highest</b>: "A photo of a dog". No dog-specific training ever happened.</li>
+  </ol>
+  <div class="flow"><div class="n v">Image → Image vector</div><span class="ar">+</span><div class="n t">3 label sentences → 3 text vectors</div><span class="ar">→</span><div class="n b">Cosine similarity ×3</div><span class="ar">→</span><div class="n">Softmax → highest wins</div></div>
+  <p class="below">Notice: the text vectors play the role of a classifier's weights, but they are created from words on the fly.</p>
+  <div class="box ex"><b>Realistic example</b>A wildlife camera company wants to sort photos into "fox", "deer", "badger", "empty". Instead of labelling 10,000 images, they write 4 prompts and use CLIP immediately.</div>
+  <div class="box an"><b>Analogy</b>A multiple-choice test where you've never studied that exact subject, but you understand language and pictures well enough to pick the option that fits best.</div>
+  <div class="box mi"><b>Common mistakes</b>(1) Zero-shot does <b>not</b> mean "no training at all": CLIP had huge pre-training; it means no training <b>on these specific labels</b>. (2) It can only choose among the labels <b>you provide</b>; if "horse" isn't in the list, a horse photo gets the closest wrong label. (3) <b>Prompt engineering</b> matters: averaging several templates ("a photo of a…", "a drawing of a…") is called <b>prompt ensembling</b> and improves accuracy.</div>
+  <div class="terms"><span><b>Zero-shot</b>: no examples of the target classes</span><span><b>Few-shot</b>: a handful of examples</span><span><b>Prompt template</b></span><span><b>Prompt ensembling</b></span><span><b>Softmax</b></span></div>
+  <h3>Common exam questions</h3>
+  <details class="q"><summary>Explain how CLIP performs zero-shot classification.</summary><div>Convert each class name into a prompt, encode prompts and the image, compute cosine similarity, apply softmax, choose the most similar prompt.</div></details>
+  <details class="q"><summary>Why use "a photo of a {label}" rather than just the label?</summary><div>CLIP was trained on full captions; a sentence matches that distribution and removes ambiguity (e.g. "crane" bird vs machine), which raises accuracy.</div></details>
+  <div class="sum"><b>Summary.</b> Labels → sentences → vectors; image → vector; highest cosine similarity wins. Works for any label you can write.</div>
+  <label class="check"><input type="checkbox" data-done="zero-shot"> I've studied this topic</label>
+</section>
+
+<!-- ========== 7 BLIP ========== -->
+<section class="view" id="v-blip">
+  <div class="kicker">Topic 7</div>
+  <h2>BLIP-1 vs BLIP-2</h2>
+  <div class="card"><span class="lbl">Simple definition</span>
+    <p><b>BLIP</b> (Bootstrapping Language-Image Pre-training, Salesforce, 2022) is a VLM that can both <b>understand</b> (match images and text) and <b>generate</b> (write captions). <b>BLIP-2</b> (2023) does the same far more cheaply by keeping a big image encoder and a big LLM <b>frozen</b> and training only a small connector, the <b>Q-Former</b>.</p></div>
+  <h3>Why they were needed</h3>
+  <p>CLIP can match but not write. Earlier generative models could write but matched poorly. BLIP-1 combined both in one model and also cleaned up noisy web captions. But training huge models end-to-end is very expensive, so BLIP-2 asked: <i>can we reuse already-trained vision and language models and only teach a small bridge between them?</i></p>
+
+  <h3>BLIP-1: the "MED" model (Multimodal mixture of Encoder-Decoder)</h3>
+  <div class="flow col" style="max-width:600px">
+    <div class="n v">Image → ViT image encoder</div>
+    <div class="ar">→</div>
+    <div class="grid2" style="gap:8px">
+      <div class="n t">Text encoder<small>unimodal → ITC</small></div>
+      <div class="n b">Image-grounded text encoder<small>+ cross-attention → ITM</small></div>
+      <div class="n b">Image-grounded text decoder<small>+ cross-attention, causal → LM</small></div>
+    </div>
+  </div>
+  <p class="below">One image encoder and three text "modes" sharing most of their weights. Each mode is trained with a different objective (topic 9).</p>
+  <ol class="steps">
+    <li><b>Encode the image</b> with a ViT.</li>
+    <li><b>Mode 1, text encoder</b> (no image): aligns image and text vectors with <b>ITC</b>, like CLIP.</li>
+    <li><b>Mode 2, image-grounded encoder</b>: text attends to image patches via <b>cross-attention</b>, then says "match / no match" (<b>ITM</b>).</li>
+    <li><b>Mode 3, image-grounded decoder</b>: writes a caption word by word (<b>LM</b>).</li>
+    <li><b>CapFilt (Captioning + Filtering)</b>: the trained captioner writes new synthetic captions for web images, and the filter (ITM) throws away noisy captions that don't match. The model is retrained on this cleaner data. This "self-improvement" is the <b>bootstrapping</b> in the name.</li>
+  </ol>
+
+  <h3>BLIP-2: frozen giants + a small bridge</h3>
+  <div class="flow"><div class="n v fz">Image encoder</div><span class="ar">→</span><div class="n b">Q-Former<small>32 learned queries</small></div><span class="ar">→</span><div class="n b">Linear projection</div><span class="ar">→</span><div class="n l fz">LLM</div><span class="ar">→</span><div class="n">Text</div></div>
+  <p class="below">Only the red parts are trained (~188 million parameters) while the frozen image encoder (e.g. ViT-g from EVA-CLIP) and LLM (OPT or Flan-T5) stay untouched.</p>
+  <ol class="steps">
+    <li><b>Stage 1, vision-language representation learning:</b> Q-Former + frozen image encoder. The Q-Former learns to extract the visual information most related to text, using ITC, ITM and image-grounded text generation (ITG).</li>
+    <li><b>Stage 2, vision-to-language generative learning:</b> Q-Former output → a linear layer → fed into the frozen LLM as "soft visual prompts" in front of the text. Trained with language modelling so the LLM can describe what the queries captured.</li>
+  </ol>
+
+  <h3>Comparison table</h3>
+  <table class="stack"><thead><tr><th>Aspect</th><th>BLIP-1</th><th>BLIP-2</th></tr></thead><tbody>
+    <tr><td>Architecture</td><td>MED: ViT + BERT-style encoder/decoder with 3 modes</td><td>Frozen image encoder + Q-Former + frozen LLM</td></tr>
+    <tr><td>Training approach</td><td>Trained end-to-end (image encoder and text model updated); CapFilt data bootstrapping</td><td>Two stages; only the Q-Former (+ projection) is trained</td></tr>
+    <tr><td>Image encoder</td><td>ViT (B or L), trainable</td><td>Large ViT (e.g. EVA-CLIP ViT-g), frozen</td></tr>
+    <tr><td>Language model</td><td>BERT-sized text encoder/decoder (small, trained)</td><td>Large LLM (OPT up to 6.7B, Flan-T5 up to XXL), frozen</td></tr>
+    <tr><td>Cross-attention</td><td>Text layers cross-attend to image patches</td><td>Q-Former queries cross-attend to frozen image features</td></tr>
+    <tr><td>Generative ability</td><td>Captions and short VQA answers</td><td>Captions, VQA, instruction-style answers using the LLM's knowledge</td></tr>
+    <tr><td>Efficiency</td><td>Expensive: whole model trained</td><td>Very efficient: ~188M trainable parameters; beat Flamingo-80B on zero-shot VQAv2 with ~54× fewer trainable parameters</td></tr>
+    <tr><td>Main contribution</td><td>Unified understanding + generation; CapFilt for noisy data</td><td>Q-Former bridge that connects any frozen vision model to any frozen LLM</td></tr>
+  </tbody></table>
+  <div class="box ex"><b>Realistic example</b>Photo of a child holding a kite. BLIP-1 caption: "a child flying a kite on the beach". BLIP-2 can also answer "What should the child be careful of?" with "strong winds and power lines", using knowledge stored in the LLM.</div>
+  <div class="box an"><b>Analogy</b>BLIP-1 is building a whole translator from scratch. BLIP-2 hires an expert photographer (frozen image encoder) and an expert writer (frozen LLM) who don't speak the same language, then trains only a small <b>interpreter</b> (Q-Former) between them.</div>
+  <div class="box mi"><b>Common mistake</b>"BLIP-2 fine-tunes the LLM." No: in the original BLIP-2 both the image encoder and the LLM are <b>frozen</b>. Also, BLIP-2 Stage 1 does <b>not</b> involve the LLM at all.</div>
+  <div class="terms"><span><b>MED</b></span><span><b>CapFilt</b>: captioner + filter</span><span><b>Bootstrapping</b>: improving data with the model itself</span><span><b>Frozen</b></span><span><b>Soft visual prompt</b></span><span><b>Q-Former</b></span></div>
+  <h3>Common exam questions</h3>
+  <details class="q"><summary>What does CapFilt do in BLIP?</summary><div>A captioner generates synthetic captions for web images; a filter (ITM head) removes captions (original or synthetic) that don't match. The cleaned dataset is used to re-train.</div></details>
+  <details class="q"><summary>Why is BLIP-2 more compute-efficient than BLIP-1?</summary><div>It reuses frozen pre-trained image encoders and LLMs and trains only a lightweight Q-Former, so far fewer parameters are updated.</div></details>
+  <details class="q"><summary>Describe BLIP-2's two pre-training stages.</summary><div>Stage 1: Q-Former with frozen image encoder learns text-relevant visual features via ITC, ITM, ITG. Stage 2: Q-Former output is projected into a frozen LLM and trained with language modelling.</div></details>
+  <div class="sum"><b>Summary.</b> BLIP-1 = one model, three modes, cleans its own data. BLIP-2 = frozen eyes + frozen brain + small trained Q-Former bridge.</div>
+  <label class="check"><input type="checkbox" data-done="blip"> I've studied this topic</label>
+</section>
+
+<!-- ========== 8 Q-FORMER ========== -->
+<style>
+.qgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;max-width:360px}
+.qgrid i{aspect-ratio:1;border-radius:5px;background:var(--b);display:block;opacity:.85}
+</style>
+<section class="view" id="v-qformer">
+  <div class="kicker">Topic 8</div>
+  <h2>Q-Former (Querying Transformer)</h2>
+  <div class="card"><span class="lbl">Simple definition</span><p>The <b>Q-Former</b> is a small Transformer, introduced in BLIP-2, that sits between a frozen image encoder and a frozen LLM. It uses a fixed set of <b>learned query tokens</b> (32 of them) which "ask questions" of the image through cross-attention and produce a short summary the LLM can read.</p></div>
+  <h3>Why it's needed</h3>
+  <ul>
+    <li><b>Different languages:</b> the image encoder's vectors weren't designed for the LLM, which only understands word-embeddings. Something must translate.</li>
+    <li><b>Too many tokens:</b> a big ViT outputs ~257 patch vectors per image. Feeding all of them to an LLM is slow. The Q-Former squeezes them to <b>32</b>.</li>
+    <li><b>Keep the giants frozen:</b> training only the Q-Former is cheap and protects what the LLM already knows.</li>
+  </ul>
+
+  <div class="flow col">
+    <div class="n v">Image</div><div class="ar">→</div>
+    <div class="n v fz">Vision encoder</div><div class="ar">→</div>
+    <div class="n v">Visual features <small>~257 vectors</small></div><div class="ar">→</div>
+    <div class="n b">Q-Former queries <small>32 learned tokens cross-attend to the features</small></div><div class="ar">→</div>
+    <div class="n b">Visual-language features <small>32 × 768 → linear layer → LLM size</small></div><div class="ar">→</div>
+    <div class="n l fz">LLM</div><div class="ar">→</div>
+    <div class="n">Text answer</div>
+  </div>
+  <div class="card"><span class="lbl">The 32 learned queries (red squares): a fixed set of "question slots"</span><div class="qgrid" id="qgrid"></div>
+  <p class="below" style="margin-top:8px">They are the same 32 starting vectors for every image; training teaches them what to look for (maybe one learns "main object", another "colours", another "background").</p></div>
+
+  <h3>How it works, step by step</h3>
+  <ol class="steps">
+    <li><b>Learned query tokens:</b> 32 vectors (each 768 numbers) that are trainable parameters, not derived from any input. Think of them as 32 blank question cards.</li>
+    <li><b>Self-attention:</b> the queries talk to each other (and, depending on the task, to the text tokens) so they don't all ask the same thing.</li>
+    <li><b>Cross-attention:</b> the queries are the <b>Q</b>; the frozen image features are the <b>K and V</b>. Each query pulls out the visual information it needs: <i>"Is there an animal? What colour is it?"</i> (Cross-attention layers sit in every other block.)</li>
+    <li><b>Output:</b> 32 output vectors: a compact, text-relevant description of the image.</li>
+    <li><b>Connect to the LLM:</b> a linear layer resizes them to the LLM's embedding size; they are put in front of the text prompt as <b>soft visual prompts</b>; the frozen LLM generates the answer.</li>
+  </ol>
+  <h3>Two parts and three masks (stage 1 detail)</h3>
+  <p>The Q-Former has an <b>image transformer</b> (queries, with cross-attention to the image) and a <b>text transformer</b> that share self-attention layers. It is initialised from BERT-base. A different <b>attention mask</b> (rules about who may look at whom) is used for each objective:</p>
+  <table class="stack"><thead><tr><th>Objective</th><th>Mask</th><th>Meaning</th></tr></thead><tbody>
+    <tr><td>ITC</td><td>Unimodal</td><td>Queries and text can't see each other, so each side makes its own embedding for comparison</td></tr>
+    <tr><td>ITM</td><td>Bi-directional</td><td>Queries and text see each other fully for a careful match decision</td></tr>
+    <tr><td>ITG (generation)</td><td>Multimodal causal</td><td>Text sees all queries but only earlier words, so it must predict the next word</td></tr>
+  </tbody></table>
+  <div class="box ex"><b>Realistic example</b>Question: "What is written on the shop sign?" The image encoder produces features for the whole street. Some queries focus on the sign region, extract the letters' features, and the LLM reads them out as "Joe's Bakery".</div>
+  <div class="box an"><b>Analogy</b><b>Q-Former as a translator or bridge.</b> A team of 32 reporters (queries) interviews a witness who only speaks "image language", writes 32 short notes in "LLM language", and hands them to the editor (LLM) who writes the article.</div>
+  <div class="box mi"><b>Common mistake</b>"The queries come from the user's question." No: the 32 queries are <b>learned parameters</b>, identical for every input. Text can interact with them through shared self-attention, but they are not the prompt.</div>
+  <div class="terms"><span><b>Learned queries</b>: 32 trainable vectors</span><span><b>Cross-attention</b>: queries ← image</span><span><b>Information bottleneck</b>: forces only useful info through</span><span><b>Soft visual prompt</b></span><span><b>Attention mask</b></span></div>
+  <h3>Common exam questions</h3>
+  <details class="q"><summary>What problem does the Q-Former solve?</summary><div>It bridges the modality gap between a frozen image encoder and a frozen LLM, compressing many visual features into a fixed small set of LLM-readable tokens.</div></details>
+  <details class="q"><summary>How do the learned queries extract visual information?</summary><div>Via cross-attention: queries act as Q, frozen image features as K and V; each query takes a weighted mix of the image features most relevant to it.</div></details>
+  <details class="q"><summary>Why is a fixed number of queries useful?</summary><div>The LLM receives the same number of visual tokens regardless of image resolution, keeping cost low and predictable, and acting as a bottleneck that keeps text-relevant information.</div></details>
+  <div class="sum"><b>Summary.</b> Q-Former = 32 learned question tokens that cross-attend to frozen image features and pass a compact summary to a frozen LLM.</div>
+  <label class="check"><input type="checkbox" data-done="qformer"> I've studied this topic</label>
+</section>
+
+<!-- ========== 9 OBJECTIVES ========== -->
+<section class="view" id="v-objectives">
+  <div class="kicker">Topic 9</div>
+  <h2>ITC, ITM and LM objectives</h2>
+  <div class="card"><span class="lbl">Simple definition</span><p>An <b>objective</b> (or <b>loss</b>) is the score a model tries to improve during training, its "homework". BLIP and BLIP-2 train with three complementary homeworks: <b>ITC</b> (align), <b>ITM</b> (verify) and <b>LM</b> (describe).</p></div>
+  <h3>Why three objectives?</h3>
+  <p>Each teaches a different skill. ITC gives a fast, coarse alignment; ITM teaches careful, fine-grained checking; LM teaches the model to produce words. Together the model can retrieve, verify and generate.</p>
+
+  <div class="grid2">
+    <div class="card"><span class="lbl" style="color:var(--b)">ITC · Image-Text Contrastive</span>
+      <p><b>Input:</b> image and text, encoded <i>separately</i>.<br><b>Task:</b> pull matching pairs together, push non-matching pairs apart (exactly like CLIP).<br><b>Output:</b> one image vector and one text vector → similarity score.<br><b>Loss:</b> InfoNCE / contrastive cross-entropy over the batch.<br><b>Example:</b> dog photo should be closer to "a dog on grass" than to "a red car".</p></div>
+    <div class="card"><span class="lbl" style="color:var(--b)">ITM · Image-Text Matching</span>
+      <p><b>Input:</b> one image + one caption, <i>fused</i> with cross-attention.<br><b>Task:</b> binary classification: does this caption truly describe this image?<br><b>Output:</b> probability of "match" vs "no match".<br><b>Loss:</b> binary cross-entropy.<br><b>Example:</b> image of a <b>black</b> dog + "a <b>white</b> dog on grass" → "no match". Uses <b>hard negatives</b>: tricky wrong captions that ITC rated as similar.</p></div>
+    <div class="card"><span class="lbl" style="color:var(--b)">LM · Language Modeling (ITG in BLIP-2)</span>
+      <p><b>Input:</b> image + caption so far (only earlier words visible: causal mask).<br><b>Task:</b> predict the next word.<br><b>Output:</b> probability over the vocabulary for each next token → a generated caption.<br><b>Loss:</b> cross-entropy on each next token (equivalently, maximise the likelihood of the true caption).<br><b>Example:</b> "a dog is ___" → "running".</p></div>
+  </div>
+
+  <h3>Comparison table</h3>
+  <table class="stack"><thead><tr><th>Objective</th><th>Input style</th><th>Task type</th><th>Output</th><th>Loss</th><th>Skill learned</th></tr></thead><tbody>
+    <tr><td>ITC</td><td>Separate encoders (no fusion)</td><td>Contrastive alignment</td><td>Similarity score</td><td>InfoNCE</td><td>Fast retrieval, coarse alignment</td></tr>
+    <tr><td>ITM</td><td>Fused (cross-attention)</td><td>Binary classification</td><td>Match / no match</td><td>Binary cross-entropy</td><td>Fine-grained verification</td></tr>
+    <tr><td>LM</td><td>Image-conditioned decoder, causal</td><td>Next-token prediction</td><td>Generated text</td><td>Token cross-entropy</td><td>Captioning, answering</td></tr>
+  </tbody></table>
+  <h3>How they work together</h3>
+  <div class="flow"><div class="n b">ITC<small>quickly shortlist the 100 most similar captions</small></div><span class="ar">→</span><div class="n b">ITM<small>carefully re-rank the shortlist</small></div><span class="ar">→</span><div class="n b">LM<small>write a fresh caption</small></div></div>
+  <p class="below">In retrieval, ITC is cheap (vectors pre-computed), so it shortlists candidates; ITM is expensive but accurate, so it re-ranks them. ITC also supplies the hard negatives that make ITM training challenging. LM gives the model a voice. In BLIP-1 they are added together into one total loss: L = L<sub>ITC</sub> + L<sub>ITM</sub> + L<sub>LM</sub>.</p>
+  <div class="box an"><b>Analogy</b>Hiring: <b>ITC</b> is skimming 1,000 CVs for keywords; <b>ITM</b> is the in-depth interview of the top 10; <b>LM</b> is asking the chosen candidate to write a report.</div>
+  <div class="box mi"><b>Common mistakes</b>(1) Mixing up ITC and ITM: <b>ITC compares separate vectors over a whole batch; ITM looks at one fused pair and says yes/no</b>. (2) LM is not "masked language modeling" (BERT's fill-in-the-blank); here it is <b>causal next-word</b> prediction.</div>
+  <div class="terms"><span><b>Loss / objective</b></span><span><b>Hard negative</b>: a wrong caption that looks almost right</span><span><b>Binary cross-entropy</b></span><span><b>Causal mask</b></span><span><b>Re-ranking</b></span></div>
+  <h3>Common exam questions</h3>
+  <details class="q"><summary>Compare ITC and ITM.</summary><div>ITC: unimodal encoders, contrastive across the batch, outputs similarity; efficient. ITM: multimodal fused encoder, binary classifier per pair; slower but more precise; uses hard negatives.</div></details>
+  <details class="q"><summary>Why does ITM use hard negative mining?</summary><div>Random negatives are too easy (dog vs pizza). Hard negatives (black dog vs white dog) force the model to learn fine details.</div></details>
+  <details class="q"><summary>What is the LM objective and what ability does it give?</summary><div>Predict the next token given the image and previous tokens, trained with cross-entropy. It enables captioning and answering questions.</div></details>
+  <div class="sum"><b>Summary.</b> ITC = align (contrastive). ITM = verify (yes/no). LM = describe (next word). Shortlist → re-rank → generate.</div>
+  <label class="check"><input type="checkbox" data-done="objectives"> I've studied this topic</label>
+</section>
+
+<!-- ========== 10 FLAMINGO ========== -->
+<section class="view" id="v-flamingo">
+  <div class="kicker">Topic 10</div>
+  <h2>Flamingo</h2>
+  <div class="card"><span class="lbl">Simple definition</span><p><b>Flamingo</b> (DeepMind, 2022) is a visual language model that can read <b>interleaved</b> sequences of images, videos and text (like a web page or chat) and generate text. It keeps a vision encoder and a large LLM (Chinchilla, up to 80B total) <b>frozen</b> and inserts new trainable <b>gated cross-attention layers</b> into the LLM.</p></div>
+  <h3>Why it's needed / how it differs from CLIP</h3>
+  <p>CLIP only scores image-text matches. Flamingo <b>generates</b> text, handles <b>several images and videos</b> mixed with text, and is famous for <b>few-shot learning</b>: show it 2–3 examples in the prompt and it does the new task without retraining.</p>
+  <table class="stack"><thead><tr><th>Aspect</th><th>CLIP</th><th>Flamingo</th></tr></thead><tbody>
+    <tr><td>Output</td><td>Similarity scores</td><td>Generated text</td></tr>
+    <tr><td>Architecture</td><td>Two separate encoders</td><td>Frozen vision encoder + Perceiver Resampler + frozen LLM with gated cross-attention</td></tr>
+    <tr><td>Inputs</td><td>One image, one text</td><td>Interleaved images, videos and text</td></tr>
+    <tr><td>Learning style</td><td>Zero-shot by prompt matching</td><td>Few-shot in-context learning</td></tr>
+  </tbody></table>
+
+  <h3>Architecture</h3>
+  <div class="flow col" style="max-width:560px">
+    <div class="n v">Image / video frames</div><div class="ar">→</div>
+    <div class="n v fz">Vision encoder (NFNet)</div><div class="ar">→</div>
+    <div class="n b">Perceiver Resampler <small>any number of features → 64 visual tokens</small></div><div class="ar">→</div>
+    <div class="n b">Gated cross-attention layers <small>inserted between frozen LM layers</small></div><div class="ar">↔</div>
+    <div class="n l fz">LM layers (Chinchilla) <small>+ interleaved text</small></div><div class="ar">→</div>
+    <div class="n">Text output</div>
+  </div>
+  <p class="below">Text flows up through the LLM. At each new gated layer, the text tokens cross-attend (Q from text, K/V from visual tokens) to "glance" at the image.</p>
+  <ol class="steps">
+    <li><b>Frozen vision encoder:</b> a pretrained NFNet (a CNN, trained contrastively like CLIP) turns each image or video frame into features.</li>
+    <li><b>Perceiver Resampler:</b> a small Transformer with a fixed set of <b>learned latent queries</b>. They cross-attend to the varying number of visual features (many frames, any size) and output a <b>fixed 64 visual latent tokens</b>. Very similar idea to the Q-Former.</li>
+    <li><b>Frozen language model:</b> Chinchilla keeps all its language knowledge untouched.</li>
+    <li><b>Gated cross-attention (GATED XATTN-DENSE):</b> new layers inserted between the frozen LM layers. Text tokens attend to visual tokens. The output is multiplied by <b>tanh(α)</b>, where α starts at <b>0</b>, so at the start the layer adds nothing and the LLM behaves exactly as before; the gate slowly "opens" during training. This keeps training stable.</li>
+    <li><b>Interleaving:</b> each text token only attends to the visual tokens of the <b>image just before it</b> in the sequence (but the LM's self-attention still connects to earlier content).</li>
+    <li><b>Training data:</b> web pages with mixed images and text (M3W), image-text pairs and video-text pairs.</li>
+  </ol>
+  <div class="box ex"><b>Few-shot example (interleaved conversation)</b>
+    [photo of a chinchilla] "This is a chinchilla. They live in Chile."<br>
+    [photo of a shiba inu] "This is a shiba. They are popular in Japan."<br>
+    [photo of a flamingo] "This is…" → Flamingo: "a flamingo. They are found in the Caribbean."<br>
+    Tasks: <b>captioning</b>, <b>visual question answering</b> ("what is the man holding?"), <b>dialogue</b> about images, and <b>video</b> questions.</div>
+  <div class="box an"><b>Analogy</b>A famous novelist (frozen LLM) gets small "window" panels installed between chapters of their brain (gated cross-attention). At first the blinds are fully closed (gate = 0) so nothing changes; training gradually opens them so the novelist can glance at the pictures while writing.</div>
+  <div class="box mi"><b>Common mistakes</b>(1) Flamingo is <b>not</b> contrastive like CLIP; it is generative. (2) The visual tokens are <b>not</b> fed as input tokens to the LLM; they enter through the inserted cross-attention layers. (3) Perceiver Resampler ≠ Q-Former, but both compress visual features into a fixed number of learned-query outputs.</div>
+  <div class="terms"><span><b>Perceiver Resampler</b></span><span><b>Visual latent tokens</b>: 64 fixed outputs</span><span><b>Gated cross-attention</b>: tanh gate starting at 0</span><span><b>Interleaved</b>: images mixed into text</span><span><b>In-context / few-shot learning</b></span></div>
+  <h3>Common exam questions</h3>
+  <details class="q"><summary>What is the role of the Perceiver Resampler?</summary><div>It converts a variable number of visual features (from images or video frames) into a fixed small set of visual tokens (64) using learned latent queries and cross-attention.</div></details>
+  <details class="q"><summary>Why are the cross-attention layers gated, and how are they initialised?</summary><div>With a tanh gate initialised at zero, so the frozen LLM's behaviour is preserved at the start and visual information is introduced gradually, stabilising training.</div></details>
+  <details class="q"><summary>How does Flamingo differ from CLIP?</summary><div>Generative vs contrastive; interleaved multi-image/video input vs single pairs; few-shot in-context learning vs prompt-based zero-shot matching.</div></details>
+  <div class="sum"><b>Summary.</b> Flamingo = frozen eyes + Perceiver Resampler (64 tokens) + frozen LLM with zero-initialised gated cross-attention. Interleaved inputs, few-shot learning.</div>
+  <label class="check"><input type="checkbox" data-done="flamingo"> I've studied this topic</label>
+</section>
+
+<!-- ========== 11 GROUNDING ========== -->
+<style>
+.scene{width:100%;max-width:560px;display:block;border-radius:12px;background:var(--vb)}
+</style>
+<section class="view" id="v-grounding">
+  <div class="kicker">Topic 11</div>
+  <h2>Grounding and Grounding DINO</h2>
+  <div class="card"><span class="lbl">Simple definition</span><p><b>Visual grounding</b> means linking words to the <b>exact place</b> in an image they refer to. Given "the red car on the left", the model outputs where that car is, usually as a <b>bounding box</b>. <b>Grounding DINO</b> (2023) is a popular model that detects any object you describe in text.</p></div>
+  <h3>Why it's needed</h3>
+  <p>Captioning tells you <i>what</i> is in an image; grounding tells you <i>where</i>. Robots need to know where the cup is to grab it; photo editors need to select "the person in the blue shirt"; self-driving systems must locate "pedestrians". Grounding also reduces hallucination because answers are tied to visible evidence.</p>
+
+  <div class="card"><span class="lbl">Prompt: "Find the red car on the left" → Output: a bounding box</span>
+    <svg class="scene" viewBox="0 0 560 280" role="img" aria-label="Street with a red car on the left inside a bounding box and a blue car on the right">
+      <rect x="0" y="0" width="560" height="170" fill="var(--panel2)"/>
+      <rect x="0" y="170" width="560" height="110" fill="var(--gb)"/>
+      <rect x="0" y="222" width="560" height="6" fill="var(--line)"/>
+      <g><rect x="60" y="150" width="150" height="46" rx="12" fill="#d81f14"/><rect x="88" y="122" width="88" height="36" rx="10" fill="#d81f14"/><rect x="98" y="130" width="30" height="20" rx="4" fill="#cfe0ff"/><rect x="136" y="130" width="30" height="20" rx="4" fill="#cfe0ff"/><circle cx="96" cy="198" r="15" fill="#15191c"/><circle cx="176" cy="198" r="15" fill="#15191c"/></g>
+      <g><rect x="350" y="150" width="150" height="46" rx="12" fill="#2563d6"/><rect x="380" y="122" width="88" height="36" rx="10" fill="#2563d6"/><rect x="390" y="130" width="30" height="20" rx="4" fill="#cfe0ff"/><rect x="428" y="130" width="30" height="20" rx="4" fill="#cfe0ff"/><circle cx="386" cy="198" r="15" fill="#15191c"/><circle cx="466" cy="198" r="15" fill="#15191c"/></g>
+      <rect x="48" y="110" width="174" height="108" fill="none" stroke="var(--b)" stroke-width="4" stroke-dasharray="10 6"/>
+      <rect x="48" y="80" width="150" height="28" fill="var(--b)"/>
+      <text x="56" y="99" fill="#fff" font-family="Inter Tight" font-weight="700" font-size="15">red car · 0.91</text>
+      <text x="48" y="252" fill="var(--ink)" font-family="Inter" font-size="14">box = (x1 48, y1 110, x2 222, y2 218)</text>
+    </svg>
+    <p class="below">The model must use <b>colour</b> ("red") and <b>position</b> ("on the left") to pick one car and ignore the blue one. The box is given by corner coordinates, plus a confidence score.</p>
+  </div>
+
+  <h3>Ways to mark a location</h3>
+  <div class="grid2">
+    <div class="card"><span class="lbl">Bounding box</span><p>A rectangle given by 4 numbers: (x1, y1) top-left and (x2, y2) bottom-right, or (centre x, centre y, width, height). Simple and cheap.</p></div>
+    <div class="card"><span class="lbl">Mask</span><p>A pixel-by-pixel outline: every pixel labelled "object" or "not object". Exact shape, more expensive (e.g. what SAM produces).</p></div>
+    <div class="card"><span class="lbl">Coordinates / points</span><p>A single point or a set of numbers, sometimes written as text tokens by an MLLM, e.g. "&lt;box&gt;(120,80),(300,210)&lt;/box&gt;".</p></div>
+  </div>
+
+  <h3>Ordinary detection vs open-vocabulary detection</h3>
+  <p><b>Object detection</b> = find and box every object of known categories. Ordinary (closed-set) detectors like YOLO or Faster R-CNN are trained on a <b>fixed list</b> (e.g. 80 COCO classes). They can't find a "fire hydrant with a sticker" unless trained on it. <b>Open-vocabulary (open-set) detection</b> finds objects described by <b>any text</b>, even categories never seen with box labels.</p>
+
+  <h3>Grounding DINO, how it works</h3>
+  <div class="flow col" style="max-width:580px">
+    <div class="grid2" style="gap:8px"><div class="n v">Image → image backbone (Swin)</div><div class="n t">Text "red car" → text backbone (BERT)</div></div>
+    <div class="ar">→</div><div class="n b">Feature enhancer <small>image ↔ text cross-attention, both directions</small></div>
+    <div class="ar">→</div><div class="n b">Language-guided query selection <small>pick image regions most related to the words</small></div>
+    <div class="ar">→</div><div class="n b">Cross-modality decoder <small>refines queries using image and text</small></div>
+    <div class="ar">→</div><div class="n">Boxes + matched phrases</div>
+  </div>
+  <ol class="steps">
+    <li>Encode the image and the text prompt separately.</li>
+    <li><b>Feature enhancer:</b> fuse them early with cross-attention so image features know about the words and vice versa.</li>
+    <li><b>Language-guided query selection:</b> choose the image locations that best match the text as starting "object queries".</li>
+    <li><b>Cross-modality decoder:</b> each query attends to image and text features and outputs a box.</li>
+    <li>Each box is scored against each word/phrase; boxes above a threshold are returned with their phrase. Trained on detection + grounding + caption data with a contrastive region-word loss.</li>
+  </ol>
+
+  <div class="box mi"><b>Important: two different "DINO"s!</b>The <b>DINO inside Grounding DINO</b> is a <b>detector</b>: "DETR with Improved deNoising anchOr boxes" (2022), a Transformer-based object detector. The <b>DINO in topic 12</b> is Meta's <b>self-supervised</b> "self-DIstillation with NO labels" (2021). Same name, unrelated methods. Exams love this.</div>
+
+  <table class="stack"><thead><tr><th>Aspect</th><th>Ordinary detector (YOLO, Faster R-CNN)</th><th>DINO (DETR detector)</th><th>Grounding DINO</th></tr></thead><tbody>
+    <tr><td>Input</td><td>Image</td><td>Image</td><td>Image + text prompt</td></tr>
+    <tr><td>Categories</td><td>Fixed list</td><td>Fixed list</td><td>Any text (open-vocabulary)</td></tr>
+    <tr><td>Architecture</td><td>CNN + anchors / heads</td><td>Transformer encoder-decoder with object queries</td><td>DINO + text encoder + cross-modal fusion</td></tr>
+    <tr><td>Output</td><td>Boxes + class labels</td><td>Boxes + class labels</td><td>Boxes + matched words/phrases</td></tr>
+    <tr><td>Can find "red car on the left"?</td><td>Only "car", no attributes</td><td>Only "car"</td><td>Yes</td></tr>
+  </tbody></table>
+  <div class="card"><span class="lbl">GLIP, briefly</span><p><b>GLIP</b> (Grounded Language-Image Pre-training, Microsoft, 2022) reframed object detection <b>as phrase grounding</b>: instead of predicting a class number, each box is matched to a word in a text prompt ("person. bicycle. dog."). This let it train on huge image-caption data and do open-vocabulary detection. Grounding DINO builds on this idea with a stronger Transformer detector and deeper fusion.</p></div>
+  <div class="box an"><b>Analogy</b><b>Grounding is pointing to the exact object in an image.</b> A friend says "pass me the red mug on the left" and you point at that mug, not just say "yes, there's a mug".</div>
+  <div class="terms"><span><b>Visual grounding</b></span><span><b>Referring expression</b>: phrase naming one object</span><span><b>Bounding box</b></span><span><b>Mask</b></span><span><b>Open-vocabulary detection</b></span><span><b>Object queries</b></span><span><b>GLIP</b></span></div>
+  <h3>Common exam questions</h3>
+  <details class="q"><summary>What is visual grounding? Give an example.</summary><div>Linking a text phrase to an image region. "the red car on the left" → bounding box around that car.</div></details>
+  <details class="q"><summary>How does Grounding DINO enable open-vocabulary detection?</summary><div>It encodes free text, fuses text and image features with cross-attention at several stages, and scores boxes against words, so any phrase can define a category.</div></details>
+  <details class="q"><summary>Is the DINO in Grounding DINO the same as self-supervised DINO?</summary><div>No. It's the DETR-based detector "DETR with Improved deNoising anchOr boxes", not Meta's self-distillation method.</div></details>
+  <div class="sum"><b>Summary.</b> Grounding = words → location. Grounding DINO = text-promptable detector: image + text fused → boxes for any described object.</div>
+  <label class="check"><input type="checkbox" data-done="grounding"> I've studied this topic</label>
+</section>
+
+<!-- ========== 12 DINO ========== -->
+<section class="view" id="v-dino">
+  <div class="kicker">Topic 12</div>
+  <h2>DINO and self-supervised learning</h2>
+  <div class="card"><span class="lbl">Simple definition</span><p><b>Self-supervised learning (SSL)</b> means the model creates its own training signal from unlabelled data, so no humans write labels. <b>DINO</b> (Meta, 2021; "self-DIstillation with NO labels") trains a ViT by making a <b>student</b> network match a <b>teacher</b> network's output on different crops of the same image.</p></div>
+  <h3>Why labels are not required</h3>
+  <p>Labelling millions of images is slow and costly, and labels like "dog" carry little detail. But images contain their own structure: two crops of the same photo show the <b>same thing</b>. Asking the model to give <b>consistent answers for different views</b> forces it to learn what objects are, without anyone telling it.</p>
+
+  <div class="flow col" style="max-width:600px">
+    <div class="n v">One image</div><div class="ar">→</div>
+    <div class="grid2" style="gap:8px">
+      <div class="n v">Global crops (2 big views, 224px) <small>→ teacher</small></div>
+      <div class="n v">All crops: global + several small local (96px) <small>→ student</small></div>
+    </div>
+    <div class="ar">→</div>
+    <div class="grid2" style="gap:8px">
+      <div class="n">Teacher ViT <small>centering + sharpening, no gradient</small></div>
+      <div class="n b">Student ViT <small>trained by backpropagation</small></div>
+    </div>
+    <div class="ar">→</div>
+    <div class="n b">Loss: student's output should match teacher's (cross-entropy)</div>
+    <div class="ar">→</div>
+    <div class="n">Teacher weights = slow moving average (EMA) of student weights</div>
+  </div>
+  <p class="below">The student sees small zoomed-in crops (say, just a dog's ear) and must predict what the teacher says about the whole dog ("local-to-global"). The teacher is never trained directly; it slowly copies the student.</p>
+  <ol class="steps">
+    <li><b>Make views:</b> randomly crop, flip, colour-jitter and blur one image into several versions.</li>
+    <li><b>Teacher</b> processes the big (global) crops; <b>student</b> processes all crops.</li>
+    <li>Both output a probability distribution over K "prototype" dimensions (like soft, self-invented categories).</li>
+    <li><b>Loss:</b> cross-entropy between teacher and student distributions for different views.</li>
+    <li><b>Update student</b> by gradient descent. <b>Update teacher</b> as an exponential moving average (EMA): teacher = 0.996 × teacher + 0.004 × student.</li>
+    <li><b>Avoid collapse:</b> without care, both could output the same constant answer for every image. <b>Centering</b> (subtract a running average) and <b>sharpening</b> (low teacher temperature) prevent this.</li>
+  </ol>
+  <div class="box ex"><b>Realistic result</b>After training, DINO's attention maps highlight the main object (a dog's outline) <b>without ever seeing a segmentation label</b>. Its features work great for retrieval, clustering, and as the vision encoder for other models.</div>
+  <div class="box an"><b>Analogy</b>An art student copies a slowly-improving teacher. Shown only a corner of a painting, the student must guess the teacher's opinion about the whole painting. The teacher, meanwhile, slowly absorbs the student's improvements.</div>
+
+  <h3>Why DINO is not a generative vision-language model</h3>
+  <p>DINO uses <b>images only</b>, with no text, and it <b>outputs features</b>, not words or pixels. It cannot caption, answer questions, or match text. It is a <b>vision encoder</b>: an excellent "eye" that other systems (including VLMs) can plug in.</p>
+
+  <h3>DINO vs DINOv2 vs DINOv3</h3>
+  <table class="stack"><thead><tr><th>Version</th><th>Year</th><th>Key ideas</th><th>Result</th></tr></thead><tbody>
+    <tr><td>DINO</td><td>2021</td><td>Student-teacher self-distillation, multi-crop, EMA teacher, centering + sharpening</td><td>Emergent object segmentation in attention maps; strong k-NN classification</td></tr>
+    <tr><td>DINOv2</td><td>2023</td><td>Curated 142M-image dataset (LVD-142M); adds masked-patch objective (iBOT) and regularisation; ViT up to ~1B parameters, distilled into smaller ones</td><td>General-purpose frozen features that work without fine-tuning (classification, depth, segmentation)</td></tr>
+    <tr><td>DINOv3</td><td>2025</td><td>Scaled to ~7B parameters and ~1.7B images; <b>Gram anchoring</b> keeps patch-level (dense) features sharp during long training; high-resolution features</td><td>State-of-the-art dense features (segmentation, depth, detection) from a frozen backbone; also satellite-image models</td></tr>
+  </tbody></table>
+  <h3>CLIP vs DINO</h3>
+  <table class="stack"><thead><tr><th>Aspect</th><th>CLIP</th><th>DINO</th></tr></thead><tbody>
+    <tr><td>Data</td><td>Image + caption pairs</td><td>Images only</td></tr>
+    <tr><td>Supervision</td><td>Language (weak supervision from captions)</td><td>Self-supervised (no labels, no text)</td></tr>
+    <tr><td>Training signal</td><td>Contrastive: match image to its caption</td><td>Self-distillation: student matches teacher across views</td></tr>
+    <tr><td>Negatives needed?</td><td>Yes, other pairs in the batch</td><td>No negatives</td></tr>
+    <tr><td>Good at</td><td>Semantics linked to words, zero-shot classification</td><td>Fine visual detail, object shapes, dense tasks</td></tr>
+    <tr><td>Can use text?</td><td>Yes</td><td>No</td></tr>
+  </tbody></table>
+  <div class="box mi"><b>Common mistakes</b>(1) Confusing this DINO with the detector in Grounding DINO (see topic 11). (2) "Self-supervised = unsupervised clustering." SSL still uses a loss with targets; the targets just come from the data itself. (3) "The teacher is pre-trained." No: it's built from the student's own weights via EMA.</div>
+  <div class="terms"><span><b>Self-supervised</b></span><span><b>Student / teacher</b></span><span><b>Views / augmentations</b></span><span><b>Multi-crop</b>: global + local crops</span><span><b>EMA</b>: slow moving average</span><span><b>Collapse</b>: same output for everything</span><span><b>Self-distillation</b></span></div>
+  <h3>Common exam questions</h3>
+  <details class="q"><summary>Explain DINO's student-teacher training.</summary><div>Different crops of one image go to a student and an EMA teacher; the student is trained to match the teacher's output distribution; centering and sharpening prevent collapse.</div></details>
+  <details class="q"><summary>Why does DINO not need labels?</summary><div>The target is the teacher's output on another view of the same image, which the data supplies automatically.</div></details>
+  <details class="q"><summary>What did DINOv2 and DINOv3 add?</summary><div>v2: curated large data, iBOT masked objective, general frozen features. v3: ~7B scale, Gram anchoring for high-quality dense features.</div></details>
+  <div class="sum"><b>Summary.</b> DINO = images-only SSL. Student copies EMA teacher across crops. Produces great visual features, not text.</div>
+  <label class="check"><input type="checkbox" data-done="dino"> I've studied this topic</label>
+</section>
+
+<!-- ========== 13 DEEPSEEK-VL ========== -->
+<style>
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin:14px 0}
+.stg{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.stg h4{margin:0}
+.part{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;font-size:14.5px;border:2px solid var(--line)}
+.part b{white-space:nowrap;font:600 12.5px "Inter Tight"}
+.part.tr{border-color:var(--b);background:var(--bb)}.part.tr b{color:var(--b)}
+.part.fr{background:var(--panel2);color:var(--mute)}
+</style>
+<section class="view" id="v-deepseek-vl">
+  <div class="kicker">Topic 13</div>
+  <h2>DeepSeek-VL training stages</h2>
+  <div class="card"><span class="lbl">Simple definition</span><p><b>DeepSeek-VL</b> (DeepSeek, 2024) is an open-source MLLM (1.3B and 7B sizes) built for real-world understanding: screenshots, documents, charts, photos. It is trained in <b>three stages</b>, unlocking more of the model at each stage.</p></div>
+  <h3>The parts</h3>
+  <div class="flow"><div class="n v">Hybrid vision encoder<small>SigLIP-L (low-res 384px, meaning) + SAM-B (high-res 1024px, fine detail)</small></div><span class="ar">→</span><div class="n b">Vision-language adaptor<small>2-layer hybrid MLP</small></div><span class="ar">→</span><div class="n l">DeepSeek LLM<small>1.3B or 7B</small></div><span class="ar">→</span><div class="n">Answer</div></div>
+  <p class="below">Two vision encoders: one understands "what" (SigLIP), the other keeps small details like text in documents (SAM-B). The adaptor converts their features into LLM tokens.</p>
+
+  <h3>Why staged training?</h3>
+  <p>If you train everything at once from the start, the random adaptor sends "noise" into the LLM and can damage its language skills. Staging lets the bridge learn first, then the whole model learns together, then it learns to follow instructions.</p>
+
+  <div class="stages">
+    <div class="stg"><h4>Stage 1 · Adaptor training</h4>
+      <div class="part fr">Vision encoder <b>FROZEN</b></div>
+      <div class="part tr">VL adaptor <b>TRAINED</b></div>
+      <div class="part fr">LLM <b>FROZEN</b></div>
+      <p><b>Learns:</b> basic mapping from image features to the LLM's embedding space. <b>Data:</b> image-caption pairs and document OCR pairs. <b>Why:</b> warm up the bridge so it stops sending noise.</p></div>
+    <div class="stg"><h4>Stage 2 · Joint VL pretraining</h4>
+      <div class="part fr">Vision encoder <b>FROZEN</b></div>
+      <div class="part tr">VL adaptor <b>TRAINED</b></div>
+      <div class="part tr">LLM <b>TRAINED</b></div>
+      <p><b>Learns:</b> deep multimodal understanding (charts, documents, scenes). <b>Data:</b> large mix of image-text data <b>plus lots of text-only data</b> (around 70% language). <b>Why:</b> the small adaptor alone can't hold enough knowledge; mixing in text prevents the LLM forgetting how to write.</p></div>
+    <div class="stg"><h4>Stage 3 · Supervised fine-tuning (SFT)</h4>
+      <div class="part tr">Vision encoder <b>SigLIP TRAINED, SAM-B FROZEN</b></div>
+      <div class="part tr">VL adaptor <b>TRAINED</b></div>
+      <div class="part tr">LLM <b>TRAINED</b></div>
+      <p><b>Learns:</b> to follow instructions and chat helpfully. <b>Data:</b> instruction-answer conversations (multimodal + text-only). <b>Why:</b> turns a knowledgeable model into a useful assistant. (SAM-B stays frozen to save GPU memory.)</p></div>
+  </div>
+  <div class="flow"><div class="n">Pre-trained SigLIP, SAM, LLM</div><span class="ar">→</span><div class="n b">Stage 1<small>train adaptor</small></div><span class="ar">→</span><div class="n b">Stage 2<small>train adaptor + LLM</small></div><span class="ar">→</span><div class="n b">Stage 3<small>SFT: train almost all</small></div><span class="ar">→</span><div class="n l">DeepSeek-VL chat</div></div>
+  <p class="below">Complete training pipeline. Red = trained in that stage. More of the model is unlocked at each step.</p>
+  <div class="box ex"><b>Realistic example</b>Upload a screenshot of a spreadsheet chart and ask "Summarise the trend". Stage 1 taught the adaptor to describe images, stage 2 taught chart and document understanding, stage 3 taught it to answer in a helpful, structured way.</div>
+  <div class="box an"><b>Analogy</b>Training a new employee: (1) learn the company jargon (adaptor only), (2) months of on-the-job learning while still practising writing (joint pretraining with text), (3) customer-service coaching (SFT).</div>
+  <div class="box mi"><b>Common mistakes</b>(1) Saying the vision encoder is trained in Stage 1: no, only the adaptor. (2) Forgetting the <b>text-only data</b> in Stage 2: it's there specifically to preserve language ability. (3) SFT = supervised fine-tuning on instruction data, not "self fine-tuning".</div>
+  <div class="terms"><span><b>Hybrid vision encoder</b></span><span><b>SigLIP</b>: CLIP-like encoder with sigmoid loss</span><span><b>SAM-B</b>: high-res segmentation encoder</span><span><b>Adaptor / projector</b></span><span><b>SFT</b></span><span><b>Catastrophic forgetting</b>: losing old skills</span></div>
+  <h3>Common exam questions</h3>
+  <details class="q"><summary>List DeepSeek-VL's three stages and what is trained in each.</summary><div>1) Adaptor only (encoder and LLM frozen). 2) Adaptor + LLM (vision encoder frozen), with text-only data mixed in. 3) SFT: LLM + adaptor + SigLIP encoder (SAM-B frozen).</div></details>
+  <details class="q"><summary>Why mix text-only data during joint pretraining?</summary><div>To avoid catastrophic forgetting of the LLM's language abilities while it learns multimodal skills.</div></details>
+  <details class="q"><summary>Why a hybrid vision encoder?</summary><div>SigLIP gives semantic understanding at low resolution; SAM-B captures high-resolution detail such as small text, important for documents and charts.</div></details>
+  <div class="sum"><b>Summary.</b> Warm up the bridge → train bridge + LLM with text mixed in → instruction-tune almost everything.</div>
+  <label class="check"><input type="checkbox" data-done="deepseek-vl"> I've studied this topic</label>
+</section>
+
+<!-- ========== 14 I-JEPA ========== -->
+<style>
+.jgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;max-width:300px}
+.jgrid i{aspect-ratio:1;border-radius:3px;display:block;background:var(--gb)}
+.jgrid i.c{background:var(--v)}.jgrid i.t{background:var(--b)}
+</style>
+<section class="view" id="v-ijepa">
+  <div class="kicker">Topic 14</div>
+  <h2>I-JEPA</h2>
+  <div class="card"><span class="lbl">Simple definition</span><p><b>I-JEPA</b> = <b>Image-based Joint-Embedding Predictive Architecture</b> (Meta, 2023, inspired by Yann LeCun's ideas). It is a self-supervised method: from a visible part of an image, it predicts the <b>representations (embeddings)</b> of hidden parts, <b>not their pixels</b>.</p></div>
+  <h3>Why it's needed</h3>
+  <p>Methods that rebuild hidden pixels (like MAE, masked autoencoders) waste effort on unimportant details: exact grass texture, noise, lighting. Humans predict at the level of <b>meaning</b> ("there's a dog's head there"), not every pixel. I-JEPA learns more abstract, semantic features and needs no hand-made augmentations (unlike DINO's crops and colour changes).</p>
+
+  <div class="grid2">
+    <div class="card"><span class="lbl">One image split into patches</span><div class="jgrid" id="jgrid"></div>
+      <p class="below" style="margin-top:8px"><b style="color:var(--v)">Blue</b> = context block (visible). <b style="color:var(--b)">Red</b> = target blocks (hidden from the context encoder, to be predicted). Grey = unused.</p></div>
+    <div><div class="flow col">
+      <div class="n v">Context block → Context encoder (ViT)</div><div class="ar">→</div>
+      <div class="n b">Predictor <small>+ position of each target block</small></div><div class="ar">→</div>
+      <div class="n b">Predicted target embeddings</div><div class="ar">↕</div>
+      <div class="n">compare (L2 distance) with</div><div class="ar">↕</div>
+      <div class="n v">Full image → Target encoder (EMA) → real target embeddings</div>
+    </div></div>
+  </div>
+
+  <h3>How it works, step by step</h3>
+  <ol class="steps">
+    <li><b>Split</b> the image into patches (as in ViT).</li>
+    <li><b>Choose targets:</b> 4 fairly large blocks (each ~15–20% of the image) are the targets.</li>
+    <li><b>Target encoder:</b> processes the <b>whole image</b> and provides the "true" embeddings of the target patches. Its weights are an <b>EMA</b> of the context encoder (like DINO's teacher); it is not trained directly.</li>
+    <li><b>Context encoder:</b> sees only a large context block with the target regions removed, and outputs embeddings for the visible patches.</li>
+    <li><b>Predictor:</b> a narrow ViT takes the context embeddings plus "mask tokens" that say <i>which position</i> to predict, and outputs predicted embeddings for each target block.</li>
+    <li><b>Loss:</b> average L2 distance (squared difference) between predicted and real target embeddings. Update context encoder + predictor; update target encoder by EMA.</li>
+  </ol>
+  <h3>Pixel reconstruction vs representation prediction</h3>
+  <table class="stack"><thead><tr><th>Aspect</th><th>Autoencoder / MAE (pixel reconstruction)</th><th>I-JEPA (representation prediction)</th></tr></thead><tbody>
+    <tr><td>Predicts</td><td>Raw pixels of the hidden part</td><td>Embeddings (meaning) of the hidden part</td></tr>
+    <tr><td>Needs a pixel decoder?</td><td>Yes</td><td>No</td></tr>
+    <tr><td>Focus</td><td>Low-level detail (textures, colours)</td><td>High-level semantics (object parts)</td></tr>
+    <tr><td>Loss computed in</td><td>Pixel space</td><td>Embedding space</td></tr>
+    <tr><td>Augmentations</td><td>Masking only</td><td>Masking only; no crops/colour jitter needed</td></tr>
+    <tr><td>Efficiency</td><td>Good</td><td>Very efficient; strong features with less compute</td></tr>
+  </tbody></table>
+  <p><b>Ordinary autoencoder</b> = encoder squeezes the input, decoder rebuilds the <i>same</i> input. I-JEPA never rebuilds the input; it predicts the <i>abstract description</i> of a <i>different, hidden</i> part.</p>
+  <p><b>Relation to self-supervised learning:</b> I-JEPA is SSL (no labels). Like DINO, it uses an EMA target encoder; unlike DINO, it predicts across <b>regions of one view</b> instead of matching <b>different augmented views</b>; unlike CLIP it uses no text or negatives.</p>
+  <div class="box ex"><b>Realistic example</b>The context shows a dog's body; the hidden target is where the head should be. MAE must paint every hair; I-JEPA only needs to predict "dog head, facing left" as an embedding.</div>
+  <div class="box an"><b>Analogy</b>Covering part of a photo and asking a friend "what's under my hand?". A good answer is "the dog's head", not a perfect pixel drawing.</div>
+  <div class="box mi"><b>Common mistake</b>"I-JEPA is a generative model because it predicts hidden parts." No: it predicts <b>embeddings</b>, so it cannot output an image. It is a representation learner, like DINO.</div>
+  <div class="terms"><span><b>JEPA</b></span><span><b>Context encoder</b></span><span><b>Target encoder (EMA)</b></span><span><b>Predictor</b></span><span><b>Mask tokens</b></span><span><b>Representation space</b></span><span><b>MAE</b>: masked autoencoder</span></div>
+  <h3>Common exam questions</h3>
+  <details class="q"><summary>What does I-JEPA stand for and what does it predict?</summary><div>Image-based Joint-Embedding Predictive Architecture. It predicts the embeddings of masked target blocks from a context block.</div></details>
+  <details class="q"><summary>Name the three components and their roles.</summary><div>Context encoder (encodes visible block), target encoder (EMA, encodes full image to give targets), predictor (predicts target embeddings from context + positions).</div></details>
+  <details class="q"><summary>Why predict representations instead of pixels?</summary><div>It avoids wasting capacity on unpredictable low-level detail, giving more semantic features and better efficiency.</div></details>
+  <div class="sum"><b>Summary.</b> I-JEPA = see part of the image, predict the <i>meaning</i> of the hidden parts in embedding space. No pixels, no labels, no augmentations.</div>
+  <label class="check"><input type="checkbox" data-done="ijepa"> I've studied this topic</label>
+</section>
+
+<!-- ========== 15 LCM ========== -->
+<section class="view" id="v-lcm">
+  <div class="kicker">Topic 15</div>
+  <h2>Large Concept Models (LCMs)</h2>
+  <div class="card"><span class="lbl">Simple definition</span><p>A <b>Large Concept Model</b> (Meta, December 2024) is a language model that predicts the <b>next sentence-level idea ("concept")</b> instead of the next word-piece. Each sentence is turned into one embedding with the <b>SONAR</b> encoder; the LCM predicts the next embedding; a decoder turns it back into text.</p></div>
+  <h3>Token-based vs concept-based</h3>
+  <p>Normal LLMs write one <b>token</b> at a time ("The" → "cat" → "sat"…). Humans often plan at a higher level: "first introduce the problem, then give an example". An LCM tries to reason at that level: one step = one whole sentence's meaning.</p>
+  <div class="flow"><div class="n t">Text</div><span class="ar">→</span><div class="n t">Sentence / concept encoder<small>SONAR</small></div><span class="ar">→</span><div class="n b">Concept embeddings<small>one vector per sentence</small></div><span class="ar">→</span><div class="n l">LCM<small>Transformer over concepts</small></div><span class="ar">→</span><div class="n b">Predicted concept</div><span class="ar">→</span><div class="n t">Decoder<small>SONAR</small></div><span class="ar">→</span><div class="n">Text</div></div>
+  <p class="below">The LCM itself never sees words. It only sees and produces sentence vectors. Encoder and decoder are fixed (frozen) SONAR components.</p>
+
+  <h3>How an LCM processes a paragraph</h3>
+  <ol class="steps">
+    <li><b>Split</b> the paragraph into sentences: S1 "Cats are popular pets.", S2 "They are independent.", S3 "Many people live in small flats."</li>
+    <li><b>Encode</b> each sentence with SONAR → vectors c1, c2, c3 (each ~1024 numbers). SONAR covers ~200 languages for text and dozens for speech, so the same idea in English or French lands at a similar point.</li>
+    <li><b>Predict:</b> the LCM (a Transformer) reads c1, c2, c3 and predicts c4, the embedding of the next idea.</li>
+    <li><b>Decode:</b> the SONAR decoder turns c4 into a sentence: "So cats suit apartment life well." It can decode into any supported language.</li>
+    <li><b>Repeat</b> for the next sentence.</li>
+  </ol>
+  <h3>Why concept embeddings can represent higher-level information</h3>
+  <p>A sentence vector compresses the meaning of 10–30 tokens into one point. Planning over a few dozen points (one per sentence) is shorter and more abstract than over thousands of tokens, which may help long-form coherence and makes the reasoning <b>language-independent</b>.</p>
+  <h3>How the next concept is predicted</h3>
+  <p>Meta tried several versions: <b>Base-LCM</b> (directly regress the next vector, minimising squared error), <b>diffusion-based LCMs</b> (generate the next vector by gradually denoising, which handled the "many valid next sentences" problem best), and <b>Quantized LCM</b> (turn vectors into discrete codes). A 7B-parameter diffusion LCM was trained.</p>
+  <h3>Relationship to JEPA</h3>
+  <p>Both <b>predict in embedding space instead of raw data</b> (pixels for I-JEPA, tokens for LCM), following the idea that meaning-level prediction is better than surface-level prediction. Differences: I-JEPA <b>learns</b> its encoder and never decodes back; LCM uses a <b>fixed, pre-trained</b> SONAR encoder and <b>must decode</b> to produce text.</p>
+  <table class="stack"><thead><tr><th>Aspect</th><th>Token-based LLM</th><th>Large Concept Model</th></tr></thead><tbody>
+    <tr><td>Unit of prediction</td><td>Next token (word piece)</td><td>Next sentence embedding (concept)</td></tr>
+    <tr><td>Input / output space</td><td>Discrete vocabulary</td><td>Continuous vectors</td></tr>
+    <tr><td>Language</td><td>Tied to tokenizer languages</td><td>Language-agnostic via SONAR</td></tr>
+    <tr><td>Sequence length</td><td>Long (thousands of tokens)</td><td>Short (one step per sentence)</td></tr>
+    <tr><td>Loss</td><td>Cross-entropy on tokens</td><td>MSE or diffusion loss on embeddings</td></tr>
+    <tr><td>Maturity</td><td>State of the art, widely deployed</td><td>Research stage</td></tr>
+  </tbody></table>
+  <div class="box mi"><b>Important limitations and cautions</b>
+    <ul style="margin:6px 0 0">
+      <li><b>Research prototype:</b> still behind the best token LLMs on most benchmarks; strengths shown mainly in summarisation and multilingual generalisation.</li>
+      <li><b>Depends on SONAR:</b> errors in encoding/decoding lose detail (names, numbers, code); long or complex sentences compress badly.</li>
+      <li><b>"Concept = sentence" is a simplification:</b> one sentence can hold several ideas.</li>
+      <li><b>Continuous space is hard to generate in:</b> a predicted vector can land between meanings and decode to nonsense.</li>
+      <li>Don't over-claim: it is <b>not</b> proven to "reason like humans".</li>
+    </ul></div>
+  <div class="box an"><b>Analogy</b>A token LLM writes an essay letter by letter. An LCM first writes a bullet-point outline of ideas (concepts), then hands each bullet to a translator (decoder) to turn into a full sentence.</div>
+  <div class="terms"><span><b>Concept</b>: here, one sentence's meaning</span><span><b>SONAR</b>: multilingual sentence encoder/decoder</span><span><b>Concept embedding</b></span><span><b>Diffusion</b>: generate by denoising</span><span><b>Language-agnostic</b></span></div>
+  <h3>Common exam questions</h3>
+  <details class="q"><summary>How does an LCM differ from an LLM?</summary><div>It predicts the next sentence embedding in SONAR space rather than the next token, then decodes to text; reasoning is at sentence level and language-agnostic.</div></details>
+  <details class="q"><summary>What is SONAR's role?</summary><div>A frozen encoder that maps sentences (many languages, also speech) into fixed-size embeddings, and a decoder that maps embeddings back to text.</div></details>
+  <details class="q"><summary>How are LCMs related to JEPA?</summary><div>Both predict in an abstract embedding space rather than surface data; LCM uses a fixed encoder and decodes, while JEPA learns its encoder and doesn't decode.</div></details>
+  <div class="sum"><b>Summary.</b> LCM = sentence → SONAR vector → predict next vector → decode. Higher-level, multilingual, but early-stage research.</div>
+  <label class="check"><input type="checkbox" data-done="lcm"> I've studied this topic</label>
+</section>
+
+<!-- ========== COMPARE ========== -->
+<section class="view" id="v-compare">
+  <div class="kicker">Section 4 · Comparisons</div>
+  <h2>All comparison tables in one place</h2>
+  <p>Compact versions for revision. Each topic page has the full explanation.</p>
+
+  <h3>LLM vs VLM vs MLLM</h3>
+  <table class="stack"><thead><tr><th>Aspect</th><th>LLM</th><th>VLM</th><th>MLLM</th></tr></thead><tbody>
+    <tr><td>Input</td><td>Text</td><td>Image + text</td><td>Text + image (+ audio, video)</td></tr>
+    <tr><td>Output</td><td>Text</td><td>Scores / embeddings / captions</td><td>Free text (sometimes images, speech)</td></tr>
+    <tr><td>Core</td><td>Transformer decoder</td><td>Dual encoder or encoder-decoder</td><td>Encoders + bridge + LLM</td></tr>
+    <tr><td>Example</td><td>LLaMA</td><td>CLIP, BLIP</td><td>LLaVA, GPT-4o, DeepSeek-VL</td></tr>
+  </tbody></table>
+
+  <h3>Self-attention vs cross-attention</h3>
+  <table class="stack"><thead><tr><th>Aspect</th><th>Self-attention</th><th>Cross-attention</th></tr></thead><tbody>
+    <tr><td>Q from</td><td>Sequence A</td><td>Sequence A</td></tr>
+    <tr><td>K, V from</td><td>Sequence A</td><td>Sequence B</td></tr>
+    <tr><td>Purpose</td><td>Context within one modality</td><td>Fuse two modalities</td></tr>
+    <tr><td>Where</td><td>ViT, BERT, GPT</td><td>BLIP, Q-Former, Flamingo, Grounding DINO</td></tr>
+  </tbody></table>
+
+  <h3>CNN vs ViT</h3>
+  <table class="stack"><thead><tr><th>Aspect</th><th>CNN</th><th>ViT</th></tr></thead><tbody>
+    <tr><td>Operation</td><td>Local sliding filters</td><td>Global self-attention on patches</td></tr>
+    <tr><td>Inductive bias</td><td>Strong</td><td>Weak</td></tr>
+    <tr><td>Data hunger</td><td>Lower</td><td>Higher</td></tr>
+    <tr><td>Scaling</td><td>Saturates</td><td>Keeps improving</td></tr>
+  </tbody></table>
+
+  <h3>CLIP vs BLIP-1 vs BLIP-2 vs Flamingo</h3>
+  <div class="scroll"><table style="min-width:720px"><thead><tr><th>Aspect</th><th>CLIP</th><th>BLIP-1</th><th>BLIP-2</th><th>Flamingo</th></tr></thead><tbody>
+    <tr><td>Year / lab</td><td>2021 OpenAI</td><td>2022 Salesforce</td><td>2023 Salesforce</td><td>2022 DeepMind</td></tr>
+    <tr><td>Type</td><td>Contrastive dual encoder</td><td>Unified understand + generate</td><td>Frozen encoder + Q-Former + frozen LLM</td><td>Frozen encoder + resampler + frozen LLM</td></tr>
+    <tr><td>Bridge</td><td>None (just similarity)</td><td>Cross-attention in text layers</td><td>Q-Former (32 queries)</td><td>Perceiver Resampler (64 tokens) + gated cross-attn</td></tr>
+    <tr><td>Objectives</td><td>Contrastive (InfoNCE)</td><td>ITC + ITM + LM</td><td>Stage 1: ITC + ITM + ITG; stage 2: LM</td><td>LM (next token) on interleaved data</td></tr>
+    <tr><td>Generates text?</td><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td>Signature skill</td><td>Zero-shot classification, retrieval</td><td>Captioning, CapFilt</td><td>Efficient VQA with LLM knowledge</td><td>Few-shot, multi-image &amp; video</td></tr>
+  </tbody></table></div>
+
+  <h3>BLIP-1 vs BLIP-2 (short)</h3>
+  <table class="stack"><thead><tr><th>Aspect</th><th>BLIP-1</th><th>BLIP-2</th></tr></thead><tbody>
+    <tr><td>Trainable</td><td>Whole model</td><td>Only Q-Former (+ projection)</td></tr>
+    <tr><td>Language part</td><td>Small BERT-style</td><td>Frozen large LLM</td></tr>
+    <tr><td>Key idea</td><td>MED + CapFilt</td><td>Q-Former bridge, 2-stage training</td></tr>
+  </tbody></table>
+
+  <h3>CLIP vs DINO</h3>
+  <table class="stack"><thead><tr><th>Aspect</th><th>CLIP</th><th>DINO</th></tr></thead><tbody>
+    <tr><td>Data</td><td>Image-caption pairs</td><td>Images only</td></tr>
+    <tr><td>Signal</td><td>Contrastive with text</td><td>Self-distillation across crops</td></tr>
+    <tr><td>Negatives</td><td>Yes (batch)</td><td>No</td></tr>
+    <tr><td>Strength</td><td>Semantic, text-linked</td><td>Fine visual / dense features</td></tr>
+  </tbody></table>
+
+  <h3>DINO vs Grounding DINO</h3>
+  <table class="stack"><thead><tr><th>Aspect</th><th>DINO (self-supervised, Meta)</th><th>Grounding DINO</th></tr></thead><tbody>
+    <tr><td>What it is</td><td>Self-supervised feature learning</td><td>Text-promptable object detector</td></tr>
+    <tr><td>Uses text?</td><td>No</td><td>Yes</td></tr>
+    <tr><td>Output</td><td>Feature vectors</td><td>Bounding boxes + phrases</td></tr>
+    <tr><td>"DINO" means</td><td>self-DIstillation with NO labels</td><td>DETR with Improved deNoising anchOr boxes (a detector)</td></tr>
+  </tbody></table>
+
+  <h3>Pixel reconstruction vs representation prediction</h3>
+  <table class="stack"><thead><tr><th>Aspect</th><th>Pixel reconstruction (MAE, autoencoder)</th><th>Representation prediction (I-JEPA)</th></tr></thead><tbody>
+    <tr><td>Target</td><td>Pixels</td><td>Embeddings</td></tr>
+    <tr><td>Decoder to pixels</td><td>Yes</td><td>No</td></tr>
+    <tr><td>Learns</td><td>Low-level detail</td><td>High-level meaning</td></tr>
+  </tbody></table>
+
+  <h3>Token-based LLMs vs Large Concept Models</h3>
+  <table class="stack"><thead><tr><th>Aspect</th><th>Token LLM</th><th>LCM</th></tr></thead><tbody>
+    <tr><td>Predicts</td><td>Next token</td><td>Next sentence embedding</td></tr>
+    <tr><td>Space</td><td>Discrete vocabulary</td><td>Continuous SONAR space</td></tr>
+    <tr><td>Languages</td><td>Tokenizer-dependent</td><td>Language-agnostic</td></tr>
+    <tr><td>Maturity</td><td>Production</td><td>Research</td></tr>
+  </tbody></table>
+</section>
+
+<!-- ========== EXAM ========== -->
+<style>
+.mcq{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0;background:var(--panel)}
+.mcq p{font-weight:600;margin-top:0}
+.opts{display:grid;gap:6px}
+.opt{text-align:left;font:15px Inter;padding:10px 12px;border-radius:9px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover{border-color:var(--l)}
+.opt.right{border-color:#1a8a4a;background:color-mix(in srgb,#1a8a4a 14%,var(--panel))}
+.opt.wrong{border-color:var(--b);background:var(--bb)}
+.why{font-size:14.5px;color:var(--mute);margin:8px 0 0;display:none}
+.mcq.done .why{display:block}
+.score{position:sticky;top:8px;z-index:2;background:var(--l);color:var(--lt);border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+</style>
+<section class="view" id="v-exam">
+  <div class="kicker">Section 7 · Exam preparation</div>
+  <h2>Exam prep</h2>
+
+  <h3>Important definitions</h3>
+  <table class="stack"><thead><tr><th>Term</th><th>Definition</th></tr></thead><tbody>
+    <tr><td>Modality</td><td>A type of data: text, image, audio, video.</td></tr>
+    <tr><td>Embedding</td><td>A vector representing meaning; similar things get nearby vectors.</td></tr>
+    <tr><td>Attention</td><td>Each token weighs other tokens by relevance (Q·K) and mixes their values (V).</td></tr>
+    <tr><td>Contrastive learning</td><td>Pull matching pairs together and push mismatched pairs apart in embedding space.</td></tr>
+    <tr><td>Zero-shot</td><td>Doing a task on categories never seen with labels during training.</td></tr>
+    <tr><td>Frozen</td><td>Weights locked, not updated during training.</td></tr>
+    <tr><td>Grounding</td><td>Linking text to a specific image region (box / mask).</td></tr>
+    <tr><td>Self-supervised learning</td><td>Learning from targets the data provides itself, no human labels.</td></tr>
+    <tr><td>EMA teacher</td><td>A network whose weights are a slow moving average of the student's.</td></tr>
+    <tr><td>Soft visual prompt</td><td>Image-derived vectors placed before the text in an LLM's input.</td></tr>
+  </tbody></table>
+
+  <h3>Key differences to say in one breath</h3>
+  <ul>
+    <li><b>VLM vs MLLM:</b> any vision + language model vs LLM-centred model that chats about many modalities.</li>
+    <li><b>Self vs cross:</b> Q, K, V from one source vs Q from one, K/V from another.</li>
+    <li><b>ITC vs ITM:</b> batch-wide similarity of separate vectors vs yes/no on one fused pair.</li>
+    <li><b>Q-Former vs Perceiver Resampler:</b> both learned queries compressing vision; Q-Former is text-aware and feeds tokens into the LLM input; Resampler feeds Flamingo's gated cross-attention layers.</li>
+    <li><b>DINO vs Grounding DINO:</b> self-supervised features vs text-prompted detector (different "DINO").</li>
+    <li><b>MAE vs I-JEPA:</b> predicts pixels vs predicts embeddings.</li>
+    <li><b>LLM vs LCM:</b> next token vs next sentence embedding.</li>
+  </ul>
+
+  <h3>Important architecture diagrams to be able to draw</h3>
+  <div class="flow"><div class="n">Generic MLLM</div><span class="ar">:</span><div class="n v">Image → Vision encoder</div><span class="ar">→</span><div class="n b">Bridge</div><span class="ar">→</span><div class="n l">LLM</div><span class="ar">→</span><div class="n">Text</div></div>
+  <div class="flow"><div class="n">CLIP</div><span class="ar">:</span><div class="n v">Image enc → vec</div><div class="n t">Text enc → vec</div><span class="ar">→</span><div class="n b">cosine sim · InfoNCE</div></div>
+  <div class="flow"><div class="n">BLIP-2</div><span class="ar">:</span><div class="n v fz">ViT</div><span class="ar">→</span><div class="n b">Q-Former (32 q)</div><span class="ar">→</span><div class="n b">Linear</div><span class="ar">→</span><div class="n l fz">LLM</div></div>
+  <div class="flow"><div class="n">Flamingo</div><span class="ar">:</span><div class="n v fz">NFNet</div><span class="ar">→</span><div class="n b">Perceiver Resampler (64)</div><span class="ar">→</span><div class="n b">Gated x-attn</div><span class="ar">↔</span><div class="n l fz">LM layers</div></div>
+  <div class="flow"><div class="n">DINO</div><span class="ar">:</span><div class="n v">crops</div><span class="ar">→</span><div class="n b">Student</div><span class="ar">≈</span><div class="n">EMA Teacher</div></div>
+  <div class="flow"><div class="n">I-JEPA</div><span class="ar">:</span><div class="n v">Context enc</div><span class="ar">→</span><div class="n b">Predictor</div><span class="ar">≈</span><div class="n">Target enc (EMA)</div></div>
+
+  <h3>Short-answer questions</h3>
+  <details class="q"><summary>What is the purpose of the [CLS] token in ViT?</summary><div>A learned extra token that aggregates information from all patches through self-attention; its final vector is used for classification.</div></details>
+  <details class="q"><summary>What are positive and negative pairs in CLIP?</summary><div>Positive: an image and its own caption. Negative: an image and any other caption in the batch.</div></details>
+  <details class="q"><summary>What does the temperature τ do?</summary><div>Scales similarities before softmax: small τ makes the distribution sharper (more confident), large τ softer.</div></details>
+  <details class="q"><summary>How many query tokens does BLIP-2's Q-Former use?</summary><div>32 learned queries, each of dimension 768.</div></details>
+  <details class="q"><summary>Why is Flamingo's gate initialised to zero?</summary><div>So the frozen LLM initially behaves exactly as before; vision is blended in gradually, preserving language skills and stabilising training.</div></details>
+  <details class="q"><summary>What prevents collapse in DINO?</summary><div>Centering and sharpening of the teacher's outputs (plus the EMA teacher).</div></details>
+  <details class="q"><summary>What is frozen in DeepSeek-VL stage 1?</summary><div>The vision encoder and the LLM; only the adaptor is trained.</div></details>
+
+  <h3>Comparison questions</h3>
+  <details class="q"><summary>Compare CLIP and BLIP-2 in purpose and architecture.</summary><div>CLIP: dual encoder, contrastive, matches/retrieves, no generation. BLIP-2: frozen ViT + Q-Former + frozen LLM, generates captions and answers; uses ITC/ITM/ITG then LM.</div></details>
+  <details class="q"><summary>Compare Q-Former and Perceiver Resampler.</summary><div>Both use learned queries + cross-attention to compress visual features into a fixed set (32 vs 64). Q-Former is trained with text-alignment objectives and its outputs become LLM input tokens; the Resampler's outputs are attended to by gated cross-attention layers inside the LLM.</div></details>
+  <details class="q"><summary>Compare DINO and I-JEPA.</summary><div>Both SSL with an EMA target network. DINO matches outputs across augmented views (needs hand-crafted augmentations); I-JEPA predicts embeddings of masked regions from a context region (no augmentations).</div></details>
+  <details class="q"><summary>Compare ordinary object detection with Grounding DINO.</summary><div>Ordinary: fixed classes, image-only input. Grounding DINO: text prompt defines targets, open-vocabulary, outputs boxes with matched phrases.</div></details>
+
+  <h3>Explain in your own words</h3>
+  <details class="q"><summary>Explain contrastive learning to a 12-year-old.</summary><div>Like a matching game: the computer gets lots of photos and captions shuffled together and is rewarded for putting each photo next to its correct caption and away from wrong ones.</div></details>
+  <details class="q"><summary>Explain why a bridge module is needed in an MLLM.</summary><div>The vision encoder and the LLM "speak" different number languages; the bridge translates image features into the format and size the LLM understands, often compressing them.</div></details>
+  <details class="q"><summary>Explain grounding with an everyday example.</summary><div>When someone says "hand me the blue book on the top shelf" and you point to exactly that book, you've grounded the words in the scene.</div></details>
+  <details class="q"><summary>Explain what "predicting representations instead of pixels" means.</summary><div>Guessing the idea of what's hidden ("a dog's head") rather than painting it exactly, pixel by pixel.</div></details>
+
+  <h3>Multiple-choice quiz</h3>
+  <div class="score"><span id="qscore">Score: 0 / 0</span><button class="btn" id="qreset" style="background:var(--lt);color:var(--l);border-color:var(--lt)">Reset quiz</button></div>
+  <div id="quiz"></div>
+
+  <h3>Common mistakes to avoid</h3>
+  <div class="box mi"><ul style="margin:0">
+    <li>Saying CLIP can generate captions (it can't).</li>
+    <li>Mixing up ITC (contrastive, separate encoders) with ITM (binary, fused).</li>
+    <li>Thinking the Q-Former's queries are the user's question (they're learned parameters).</li>
+    <li>Saying BLIP-2 or Flamingo fine-tune the LLM (it's frozen in both).</li>
+    <li>Confusing self-supervised DINO with the DINO detector in Grounding DINO.</li>
+    <li>Calling I-JEPA or DINO generative (they learn features).</li>
+    <li>Forgetting positional embeddings in ViT.</li>
+    <li>Saying zero-shot means "no training" (it means no training on those labels).</li>
+    <li>Writing cross-attention as Q, K, V all from both modalities.</li>
+    <li>Over-claiming LCMs beat LLMs (they're research prototypes).</li>
+  </ul></div>
+</section>
+
+<!-- ========== CHEAT SHEET ========== -->
+<style>
+.cs{columns:2 320px;column-gap:18px}
+.cs .card{break-inside:avoid;margin:0 0 16px}
+.cs dl{margin:0}.cs dt{font:700 15px "Inter Tight";margin-top:8px}.cs dd{margin:0;font-size:15px}
+.cs .flow{padding:10px;gap:5px}.cs .n{font-size:13px;padding:6px 8px}
+</style>
+<section class="view" id="v-cheatsheet">
+  <div class="kicker">Section 8 · Final cheat sheet</div>
+  <h2>Cheat sheet: 10–15 minute revision</h2>
+  <div class="cs">
+    <div class="card"><span class="lbl">One-line definitions</span><dl>
+      <dt>VLM vs MLLM</dt><dd>Any image+text model vs LLM-centred model with extra senses that chats.</dd>
+      <dt>Self- vs cross-attention</dt><dd>Look within your own sequence vs ask another sequence (Q mine, K/V theirs).</dd>
+      <dt>ViT</dt><dd>Image → 16×16 patches → tokens + positions → Transformer → [CLS].</dd>
+      <dt>CLIP</dt><dd>Two encoders trained contrastively so images and captions share a space.</dd>
+      <dt>Image-text embeddings</dt><dd>Meaning coordinates where a photo and its caption are neighbours.</dd>
+      <dt>Zero-shot</dt><dd>Labels → prompts → highest cosine similarity wins; no label-specific training.</dd>
+      <dt>BLIP-1</dt><dd>One model, 3 modes (ITC/ITM/LM) + CapFilt data cleaning.</dd>
+      <dt>BLIP-2</dt><dd>Frozen ViT + trainable Q-Former + frozen LLM, 2 stages.</dd>
+      <dt>Q-Former</dt><dd>32 learned queries cross-attend to image features → LLM tokens.</dd>
+      <dt>ITC / ITM / LM</dt><dd>Align (contrastive) / verify (yes-no) / describe (next word).</dd>
+      <dt>Flamingo</dt><dd>Frozen vision + Perceiver Resampler + frozen LLM with gated cross-attn; few-shot, interleaved.</dd>
+      <dt>Grounding DINO</dt><dd>Text-prompted open-vocabulary detector → boxes for any phrase.</dd>
+      <dt>DINO</dt><dd>Images-only SSL: student matches EMA teacher across crops.</dd>
+      <dt>DeepSeek-VL</dt><dd>Hybrid SigLIP+SAM encoder; stages: adaptor → adaptor+LLM → SFT.</dd>
+      <dt>I-JEPA</dt><dd>Predict embeddings of hidden blocks from a context block.</dd>
+      <dt>LCM</dt><dd>Predict next sentence embedding (SONAR) then decode to text.</dd>
+    </dl></div>
+
+    <div class="card"><span class="lbl">Pipelines</span>
+      <div class="flow"><div class="n v">Image</div><span class="ar">→</span><div class="n v">Vision enc</div><span class="ar">→</span><div class="n b">Bridge</div><span class="ar">→</span><div class="n l">LLM</div><span class="ar">→</span><div class="n">Text</div></div>
+      <div class="flow"><div class="n v">Patches</div><span class="ar">→</span><div class="n v">Embed + pos</div><span class="ar">→</span><div class="n v">Encoder</div><span class="ar">→</span><div class="n">[CLS]</div></div>
+      <div class="flow"><div class="n v fz">ViT</div><span class="ar">→</span><div class="n b">Q-Former</div><span class="ar">→</span><div class="n l fz">LLM</div></div>
+      <div class="flow"><div class="n t">Text</div><span class="ar">→</span><div class="n t">SONAR</div><span class="ar">→</span><div class="n l">LCM</div><span class="ar">→</span><div class="n t">Decoder</div></div>
+    </div>
+
+    <div class="card"><span class="lbl">Abbreviations</span><dl>
+      <dt>CLIP</dt><dd>Contrastive Language–Image Pre-training</dd>
+      <dt>BLIP</dt><dd>Bootstrapping Language-Image Pre-training</dd>
+      <dt>ViT</dt><dd>Vision Transformer</dd>
+      <dt>ITC / ITM / ITG</dt><dd>Image-Text Contrastive / Matching / Generation</dd>
+      <dt>MED</dt><dd>Multimodal mixture of Encoder-Decoder</dd>
+      <dt>DINO (SSL)</dt><dd>self-DIstillation with NO labels</dd>
+      <dt>DINO (detector)</dt><dd>DETR with Improved deNoising anchOr boxes</dd>
+      <dt>GLIP</dt><dd>Grounded Language-Image Pre-training</dd>
+      <dt>JEPA</dt><dd>Joint-Embedding Predictive Architecture</dd>
+      <dt>LCM / SFT / EMA</dt><dd>Large Concept Model / Supervised Fine-Tuning / Exponential Moving Average</dd>
+    </dl></div>
+
+    <div class="card"><span class="lbl">Formulas, simply</span>
+      <div class="formula" style="font-size:14px">Attention = softmax(Q·Kᵀ/√d)·V</div><p style="font-size:14.5px">Score matches, turn into %, mix values.</p>
+      <div class="formula" style="font-size:14px">cos(a,b) = a·b / (|a||b|)</div><p style="font-size:14.5px">Angle between vectors: 1 same, 0 unrelated.</p>
+      <div class="formula" style="font-size:14px">InfoNCE = −log( e^(s₊/τ) / Σ e^(sⱼ/τ) )</div><p style="font-size:14.5px">Softmax probability of the correct pair; penalise if low.</p>
+      <div class="formula" style="font-size:14px">EMA: θ_teacher ← m·θ_teacher + (1−m)·θ_student</div><p style="font-size:14.5px">Teacher slowly follows student (m ≈ 0.996).</p>
+      <div class="formula" style="font-size:14px">I-JEPA loss = ‖ predicted − target ‖²</div><p style="font-size:14.5px">Squared distance in embedding space.</p>
+    </div>
+
+    <div class="card"><span class="lbl">Model → purpose</span><dl>
+      <dt>Retrieval / zero-shot labels</dt><dd>CLIP</dd>
+      <dt>Captioning + matching</dt><dd>BLIP-1</dd>
+      <dt>Cheap VQA with a big LLM</dt><dd>BLIP-2</dd>
+      <dt>Few-shot, video, interleaved chat</dt><dd>Flamingo</dd>
+      <dt>Find "the red car" (boxes)</dt><dd>Grounding DINO, GLIP</dd>
+      <dt>Label-free visual features</dt><dd>DINO / v2 / v3, I-JEPA</dd>
+      <dt>Real-world docs, charts, chat</dt><dd>DeepSeek-VL</dd>
+      <dt>Sentence-level multilingual generation</dt><dd>LCM</dd>
+    </dl></div>
+
+    <div class="card"><span class="lbl">Memory tricks</span><ul style="margin:0;padding-left:18px;font-size:15px">
+      <li><b>Q-K-V = Question, Key-label, Value-content</b>, like a library.</li>
+      <li><b>ITC-ITM-LM = "Compare, Check, Compose"</b>.</li>
+      <li><b>BLIP-2 = "2 frozen giants + 1 tiny translator"</b>.</li>
+      <li><b>Flamingo stands on one leg</b>: the LLM stays still (frozen); gates open slowly from 0.</li>
+      <li><b>Two DINOs</b>: one has <i>No labels</i>, the other draws <i>boxes</i>.</li>
+      <li><b>JEPA guesses the idea, MAE paints the pixels.</b></li>
+      <li><b>DeepSeek-VL = Bridge → Brain → Behaviour</b> (stages 1, 2, 3).</li>
+      <li><b>LCM thinks in sentences, LLM thinks in tokens.</b></li>
+    </ul></div>
+
+    <div class="card" style="background:var(--l);color:var(--lt);border-color:var(--l)"><span class="lbl" style="color:var(--lt);opacity:.8">Must remember for the exam</span><ol style="margin:0;padding-left:20px;font-size:15px">
+      <li>MLLM pipeline: vision encoder → bridge → LLM.</li>
+      <li>Cross-attention: Q from one modality, K/V from the other.</li>
+      <li>ViT: 224px / 16 = 196 patches + [CLS] + positional embeddings.</li>
+      <li>CLIP: N positives on the diagonal, N² − N negatives, symmetric InfoNCE.</li>
+      <li>Zero-shot: "a photo of a {label}" + highest similarity.</li>
+      <li>BLIP-2 Q-Former: 32 queries, frozen ViT and LLM, 2 stages.</li>
+      <li>Flamingo: Perceiver Resampler (64 tokens) + tanh-gated cross-attn initialised at 0.</li>
+      <li>Grounding DINO ≠ DINO. Grounding = text → box.</li>
+      <li>DINO: student/EMA teacher, multi-crop, centering + sharpening.</li>
+      <li>DeepSeek-VL: adaptor only → adaptor + LLM (with text data) → SFT.</li>
+      <li>I-JEPA: context encoder, EMA target encoder, predictor; embeddings not pixels.</li>
+      <li>LCM: SONAR encode → predict next concept → decode; research-stage.</li>
+    </ol></div>
+  </div>
+</section>
+
+<div class="nav2" id="nav2"><button class="btn" id="prevB">← Previous</button><button class="btn pri" id="nextB">Next →</button></div>
+</main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const order=['intro','vlm-mllm','attention','vit','clip','embeddings','zero-shot','blip','qformer','objectives','flamingo','grounding','dino','deepseek-vl','ijepa','lcm','compare','exam','cheatsheet'];
+const topics=order.slice(1,16);
+let cur='intro';
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- routing ---------- */
+function show(id,scroll){
+  if(!order.includes(id)) id='intro';
+  cur=id;
+  $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+id));
+  $$('#rail a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));
+  const i=order.indexOf(id);
+  $('#prevB').disabled=i===0; $('#nextB').disabled=i===order.length-1;
+  $('#prevB').textContent=i>0?'← '+label(order[i-1]):'← Previous';
+  $('#nextB').textContent=i<order.length-1?label(order[i+1])+' →':'Next →';
+  if(document.body.classList.contains('all')){$('#v-'+id).scrollIntoView();return}
+  if(scroll!==false) window.scrollTo({top:0});
+  if(id==='embeddings') drawEmb();
+}
+function label(id){const a=$('#rail a[href="#'+id+'"]');return a?a.textContent.replace(/^\S+/,'').trim():id}
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+$('#prevB').addEventListener('click',()=>{const i=order.indexOf(cur);if(i>0)location.hash=order[i-1]});
+$('#nextB').addEventListener('click',()=>{const i=order.indexOf(cur);if(i<order.length-1)location.hash=order[i+1]});
+$('#allBtn').addEventListener('click',()=>{
+  const on=document.body.classList.toggle('all');
+  $('#allBtn').textContent=on?'Show one topic at a time':'Show all on one page';
+  $('#nav2').style.display=on?'none':'';
+  drawEmb();
+});
+
+/* ---------- progress ---------- */
+let done=store.get('mmai-done')||{};
+function prog(){
+  const n=topics.filter(t=>done[t]).length;
+  $('#progTxt').textContent=n+' of 15 topics studied';
+  $('#progBar').style.width=(n/15*100)+'%';
+  $$('#rail a').forEach(a=>a.classList.toggle('done',!!done[a.getAttribute('href').slice(1)]));
+}
+$$('[data-done]').forEach(c=>{c.checked=!!done[c.dataset.done];c.addEventListener('change',()=>{done[c.dataset.done]=c.checked;store.set('mmai-done',done);prog()})});
+prog();
+
+/* ---------- attention demo ---------- */
+const words=['the','red','car','is','parked','on','the','left'];
+const selfW={
+  1:[.05,.2,.5,.03,.07,.03,.04,.08],
+  2:[.03,.35,.2,.04,.12,.04,.02,.2],
+  4:[.03,.08,.35,.1,.14,.1,.03,.17],
+  7:[.03,.08,.3,.02,.12,.25,.08,.12]};
+const regions=[['red car','A red car'],['road','Grey road'],['tree','Green tree'],['sky','Blue sky']];
+const crossW=[[.02,.35,.4,.02,.08,.02,.02,.09],[.04,.04,.15,.06,.3,.2,.04,.17],[.12,.06,.08,.1,.1,.12,.12,.3],[.13,.12,.12,.13,.12,.12,.13,.13]];
+const msgs=['The car region attends mostly to "red" and "car": exactly the words describing it.','The road region links to "parked" and "on": words about where the car sits.','The tree region has no strong word match; it leans weakly on "left" (position).','Nothing in the sentence describes the sky, so attention is spread almost evenly: a sign of "no relevant word".'];
+let mode='self';
+function renderToks(w,sel){
+  $('#toks').innerHTML=words.map((t,i)=>`<button class="tok${i===sel?' sel':''}" data-i="${i}">${t}<span class="w" style="width:${w?Math.round(w[i]*100/Math.max(...w)*100)/100:0}%"></span></button>`).join('');
+}
+function selfFor(i){
+  if(selfW[i]) return selfW[i];
+  const w=words.map((_,j)=>j===i?.3:Math.max(.02,.25-Math.abs(i-j)*.06));const s=w.reduce((a,b)=>a+b,0);return w.map(x=>x/s);
+}
+function renderRegs(sel){$('#regs').innerHTML=regions.map((r,i)=>`<button class="reg${i===sel?' sel':''}" data-r="${i}">${r[1]}</button>`).join('')}
+$('#toks').addEventListener('click',e=>{const b=e.target.closest('.tok');if(!b||mode!=='self')return;const i=+b.dataset.i;const w=selfFor(i);renderToks(w,i);
+  const top=w.map((x,j)=>[x,j]).filter(p=>p[1]!==i).sort((a,b)=>b[0]-a[0]).slice(0,2).map(p=>`"${words[p[1]]}" (${Math.round(p[0]*100)}%)`);
+  $('#attMsg').textContent=`Query "${words[i]}" attends most to ${top.join(' and ')}. Its new meaning is a mix of these words' values.`});
+$('#regs').addEventListener('click',e=>{const b=e.target.closest('.reg');if(!b)return;const r=+b.dataset.r;renderRegs(r);renderToks(crossW[r],-1);$('#attMsg').textContent='Query = image region "'+regions[r][0]+'". '+msgs[r]});
+function setMode(m){mode=m;$('#mSelf').classList.toggle('on',m==='self');$('#mCross').classList.toggle('on',m==='cross');$('#regWrap').style.display=m==='cross'?'':'none';renderToks(null,-1);renderRegs(-1);
+  $('#attMsg').textContent=m==='self'?'Click "car" to see which words it attends to. The red bar under each word shows the attention weight.':'Click an image region. It acts as the query and asks: "Which words in the sentence are relevant to this image region?"'}
+$('#mSelf').addEventListener('click',()=>setMode('self'));$('#mCross').addEventListener('click',()=>setMode('cross'));
+setMode('self');
+
+/* ---------- ViT figure ---------- */
+const pal=['#7fb3ff','#5a95f0','#3b78dc','#2563d6','#9cc3ff','#d8a24a','#b47c2a','#4d86e6','#6aa2f7','#c79245','#8b5e1f','#3f74d2','#a9cbff','#81aef5','#5d8fe0','#2f62c4'];
+$('#img4').innerHTML=pal.map(c=>`<i style="background:${c}"></i>`).join('');
+$('#seq').innerHTML='<i class="cls" title="[CLS]"></i>'+pal.map((c,i)=>`<i style="background:${c}" title="patch ${i+1}"></i>`).join('');
+
+/* ---------- CLIP matrix ---------- */
+const imgs=['dog photo','cat photo','car photo','pizza photo'],caps=['"a dog"','"a cat"','"a red car"','"a pizza"'];
+const sims=[[.92,.41,.08,.05],[.38,.89,.07,.06],[.06,.05,.94,.10],[.04,.07,.09,.91]];
+$('#mx').innerHTML='<div></div>'+caps.map(c=>`<div class="h ht">${c}</div>`).join('')+imgs.map((im,r)=>`<div class="h hv">${im}</div>`+sims[r].map((s,c)=>`<div class="c${r===c?' d':''}">${s.toFixed(2)}</div>`).join('')).join('');
+
+/* ---------- embedding map ---------- */
+const emb=[['dog photo','"a dog"',.18,.3,.24,.26,.7,.15,.12,.8],['puppy photo','"a puppy"',.27,.4,.32,.36,.3,.6,.85,.35],['cat photo','"a cat"',.34,.17,.39,.2,.55,.85,.2,.55],['car photo','"a red car"',.72,.24,.77,.28,.15,.45,.6,.2],['truck photo','"a truck"',.83,.35,.74,.45,.45,.25,.9,.7],['pizza photo','"a pizza"',.47,.78,.53,.76,.88,.55,.35,.9]];
+let after=true;const svg=$('#emb');
+function drawEmb(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const pad=W<520?36:60,sx=x=>pad+x*(W-2*pad),sy=y=>24+y*(H-48);
+  const small=W<520;
+  svg.innerHTML=`<rect x="1" y="1" width="${W-2}" height="${H-2}" rx="10" fill="var(--panel2)" stroke="var(--line)"/>`+emb.map(p=>{
+    const [ix,iy,tx,ty]=after?[p[2],p[3],p[4],p[5]]:[p[6],p[7],p[8],p[9]];
+    const lx=small?p[0].split(' ')[0]:p[0], lt=small?p[1].replace(/"a (red )?/,'"'):p[1];
+    return `<line x1="${sx(ix)}" y1="${sy(iy)}" x2="${sx(tx)}" y2="${sy(ty)}" stroke="var(--b)" stroke-width="2" stroke-dasharray="${after?'0':'4 4'}" opacity=".7"/>
+    <circle cx="${sx(ix)}" cy="${sy(iy)}" r="9" fill="var(--v)"/>
+    <rect x="${sx(tx)-8}" y="${sy(ty)-8}" width="16" height="16" rx="3" fill="var(--t)"/>
+    <text x="${sx(ix)-12}" y="${sy(iy)+4}" text-anchor="end" font-size="${small?11:13}" fill="var(--v)" font-family="Inter" font-weight="600">${lx}</text>
+    <text x="${sx(tx)+13}" y="${sy(ty)+4}" font-size="${small?11:13}" fill="var(--t)" font-family="Inter" font-weight="600">${lt}</text>`}).join('')
+    +(after?`<text x="${sx(.2)}" y="${sy(.06)}" font-size="12" fill="var(--mute)" font-family="Inter">animals</text><text x="${sx(.72)}" y="${sy(.08)}" font-size="12" fill="var(--mute)" font-family="Inter">vehicles</text><text x="${sx(.45)}" y="${sy(.95)}" font-size="12" fill="var(--mute)" font-family="Inter">food</text>`:'');
+}
+const ro=new ResizeObserver(drawEmb);ro.observe(svg);
+$('#eBefore').addEventListener('click',()=>{after=false;$('#eBefore').classList.add('on');$('#eAfter').classList.remove('on');drawEmb()});
+$('#eAfter').addEventListener('click',()=>{after=true;$('#eAfter').classList.add('on');$('#eBefore').classList.remove('on');drawEmb()});
+
+/* ---------- zero-shot demo ---------- */
+const zs={dog:{s:[.31,.24,.12],svg:'<svg viewBox="0 0 100 100"><ellipse cx="50" cy="56" rx="26" ry="24" fill="#b47c2a"/><ellipse cx="26" cy="44" rx="9" ry="18" fill="#7a5218"/><ellipse cx="74" cy="44" rx="9" ry="18" fill="#7a5218"/><circle cx="41" cy="52" r="4" fill="#15191c"/><circle cx="59" cy="52" r="4" fill="#15191c"/><ellipse cx="50" cy="66" rx="7" ry="5" fill="#15191c"/></svg>'},
+cat:{s:[.22,.30,.11],svg:'<svg viewBox="0 0 100 100"><polygon points="26,40 32,14 46,34" fill="#5b6670"/><polygon points="74,40 68,14 54,34" fill="#5b6670"/><circle cx="50" cy="54" r="27" fill="#7d8892"/><ellipse cx="40" cy="50" rx="4" ry="6" fill="#2a8a3a"/><ellipse cx="60" cy="50" rx="4" ry="6" fill="#2a8a3a"/><polygon points="46,62 54,62 50,67" fill="#e88"/><line x1="20" y1="62" x2="40" y2="64" stroke="#15191c"/><line x1="80" y1="62" x2="60" y2="64" stroke="#15191c"/></svg>'},
+car:{s:[.10,.09,.33],svg:'<svg viewBox="0 0 100 100"><rect x="12" y="50" width="76" height="22" rx="8" fill="#d81f14"/><rect x="28" y="34" width="44" height="22" rx="7" fill="#d81f14"/><rect x="33" y="39" width="15" height="12" rx="2" fill="#cfe0ff"/><rect x="52" y="39" width="15" height="12" rx="2" fill="#cfe0ff"/><circle cx="30" cy="74" r="8" fill="#15191c"/><circle cx="70" cy="74" r="8" fill="#15191c"/></svg>'}};
+const labels=['A photo of a dog','A photo of a cat','A photo of a car'];let zk='dog';
+$('#zpick').innerHTML=Object.keys(zs).map(k=>`<button class="btn" data-z="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('');
+function zrender(){
+  const t=+$('#temp').value;$('#tval').textContent=t.toFixed(2);
+  const s=zs[zk].s,e=s.map(x=>Math.exp(x/t)),sum=e.reduce((a,b)=>a+b,0),p=e.map(x=>x/sum),best=p.indexOf(Math.max(...p));
+  $('#zimg').innerHTML=zs[zk].svg;
+  $$('#zpick .btn').forEach(b=>b.classList.toggle('pri',b.dataset.z===zk));
+  $('#zbars').innerHTML=labels.map((l,i)=>`<div class="brow${i===best?' win':''}"><span>${l} <small style="color:var(--mute)">cos ${s[i].toFixed(2)}</small></span><div class="tr"><b style="width:${(p[i]*100).toFixed(1)}%"></b></div><span>${(p[i]*100).toFixed(1)}%</span></div>`).join('')
+   +`<p style="margin:10px 0 0"><b>Prediction:</b> ${labels[best]}</p>`;
+}
+$('#zpick').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b){zk=b.dataset.z;zrender()}});
+$('#temp').addEventListener('input',zrender);zrender();
+
+/* ---------- Q-Former + I-JEPA grids ---------- */
+$('#qgrid').innerHTML=Array.from({length:32},(_,i)=>`<i title="query ${i+1}"></i>`).join('');
+const tgt=new Set(['1,1','1,2','2,1','2,2','1,5','1,6','5,2','5,3','6,2','6,3','5,6','6,6','6,5','5,5']);
+const ctx=(r,c)=>r>=0&&r<8&&c>=0&&c<8&&!(r===7||c===0&&r>5);
+$('#jgrid').innerHTML=Array.from({length:64},(_,k)=>{const r=Math.floor(k/8),c=k%8,key=r+','+c;return `<i class="${tgt.has(key)?'t':ctx(r,c)?'c':''}"></i>`}).join('');
+
+/* ---------- quiz ---------- */
+const Q=[
+['In cross-attention, where do the keys (K) and values (V) come from?',['The same sequence as the queries','A different sequence (the other modality)','Random noise','The loss function'],1,'Q comes from one sequence; K and V come from the other. That is what lets one modality pull information from the other.'],
+['A 224×224 image split into 16×16 patches gives how many patches?',['14','49','196','256'],2,'224 ÷ 16 = 14 per side, and 14 × 14 = 196.'],
+['Why does ViT add positional embeddings?',['To make images smaller','Because self-attention is order-blind','To add colour','To replace the [CLS] token'],1,'Without them, a shuffled image would look the same to the Transformer.'],
+['What does CLIP directly output?',['A generated caption','Bounding boxes','Embeddings whose similarity scores image-text matches','A segmentation mask'],2,'CLIP is a dual encoder: it produces vectors and compares them. It cannot write.'],
+['In a CLIP batch of N image-caption pairs, how many negative pairs are there?',['N','2N','N² − N','N²'],2,'The N×N matrix has N positives on the diagonal and N² − N negatives elsewhere.'],
+['How does CLIP choose a label in zero-shot classification?',['It retrains on the labels','Highest cosine similarity between image and label prompts','Random choice','Largest number of pixels'],1,'Encode "a photo of a {label}" for each label and pick the closest to the image embedding.'],
+['The 32 query tokens in BLIP-2\'s Q-Former are…',['The words of the user\'s question','Learned parameters, the same for every image','Image patches','Outputs of the LLM'],1,'They are trainable vectors that learn what visual information to extract.'],
+['Which parts are trained in BLIP-2?',['The image encoder and LLM','Only the Q-Former (plus a linear projection)','Everything','Only the LLM'],1,'Both the image encoder and the LLM are frozen.'],
+['Image-Text Matching (ITM) is best described as…',['Contrastive alignment across the batch','Binary classification of one fused image-text pair','Next-word prediction','Pixel reconstruction'],1,'ITM fuses the pair with cross-attention and outputs match / no match, often with hard negatives.'],
+['Flamingo\'s gated cross-attention gate is initialised so that…',['Vision dominates immediately','tanh(0) = 0, so the frozen LLM is unchanged at the start','The LLM is unfrozen','Text is ignored'],1,'The gate starts closed and opens during training, protecting the LLM\'s language skills.'],
+['What does Flamingo\'s Perceiver Resampler produce?',['A caption','A fixed number (64) of visual tokens','Bounding boxes','A class label'],1,'It compresses any number of image/video features into a fixed set of visual latent tokens.'],
+['The "DINO" in Grounding DINO refers to…',['Self-distillation with no labels','A DETR-based object detector','A dinosaur dataset','A text encoder'],1,'"DETR with Improved deNoising anchOr boxes". It is unrelated to Meta\'s self-supervised DINO.'],
+['In self-supervised DINO, the teacher network is updated by…',['Backpropagation from labels','An exponential moving average of the student\'s weights','Copying a CLIP model','It is never updated'],1,'Teacher = slow average of the student; only the student gets gradients.'],
+['In DeepSeek-VL stage 1, what is trained?',['Only the vision-language adaptor','Only the LLM','The vision encoder only','Everything'],0,'Vision encoder and LLM are frozen; the adaptor warms up first.'],
+['What does I-JEPA predict?',['Pixels of masked regions','Embeddings of masked target blocks','Captions','Class labels'],1,'It predicts in representation space, which focuses on meaning instead of pixel detail.'],
+['A Large Concept Model predicts…',['The next token','The next sentence embedding in SONAR space','The next image patch','Bounding boxes'],1,'Then a SONAR decoder turns the predicted embedding back into text.']];
+let right=0,answered=0;
+function quiz(){right=0;answered=0;
+  $('#quiz').innerHTML=Q.map((q,i)=>`<div class="mcq" data-q="${i}"><p>${i+1}. ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="opt" data-o="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><p class="why">${q[3]}</p></div>`).join('');
+  $('#qscore').textContent='Score: 0 / 0 (of '+Q.length+')';}
+$('#quiz').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const box=b.closest('.mcq');if(box.classList.contains('done'))return;
+  const q=Q[+box.dataset.q],o=+b.dataset.o;box.classList.add('done');answered++;
+  box.querySelectorAll('.opt')[q[2]].classList.add('right');if(o===q[2])right++;else b.classList.add('wrong');
+  $('#qscore').textContent=`Score: ${right} / ${answered} (of ${Q.length})`+(answered===Q.length?(right>=13?' · Excellent, exam-ready!':right>=9?' · Good, review the red ones':' · Revisit the topics and try again'):'');});
+$('#qreset').addEventListener('click',quiz);quiz();
+
+show(location.hash.slice(1),false);
+}
+</script>
+</body>
+</html>
