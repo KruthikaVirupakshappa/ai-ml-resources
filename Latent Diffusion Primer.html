@@ -1,0 +1,2050 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Latent Diffusion Primer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: sticky header with progress; left topic rail on wide screens; one topic visible at a time, split into small steps. */
+:root{
+  --bg:#EDF2F4; --surface:#FFFFFF; --surface-2:#E2EAEE; --ink:#14283A; --muted:#4E6477; --line:#C7D4DC;
+  --accent:#1D6A86; --accent-ink:#FFFFFF; --accent-soft:#D3E7EF;
+  --noise:#B86A1E; --noise-soft:#F5E6D4;
+  --real:#5A4A99; --real-soft:#E6E1F5;
+  --good:#2C7A4C; --good-soft:#DAEEE1; --bad:#AD3F37; --bad-soft:#F6DEDB;
+  --shadow:0 1px 2px rgba(20,40,58,.06),0 4px 14px rgba(20,40,58,.06);
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1820; --surface:#14232E; --surface-2:#1B2E3B; --ink:#E2EBF0; --muted:#9BB0BF; --line:#2A4152;
+  --accent:#6CB7D2; --accent-ink:#0B1A22; --accent-soft:#17384A;
+  --noise:#E3A262; --noise-soft:#3A2916;
+  --real:#B6A8EE; --real-soft:#29244A;
+  --good:#6FC892; --good-soft:#163226; --bad:#EC8C82; --bad-soft:#3B1F1C;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1820; --surface:#14232E; --surface-2:#1B2E3B; --ink:#E2EBF0; --muted:#9BB0BF; --line:#2A4152;
+  --accent:#6CB7D2; --accent-ink:#0B1A22; --accent-soft:#17384A;
+  --noise:#E3A262; --noise-soft:#3A2916;
+  --real:#B6A8EE; --real-soft:#29244A;
+  --good:#6FC892; --good-soft:#163226; --bad:#EC8C82; --bad-soft:#3B1F1C;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.7rem,4.2vw,2.5rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.65rem;font-weight:700}
+h3{font-size:1.25rem;font-weight:700}
+h4{font-size:.78rem;font-family:var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+p{margin:0}
+code,.mono{font-family:var(--f-mono);font-size:.88em}
+a{color:var(--accent)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px}
+.top-in{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-family:var(--f-display);font-weight:700;font-size:1.08rem;display:flex;align-items:center;gap:10px;cursor:pointer;background:none;border:0;padding:0}
+.brand-mark{display:grid;grid-template-columns:repeat(4,7px);gap:2px}
+.brand-mark i{width:7px;height:7px;border-radius:1px;background:var(--accent)}
+.brand-mark i:nth-child(3n){background:var(--noise)} .brand-mark i:nth-child(5n){background:var(--line)}
+.prog{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:.88rem;color:var(--muted)}
+.prog-bar{width:150px;height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.prog-bar span{display:block;height:100%;width:0;background:var(--good);transition:width .4s}
+.menu-btn{display:none;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 12px;font-size:.9rem;cursor:pointer}
+
+/* shell */
+.shell{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:22px 60px}
+.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 70px);align-self:start;max-height:calc(100vh - 90px);overflow:auto;padding-right:4px}
+.rail-group{font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700;margin:14px 0 4px 10px}
+.rail-group:first-child{margin-top:0}
+.rail button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;border:0;background:none;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:.95rem;color:var(--ink)}
+.rail button:hover{background:var(--surface-2)}
+.rail button[aria-current="page"]{background:var(--accent-soft);font-weight:700}
+.tick{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:11px;color:var(--accent-ink)}
+.done .tick{background:var(--good);border-color:var(--good);color:var(--surface)}
+main{min-width:0}
+.view{max-width:880px;display:grid;gap:22px}
+.view-head{display:grid;gap:8px}
+.eyebrow{font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;font-weight:700;color:var(--accent)}
+.lede{font-size:1.08rem;color:var(--muted);max-width:66ch}
+
+/* cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);display:grid;gap:14px;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.panel{background:var(--surface-2);border-radius:8px;padding:14px;display:grid;gap:6px;min-width:0}
+.prose{display:grid;gap:10px;max-width:68ch}
+ul.clean{margin:0;padding-left:1.15em;display:grid;gap:4px}
+
+/* concept card */
+.concept{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.concept > div,.concept > figure{background:var(--surface-2);border-radius:8px;padding:14px;margin:0;display:grid;gap:6px;align-content:start;min-width:0}
+.concept figure{grid-column:1/-1;background:var(--surface);border:1px dashed var(--line);justify-items:center;text-align:center}
+.concept figcaption{font-size:.85rem;color:var(--muted)}
+.one-line{border-left:4px solid var(--accent);padding:8px 14px;background:var(--accent-soft);border-radius:0 8px 8px 0}
+.why{border-left:4px solid var(--noise);padding:8px 14px;background:var(--noise-soft);border-radius:0 8px 8px 0}
+.io{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.io > div{border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:4px}
+.io b.lab{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+
+/* badges */
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:3px 9px;border-radius:99px;width:max-content}
+.b-real{background:var(--real-soft);color:var(--real)}
+.b-ill{background:var(--noise-soft);color:var(--noise)}
+.b-concept{background:var(--accent-soft);color:var(--accent)}
+.real{border:1.5px solid var(--real);background:var(--real-soft);border-radius:var(--r);padding:16px;display:grid;gap:10px;min-width:0}
+.real table{background:var(--surface)}
+
+/* flows */
+.flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;row-gap:12px}
+.node{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 11px;font-size:.9rem;text-align:center;display:grid;justify-items:center;gap:4px;line-height:1.3}
+.node.acc{border-color:var(--accent);background:var(--accent-soft)}
+.node.nz{border-color:var(--noise);background:var(--noise-soft)}
+.node small{color:var(--muted);font-size:.75rem}
+.arr{width:34px;height:12px;flex:none;background:linear-gradient(90deg,var(--accent) 50%,transparent 50%) 0 50%/10px 2px repeat-x;position:relative;animation:dash 1s linear infinite}
+.arr::after{content:"";position:absolute;right:-2px;top:1px;border-left:8px solid var(--accent);border-top:5px solid transparent;border-bottom:5px solid transparent}
+@keyframes dash{to{background-position:10px 50%}}
+.plus{font-family:var(--f-display);font-size:1.4rem;color:var(--muted)}
+
+/* canvases */
+canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;border-radius:4px;background:#000;display:block;max-width:100%}
+canvas.sm{width:64px;height:64px} canvas.md{width:112px;height:112px} canvas.lg{width:200px;height:200px} canvas.xs{width:44px;height:44px}
+.tiles{display:grid;grid-template-columns:repeat(2,auto);gap:4px;justify-content:center}
+.thumbrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.thumb{display:grid;justify-items:center;gap:3px;font-size:.78rem;color:var(--muted)}
+
+/* stepper */
+.steptabs{display:flex;flex-wrap:wrap;gap:6px}
+.steptabs button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:4px 12px;font-size:.84rem;cursor:pointer;display:flex;gap:6px;align-items:center}
+.steptabs button .n{font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.steptabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.steptabs button[aria-selected="true"] .n{color:var(--accent-ink)}
+.steptabs button.seen:not([aria-selected="true"]){border-color:var(--accent)}
+.step{display:grid;gap:16px}
+.stepnav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1.5px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer;font-size:.95rem}
+.btn:hover{background:var(--accent-soft)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.ghost{border-color:var(--line);color:var(--ink)}
+.btn[disabled]{opacity:.4;cursor:default}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:99px;padding:4px 12px;cursor:pointer;font-size:.88rem}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+
+/* knowledge check */
+.check{border:1.5px solid var(--accent);border-radius:var(--r);padding:16px;display:grid;gap:10px;background:var(--surface)}
+.check .q{font-weight:700}
+.opts{display:grid;gap:6px}
+.opts button{text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;cursor:pointer}
+.opts button:hover{border-color:var(--accent)}
+.opts button.ok{border-color:var(--good);background:var(--good-soft)}
+.opts button.no{border-color:var(--bad);background:var(--bad-soft)}
+.fb{font-size:.94rem}
+.fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+
+/* tables */
+.tw{overflow-x:auto;border-radius:8px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--surface-2);font-weight:700;font-size:.82rem}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-family:var(--f-mono);font-size:.85rem}
+
+/* details */
+details{border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+details > summary{cursor:pointer;padding:10px 14px;font-weight:700;list-style:none;display:flex;gap:10px;align-items:baseline}
+details > summary::-webkit-details-marker{display:none}
+details > summary::before{content:"+";font-family:var(--f-mono);color:var(--accent);width:1em;flex:none}
+details[open] > summary::before{content:"–"}
+details > .dbody{padding:0 14px 14px 38px;display:grid;gap:8px}
+.stack{display:grid;gap:8px}
+
+/* dashboard */
+.dash{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.dash button{display:grid;gap:6px;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:var(--r);padding:12px 14px;cursor:pointer;min-height:84px;align-content:start}
+.dash button:hover{border-color:var(--accent)}
+.dash .dn{font-family:var(--f-mono);font-size:.75rem;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.dash .dt{font-family:var(--f-display);font-weight:700;font-size:1.02rem;line-height:1.25}
+.dash .done-pill{font-family:var(--f-body);font-size:.7rem;font-weight:700;color:var(--good);text-transform:uppercase;letter-spacing:.06em}
+.dash button.done{border-color:var(--good)}
+
+/* view footer */
+.vfoot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px;align-items:center}
+
+/* tooltip */
+.t{border-bottom:1.5px dotted var(--accent);cursor:help}
+#tip{position:fixed;z-index:50;max-width:280px;background:var(--ink);color:var(--bg);font-size:.86rem;line-height:1.45;padding:9px 12px;border-radius:8px;pointer-events:none;box-shadow:var(--shadow)}
+#tip b{display:block;font-family:var(--f-display);margin-bottom:2px}
+
+/* sliders */
+input[type=range]{width:100%;accent-color:var(--accent)}
+.readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.readout div{background:var(--surface-2);border-radius:8px;padding:8px 10px;display:grid}
+.readout small{color:var(--muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.06em}
+.readout b{font-family:var(--f-mono);font-size:1rem}
+.meter{height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden;display:flex}
+.meter i{display:block;height:100%}
+
+/* u-net */
+.unet{display:grid;grid-template-columns:minmax(0,1fr) 70px minmax(0,1fr);gap:8px 0;align-items:center}
+.ub{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 10px;cursor:pointer;text-align:center;font-size:.86rem;line-height:1.3;display:grid;gap:2px}
+.ub small{color:var(--muted);font-family:var(--f-mono);font-size:.72rem}
+.ub:hover{border-color:var(--accent)}
+.ub[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.ub.attn{border-style:double;border-width:3px}
+.ub.uio{border-color:var(--noise);background:var(--noise-soft)}
+.skip{height:2px;background:repeating-linear-gradient(90deg,var(--real) 0 6px,transparent 6px 10px);position:relative}
+.skip::after{content:"";position:absolute;right:-1px;top:-4px;border-left:7px solid var(--real);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.down,.up{text-align:center;font-size:.75rem;color:var(--muted)}
+.mid{grid-column:1/-1;justify-self:center;width:min(380px,100%)}
+
+/* pipeline */
+.pipe{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pipe button{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 10px;font-size:.85rem;cursor:pointer;display:flex;gap:6px;align-items:center}
+.pipe button .n{font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
+.pipe button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+.pipe .pa{color:var(--muted);font-size:.8rem}
+.pipe button.tr{border-left:4px solid var(--accent)} .pipe button.sa{border-left:4px solid var(--noise)}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 14px}
+.kv dt{font-weight:700;color:var(--muted);font-size:.86rem}
+.kv dd{margin:0;min-width:0}
+
+/* tabs */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:8px 14px;cursor:pointer;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* shape tracker */
+.shape{display:flex;gap:4px;flex-wrap:wrap;align-items:center;font-family:var(--f-mono);font-size:1.15rem}
+.shape .dim{border:1.5px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer;background:var(--surface)}
+.shape .dim[data-d="B"]{border-color:var(--real)} .shape .dim[data-d="C"]{border-color:var(--noise)} .shape .dim[data-d="H"],.shape .dim[data-d="W"]{border-color:var(--accent)}
+.stackvis{display:flex;align-items:flex-end;justify-content:center;gap:28px;min-height:190px;padding:10px;flex-wrap:wrap}
+.chstack{position:relative}
+.chstack i{position:absolute;border:1.5px solid var(--ink);border-radius:2px}
+
+/* checklists */
+.cl{display:grid;gap:6px}
+.cl label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer}
+.cl input{margin-top:5px;accent-color:var(--good);width:16px;height:16px;flex:none}
+.cl small{color:var(--muted);display:block}
+
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+.vs > div{padding:14px;display:grid;gap:6px;align-content:start;min-width:0}
+.vs > div:first-child{border-right:1px solid var(--line)}
+.vs h3{font-size:1.02rem}
+
+.steps-list{display:grid;gap:6px;counter-reset:s;margin:0;padding:0;list-style:none}
+.steps-list li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border-radius:8px;border:1px solid transparent;transition:background .25s,border-color .25s}
+.steps-list li::before{content:counter(s);font-family:var(--f-mono);font-size:.75rem;width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);margin-top:2px}
+.steps-list li.hl{background:var(--accent-soft);border-color:var(--accent)}
+
+.eq{font-family:var(--f-mono);font-size:1rem;background:var(--surface-2);border-radius:8px;padding:12px 14px;overflow-x:auto;white-space:nowrap}
+.eq .s{color:var(--accent);font-weight:700} .eq .n{color:var(--noise);font-weight:700} .eq .r{color:var(--real);font-weight:700}
+.svgbox{width:100%;overflow-x:auto}
+.svgbox svg{display:block;max-width:100%;height:auto;margin:0 auto}
+.small{font-size:.86rem;color:var(--muted)}
+.gl-item{display:grid;grid-template-columns:200px minmax(0,1fr);gap:4px 16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.gl-item dt{font-weight:700;font-family:var(--f-display)}
+.gl-item dd{margin:0}
+input[type=search]{width:100%;font:inherit;padding:9px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+
+@media (max-width:980px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .rail{display:none;position:static;max-height:none;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px}
+  .rail.open{display:block}
+  .menu-btn{display:inline-block}
+}
+@media (max-width:640px){
+  .grid2,.grid3,.concept,.io,.vs{grid-template-columns:minmax(0,1fr)}
+  .vs > div:first-child{border-right:0;border-bottom:1px solid var(--line)}
+  .readout{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .prog-bar{width:80px}
+  .kv,.gl-item{grid-template-columns:minmax(0,1fr)}
+  .unet{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr)}
+  .ub{font-size:.78rem;padding:6px}
+  body{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <button class="brand" id="brand" aria-label="Go to Start Here"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Latent Diffusion Primer</button>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="rail">Topics</button>
+    <div class="prog" aria-live="polite"><span id="progTxt">0 of 16 topics complete</span><span class="prog-bar"><span id="progBar"></span></span></div>
+  </div>
+</header>
+
+<div class="shell">
+<nav class="rail" id="rail" aria-label="Topics"></nav>
+<main id="main">
+
+<!-- ============================ START ============================ -->
+<section class="view" data-view="start">
+  <div class="view-head">
+    <span class="eyebrow">Homework 9 · DATA 266</span>
+    <h1>How a computer turns random noise into a new piece of clothing</h1>
+    <p class="lede">This guide teaches latent diffusion from the ground up, one idea at a time, and then walks through your homework from the first line of code to the final 8×8 grid of generated images.</p>
+  </div>
+
+  <div class="card">
+    <h3>The homework goal, in one picture</h3>
+    <p class="one-line">We want to train a model that starts with random noise and generates a new FashionMNIST image belonging to a requested class, such as a shoe, shirt, bag or dress.</p>
+    <div class="flow" aria-label="Random noise plus a class label goes through a denoising process and becomes a generated image">
+      <div class="node nz"><canvas class="px md" data-kind="noise" width="28" height="28"></canvas><small>random noise</small></div>
+      <span class="plus">+</span>
+      <div class="node acc" style="padding:14px"><b>"Ankle boot"</b><small>class label 9</small></div>
+      <span class="arr"></span>
+      <div class="node"><div class="thumbrow" style="gap:4px"><canvas class="px xs" data-kind="boot" data-t="800" width="28" height="28"></canvas><canvas class="px xs" data-kind="boot" data-t="500" width="28" height="28"></canvas><canvas class="px xs" data-kind="boot" data-t="250" width="28" height="28"></canvas></div><small>denoising, step by step</small></div>
+      <span class="arr"></span>
+      <div class="node"><canvas class="px md" data-kind="boot" width="28" height="28"></canvas><small>new ankle boot</small></div>
+    </div>
+    <span class="badge b-ill">Illustration · drawn by this page</span>
+  </div>
+
+  <div class="card">
+    <h3>What the finished homework should show</h3>
+    <div class="grid2">
+      <ul class="clean">
+        <li>An <b>8×8 grid of 64 generated images</b>, requested as classes 0–9 repeated, where each image clearly looks like its class.</li>
+        <li>A <b>VAE reconstruction check</b>: images that go through the compressor and back look almost the same, with a small error number.</li>
+        <li>A <b>forward-diffusion figure</b>: the same item buried under more and more noise.</li>
+      </ul>
+      <ul class="clean">
+        <li>A <b>training curve</b>: the model's error goes down over 50 epochs.</li>
+        <li>Evidence that the <b>class label controls</b> what comes out, and that <b>guidance</b> makes the requested class stronger.</li>
+        <li>A short written <b>analysis</b> of what worked and what did not.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>How to use this guide</h3>
+    <div class="grid3">
+      <div class="panel"><span class="badge b-concept">Concept</span><p>General explanations that are true of any latent diffusion model.</p></div>
+      <div class="panel"><span class="badge b-ill">Illustration</span><p>Pictures this page draws with simple code. They show the idea, not a real model's output.</p></div>
+      <div class="panel"><span class="badge b-real">From your run</span><p>Real numbers from your executed notebook on the Colab A100. Nothing else is presented as a result.</p></div>
+    </div>
+    <p class="small">Words with a <span class="t" data-g="dotted">dotted underline</span> show a short definition when you hover or tap them. Each topic is split into small steps, ends with a quick knowledge check, and can be marked complete.</p>
+  </div>
+
+  <div class="card">
+    <h3>Topics</h3>
+    <p class="small">Go in order the first time. Later, jump to any topic.</p>
+    <div class="dash" id="dash"></div>
+  </div>
+</section>
+
+<!-- ============================ IMAGE BASICS ============================ -->
+<section class="view" data-view="image-basics" hidden>
+  <div class="view-head">
+    <span class="eyebrow">Foundations</span>
+    <h2>Image basics: how a computer sees, learns and generates</h2>
+    <p class="lede">Before any model, we need to know what an image is to a computer, what learning means, and what "generating" an image means.</p>
+  </div>
+  <div class="stepper">
+
+  <article class="step" data-title="Images are numbers">
+    <h3>What an image is to a computer</h3>
+    <div class="concept">
+      <div><h4>Plain English</h4><p>A computer cannot see a picture. It stores an image as a grid of numbers. Each number says how bright one tiny square of the picture is. Everything a model does with images is arithmetic on these numbers.</p></div>
+      <div><h4>Analogy</h4><p>A paint-by-numbers sheet. The sheet is just a grid of numbers until someone paints each square the matching color.</p></div>
+      <figure>
+        <div class="grid2" style="align-items:center;width:100%">
+          <div style="display:grid;justify-items:center;gap:6px"><canvas id="pxCanvas" class="px lg" width="28" height="28" tabindex="0" aria-label="A 28 by 28 T-shirt. Hover to read pixel values."></canvas><span class="small" id="pxRead">Hover or tap the T-shirt to read a pixel.</span></div>
+          <div style="display:grid;gap:6px;justify-items:center"><span class="small">Numbers in a 6×6 patch at the neckline</span><div class="tw" style="width:max-content;max-width:100%"><table id="pxTable" style="font-family:var(--f-mono);font-size:.78rem"></table></div></div>
+        </div>
+        <figcaption>0 = black, 255 = white. <span class="badge b-ill">Illustration</span></figcaption>
+      </figure>
+      <div><h4>In FashionMNIST</h4><p>Every image is 28 squares wide and 28 tall: 784 numbers between 0 and 255.</p></div>
+      <div><h4>Why it matters</h4><p>Because images are numbers, we can add noise to them, compress them and feed them to a neural network.</p></div>
+    </div>
+    <p class="one-line"><b>In one sentence:</b> an image is a grid of brightness numbers, and that is all the computer ever works with.</p>
+  </article>
+
+  <article class="step" data-title="Pixels & channels">
+    <h3>Pixels, grayscale, RGB, channels, width and height</h3>
+    <div class="concept">
+      <div><h4>Plain English</h4><p>A <span class="t" data-g="pixel">pixel</span> is one square of the grid. <b>Width</b> and <b>height</b> count pixels across and down. A <span class="t" data-g="grayscale">grayscale</span> image has one number per pixel. A color (<span class="t" data-g="rgb">RGB</span>) image has three numbers per pixel: red, green and blue. Each of those layers is called a <span class="t" data-g="channel">channel</span>.</p></div>
+      <div><h4>Analogy</h4><p>Channels are like transparent sheets stacked on a light table: one tinted red, one green, one blue. Looking through all three gives the full color.</p></div>
+      <figure>
+        <div class="grid2" style="width:100%;align-items:center">
+          <div style="display:grid;gap:8px">
+            <label class="small" for="rS">Red channel <b id="rV">200</b></label><input id="rS" type="range" min="0" max="255" value="200">
+            <label class="small" for="gS">Green channel <b id="gV">120</b></label><input id="gS" type="range" min="0" max="255" value="120">
+            <label class="small" for="bS">Blue channel <b id="bV">60</b></label><input id="bS" type="range" min="0" max="255" value="60">
+          </div>
+          <div style="display:grid;justify-items:center;gap:6px"><div id="swatch" style="width:110px;height:110px;border-radius:10px;border:1px solid var(--line)"></div><span class="small">one pixel = 3 numbers</span><button class="btn ghost" id="grayBtn">Set all three equal (gray)</button></div>
+        </div>
+        <figcaption>When red, green and blue are equal, the pixel is a shade of gray. That is how a grayscale image becomes 3 channels in the homework.</figcaption>
+      </figure>
+      <div><h4>In FashionMNIST</h4><p>Images are grayscale: 1 channel × 28 height × 28 width. The Stable Diffusion VAE expects color, so the homework copies the gray layer three times.</p></div>
+      <div><h4>Remember</h4><p>Channels are layers of the <i>same</i> picture. They are not classes and not separate images.</p></div>
+    </div>
+    <p class="one-line"><b>In one sentence:</b> an image has a height, a width and one or more channels, and each channel is a full grid of numbers.</p>
+  </article>
+
+  <article class="step" data-title="Datasets">
+    <h3>What a dataset is</h3>
+    <div class="concept">
+      <div><h4>Plain English</h4><p>A <span class="t" data-g="dataset">dataset</span> is a large collection of examples a model learns from. For images with categories, each example is an image plus a <span class="t" data-g="label">label</span> saying what it shows.</p></div>
+      <div><h4>Analogy</h4><p>A huge stack of flashcards: a picture on the front, its name on the back.</p></div>
+      <figure><div class="thumbrow" id="classRow"></div><figcaption>The 10 FashionMNIST classes and their label numbers. <span class="badge b-ill">Illustration</span></figcaption></figure>
+      <div><h4>In FashionMNIST</h4><p>70,000 grayscale clothing images in 10 classes: 60,000 for training and 10,000 held back for testing.</p></div>
+      <div><h4>Why a test set?</h4><p>Images the model never trained on show whether it learned general patterns or just memorized.</p></div>
+    </div>
+    <p class="one-line"><b>In one sentence:</b> a dataset is the collection of labeled examples the model learns from.</p>
+  </article>
+
+  <article class="step" data-title="Training">
+    <h3>What training means</h3>
+    <div class="concept">
+      <div><h4>Plain English</h4><p>A model has many adjustable numbers called <span class="t" data-g="parameter">parameters</span>. <b>Training</b> shows the model an example, measures how wrong its answer is with a <span class="t" data-g="loss">loss</span>, and nudges every parameter a little to be less wrong next time. This repeats many thousands of times.</p></div>
+      <div><h4>Analogy</h4><p>Learning darts. Throw, see how far you missed, adjust your arm slightly, throw again. After thousands of throws you hit near the center.</p></div>
+      <figure>
+        <div class="flow"><div class="node">example</div><span class="arr"></span><div class="node acc">model guesses</div><span class="arr"></span><div class="node nz">measure error<small>loss</small></div><span class="arr"></span><div class="node">adjust parameters</div><span class="arr"></span><div class="node">repeat</div></div>
+        <figcaption>The training loop.</figcaption>
+      </figure>
+      <div><h4>In your homework</h4><p>The U-Net saw batches of 128 latents, 469 batches per pass over the data, for 50 passes: 23,450 small adjustments.</p></div>
+      <div><h4>Key words</h4><p>One pass over the whole training set is an <span class="t" data-g="epoch">epoch</span>. A group of examples processed together is a <span class="t" data-g="batch">batch</span>.</p></div>
+    </div>
+    <p class="one-line"><b>In one sentence:</b> training is repeated guess, measure, adjust, until the model's guesses become good.</p>
+  </article>
+
+  <article class="step" data-title="Neural networks">
+    <h3>What a neural network does</h3>
+    <div class="concept">
+      <div><h4>Plain English</h4><p>A <span class="t" data-g="neural-network">neural network</span> is a function built from many simple layers. Each layer multiplies its input by learned numbers, adds them up and passes the result through a simple bend (an <span class="t" data-g="activation">activation</span>). Stacking many layers lets it represent very complicated input-to-output rules.</p></div>
+      <div><h4>Analogy</h4><p>An assembly line of workers. Each worker does one small, simple change. Together the line turns raw material into a finished product.</p></div>
+      <figure>
+        <svg viewBox="0 0 360 150" width="360" role="img" aria-label="Inputs flow through two hidden layers to outputs">
+          <g id="nnSvg"></g>
+        </svg>
+        <figcaption>Numbers in → layers of simple calculations → numbers out.</figcaption>
+      </figure>
+      <div><h4>In your homework</h4><p>Two networks: the VAE (83.7 million parameters, already trained, never changed) and the U-Net (11.29 million parameters, trained by you).</p></div>
+      <div><h4>Input and output</h4><p>Both input and output are grids of numbers. For the U-Net, a noisy latent goes in and a noise estimate of the same shape comes out.</p></div>
+    </div>
+    <p class="one-line"><b>In one sentence:</b> a neural network is a big adjustable function that learns its rule from examples.</p>
+  </article>
+
+  <article class="step" data-title="Image generation">
+    <h3>What image generation means</h3>
+    <div class="concept">
+      <div><h4>Plain English</h4><p><b>Generating</b> means producing a brand-new image that looks like it could belong to the dataset, but is not a copy of any training image.</p></div>
+      <div><h4>Analogy</h4><p>A fashion student who has studied thousands of sneakers can sketch a new sneaker that nobody has drawn before.</p></div>
+      <figure>
+        <div class="flow"><div class="node nz"><canvas class="px sm" data-kind="noise" data-seed="7" width="28" height="28"></canvas><small>new random start</small></div><span class="arr"></span><div class="node acc">generator</div><span class="arr"></span><div class="node"><canvas class="px sm" data-kind="sneaker" width="28" height="28"></canvas><small>new sneaker</small></div></div>
+        <figcaption>A different random start gives a different new image. <span class="badge b-ill">Illustration</span></figcaption>
+      </figure>
+      <div><h4>In FashionMNIST</h4><p>Your model generates 128×128 clothing images that look like FashionMNIST items of a requested class.</p></div>
+      <div><h4>Where the variety comes from</h4><p>The random starting noise. Same model, different noise → different item.</p></div>
+    </div>
+    <p class="one-line"><b>In one sentence:</b> image generation creates new, realistic images instead of describing existing ones.</p>
+  </article>
+
+  <article class="step" data-title="Classify vs generate">
+    <h3>Classification versus generation</h3>
+    <div class="concept">
+      <div><h4>Classification</h4><p>Image in → label out. "What is this?" The answer is one of 10 classes.</p></div>
+      <div><h4>Generation</h4><p>Label (and randomness) in → image out. "Draw me one of these." The answer is 49,152 numbers that must look right together.</p></div>
+      <figure>
+        <div style="display:grid;gap:14px">
+          <div class="flow"><div class="node"><canvas class="px sm" data-kind="bag" width="28" height="28"></canvas></div><span class="arr"></span><div class="node acc">classifier</div><span class="arr"></span><div class="node"><b>"Bag"</b></div></div>
+          <div class="flow"><div class="node nz"><canvas class="px sm" data-kind="noise" data-seed="3" width="28" height="28"></canvas></div><span class="plus">+</span><div class="node"><b>"Bag"</b></div><span class="arr"></span><div class="node acc">generator</div><span class="arr"></span><div class="node"><canvas class="px sm" data-kind="bag" width="28" height="28"></canvas></div></div>
+        </div>
+        <figcaption>Same subject, opposite direction. <span class="badge b-ill">Illustration</span></figcaption>
+      </figure>
+      <div><h4>Analogy</h4><p>Recognizing a song versus composing one. Recognizing is much easier.</p></div>
+      <div><h4>In your homework</h4><p>Both appear. The main model generates. A small classifier is trained only to <i>check</i> the generated images (it got 92.0% on real test images).</p></div>
+    </div>
+    <p class="one-line"><b>In one sentence:</b> classification turns images into labels, and generation turns labels and noise into images.</p>
+  </article>
+
+  <article class="step" data-title="Random noise">
+    <h3>What random noise is</h3>
+    <div class="concept">
+      <div><h4>Plain English</h4><p><b>Noise</b> is random numbers with no pattern. The kind used here is <span class="t" data-g="gaussian">Gaussian</span> noise: most values are near 0, and large values are rare.</p></div>
+      <div><h4>Analogy</h4><p>The static on an old TV with no signal.</p></div>
+      <figure>
+        <div class="flow"><div class="node"><canvas class="px md" data-kind="noise" data-seed="11" width="28" height="28"></canvas><small>noise as an image</small></div>
+        <div class="node"><svg viewBox="0 0 160 90" width="160" aria-label="Bell-shaped curve"><path id="bellPath" fill="none" stroke="var(--noise)" stroke-width="2.5"/><line x1="80" y1="8" x2="80" y2="80" stroke="var(--line)" stroke-dasharray="3 3"/><text x="80" y="88" text-anchor="middle" font-size="9" fill="var(--muted)">0</text></svg><small>how often each value appears</small></div></div>
+        <figcaption>Each pixel is an independent random draw from the bell curve. <span class="badge b-ill">Illustration</span></figcaption>
+      </figure>
+      <div><h4>In your homework</h4><p>Noise has two jobs. During training it is added on purpose so the model can practice removing it. During generation it is the random starting point.</p></div>
+      <div><h4>Why Gaussian?</h4><p>Sums of Gaussian noise are still Gaussian, which makes the math of adding noise in many steps simple.</p></div>
+    </div>
+    <p class="one-line"><b>In one sentence:</b> noise is patternless randomness, and diffusion models learn to turn it into pictures.</p>
+    <div class="check" data-correct="b">
+      <p class="q">Knowledge check: a FashionMNIST image copied to 3 channels has how many numbers?</p>
+      <div class="opts"><button data-k="a">784 (28 × 28)</button><button data-k="b">2,352 (3 × 28 × 28)</button><button data-k="c">3, one per color</button></div>
+      <p class="fb" data-ok="Right. Each of the 3 channels is a full 28 × 28 grid." data-no="Not quite. Every channel is a full 28 × 28 grid, so 3 × 784 = 2,352."></p>
+    </div>
+    <div class="check" data-correct="c">
+      <p class="q">Knowledge check: which task is generation?</p>
+      <div class="opts"><button data-k="a">Deciding whether a photo shows a bag</button><button data-k="b">Counting the classes in a dataset</button><button data-k="c">Producing a new bag image when asked for "Bag"</button></div>
+      <p class="fb" data-ok="Right. Generation produces a new image." data-no="Not quite. Generation produces a new image; the others describe existing data."></p>
+    </div>
+  </article>
+  </div>
+</section>
+
+<!-- ============================ VAE ============================ -->
+<section class="view" data-view="vae" hidden>
+  <div class="view-head">
+    <span class="eyebrow">Compression</span>
+    <h2>The VAE: packing an image into a small suitcase</h2>
+    <p class="lede">The first model in your homework compresses images so the diffusion model has much less to work with. It was trained by Stability AI; you only use it.</p>
+  </div>
+  <div class="stepper">
+
+  <article class="step" data-title="Compression">
+    <h3>What compression means</h3>
+    <div class="concept">
+      <div><h4>Plain English</h4><p><span class="t" data-g="compression">Compression</span> stores the same information with fewer numbers by keeping what matters and dropping what nobody would notice.</p></div>
+      <div><h4>Analogy: the suitcase</h4><p>You cannot bring your whole wardrobe on a trip. You fold carefully and pack the essentials into a suitcase. At the destination you unpack, and it is still your wardrobe in all the ways that matter.</p></div>
+      <figure>
+        <div class="flow"><div class="node"><div style="width:96px;height:96px;background:repeating-linear-gradient(0deg,var(--accent-soft) 0 3px,var(--surface) 3px 4px)"></div><small>49,152 numbers</small></div><span class="arr"></span><div class="node acc">pack</div><span class="arr"></span><div class="node nz"><div style="width:14px;height:14px;background:var(--noise)"></div><small>1,024 numbers</small></div><span class="arr"></span><div class="node acc">unpack</div><span class="arr"></span><div class="node"><div style="width:96px;height:96px;background:repeating-linear-gradient(0deg,var(--accent-soft) 0 3px,var(--surface) 3px 4px)"></div><small>49,152 numbers</small></div></div>
+        <figcaption>Box areas drawn to scale: the latent is 48 times smaller.</figcaption>
+      </figure>
+      <div><h4>In your homework</h4><p>A 3 × 128 × 128 image (49,152 numbers) becomes 4 × 16 × 16 (1,024 numbers).</p></div>
+      <div><h4>Why we need this</h4><p>Diffusion runs the network 1,000 times per image. Doing that on 48× fewer numbers is far cheaper.</p></div>
+    </div>
+    <p class="one-line"><b>In one sentence:</b> compression keeps what matters in far fewer numbers.</p>
+  </article>
+
+  <article class="step" data-title="VAE, encoder, decoder">
+    <h3>What a VAE, an encoder and a decoder are</h3>
+    <div class="concept">
+      <div><h4>Plain English</h4><p>A <span class="t" data-g="vae">VAE</span> (Variational Autoencoder) is two networks trained together. The <span class="t" data-g="encoder">encoder</span> squeezes an image into a small <span class="t" data-g="latent">latent</span>. The <span class="t" data-g="decoder">decoder</span> rebuilds the image from that latent. It was trained until the rebuilt image matched the original.</p></div>
+      <div><h4>Analogy</h4><p>Encoder = the person packing the suitcase. Decoder = the person unpacking it. They practiced together until nothing important got lost.</p></div>
+      <figure>
+        <div class="flow"><div class="node"><canvas class="px sm" data-kind="dress" data-size="128" width="128" height="128"></canvas><small>image</small></div><span class="arr"></span><div class="node acc">Encoder</div><span class="arr"></span><div class="node nz"><div class="tiles"><canvas class="px xs" data-kind="dress" data-latent="0" width="16" height="16"></canvas><canvas class="px xs" data-kind="dress" data-latent="1" width="16" height="16"></canvas><canvas class="px xs" data-kind="dress" data-latent="2" width="16" height="16"></canvas><canvas class="px xs" data-kind="dress" data-latent="3" width="16" height="16"></canvas></div><small>latent: 4 small maps</small></div><span class="arr"></span><div class="node acc">Decoder</div><span class="arr"></span><div class="node"><canvas class="px sm" data-kind="dress" data-size="128" width="128" height="128"></canvas><small>reconstruction</small></div></div>
+        <figcaption>The latent maps are a made-up visualization. <span class="badge b-ill">Illustration</span></figcaption>
+      </figure>
+      <div class="io" style="grid-column:1/-1;background:none;padding:0">
+        <div><b class="lab">Encoder: what goes in</b><span>An image, 3 × 128 × 128, values in [−1, 1]</span><b class="lab">What comes out</b><span>A latent, 4 × 16 × 16 (strictly, a mean and a spread, from which a latent is drawn)</span></div>
+        <div><b class="lab">Decoder: what goes in</b><span>A latent, 4 × 16 × 16</span><b class="lab">What comes out</b><span>An image, 3 × 128 × 128</span></div>
+      </div>
+      <div><h4>Why "variational"?</h4><p>The encoder outputs a small cloud of possible latents, not one exact point. That training trick keeps the latent space smooth, so nearby latents decode to similar images. A smooth space is easier for diffusion to model.</p></div>
+      <div><h4>Why we need it</h4><p>It defines the small space where all the diffusion work happens, and it turns the final latent back into a picture.</p></div>
+    </div>
+    <p class="one-line"><b>In one sentence:</b> the encoder packs an image into a latent, and the decoder unpacks a latent into an image.</p>
+  </article>
+
+  <article class="step" data-title="VAE lab">
+    <h3>VAE lab: follow one image through the suitcase</h3>
+    <p class="small">Pick an item, then click each stage to see what happens there.</p>
+    <div class="chips" id="vaeKinds"></div>
+    <div class="flow" id="vaeFlow">
+      <button class="node" data-st="0"><canvas class="px sm" id="vae0" width="28" height="28"></canvas><small>28×28 original</small></button><span class="arr"></span>
+      <button class="node" data-st="1"><canvas class="px sm" id="vae1" width="128" height="128"></canvas><small>resize 128×128</small></button><span class="arr"></span>
+      <button class="node" data-st="2"><span style="display:flex;gap:3px"><canvas class="px xs" id="vae2a" width="128" height="128"></canvas><canvas class="px xs" id="vae2b" width="128" height="128"></canvas><canvas class="px xs" id="vae2c" width="128" height="128"></canvas></span><small>3 channels</small></button><span class="arr"></span>
+      <button class="node acc" data-st="3">Encoder<small>frozen</small></button><span class="arr"></span>
+      <button class="node nz" data-st="4"><span class="tiles"><canvas class="px xs" id="vaeL0" width="16" height="16"></canvas><canvas class="px xs" id="vaeL1" width="16" height="16"></canvas><canvas class="px xs" id="vaeL2" width="16" height="16"></canvas><canvas class="px xs" id="vaeL3" width="16" height="16"></canvas></span><small>latent 4×16×16</small></button><span class="arr"></span>
+      <button class="node acc" data-st="5">Decoder<small>frozen</small></button><span class="arr"></span>
+      <button class="node" data-st="6"><canvas class="px sm" id="vae6" width="128" height="128"></canvas><small>reconstruction</small></button>
+    </div>
+    <div class="panel" id="vaeInfo" aria-live="polite"></div>
+    <span class="badge b-ill">Illustration · the real latent maps look different, and real reconstructions are this close (PSNR 38.7 dB in your run)</span>
+  </article>
+
+  <article class="step" data-title="Preparing images">
+    <h3>Preparing images for the VAE</h3>
+    <div class="grid3">
+      <div class="card"><h4>1 · Resize 28 → 128</h4><canvas class="px md" data-kind="pullover" data-size="128" width="128" height="128"></canvas><p>The VAE shrinks each side by 8. 28×28 would give a 3.5×3.5 latent, which is impossible, and 64×64 gives 8×8. 128×128 gives the <b>16×16</b> latent the homework needs.</p></div>
+      <div class="card"><h4>2 · Gray → 3 channels</h4><div style="display:flex;gap:3px"><canvas class="px xs" data-kind="pullover" width="28" height="28"></canvas><canvas class="px xs" data-kind="pullover" width="28" height="28"></canvas><canvas class="px xs" data-kind="pullover" width="28" height="28"></canvas></div><p>The VAE was trained on color photos and expects red, green and blue. Copying the gray layer three times gives a gray image in RGB form.</p></div>
+      <div class="card"><h4>3 · Pixels → [−1, 1]</h4><div class="meter" aria-hidden="true"><i style="width:50%;background:var(--accent)"></i><i style="width:50%;background:var(--noise)"></i></div><p>0–255 is rescaled so black = −1 and white = +1. The VAE was trained on this range, and it is centered on 0 like the noise.</p></div>
+    </div>
+    <div class="why"><b>Why do we need this?</b> A pretrained model only works on inputs that look like what it was trained on: same size rules, same number of channels, same value range.</div>
+    <div class="panel"><b>What could go wrong</b><span>Forgetting to rescale to [−1, 1] gives washed-out reconstructions. Resizing to 64×64 removes the 16×16 level the U-Net's attention needs.</span></div>
+  </article>
+
+  <article class="step" data-title="4 channels, 16×16">
+    <h3>Why 4 latent channels, and why 128×128 becomes 16×16</h3>
+    <div class="concept">
+      <div><h4>Plain English</h4><p>The encoder halves the width and height three times: 128 → 64 → 32 → 16, a factor of 8. Each of the 16×16 positions summarizes an 8×8 patch of pixels, described by 4 numbers (the 4 channels).</p></div>
+      <div><h4>Analogy</h4><p>Instead of describing every tile in a mosaic, describe each 8×8 block with 4 notes, such as "bright, edge on the left, smooth, slightly textured".</p></div>
+      <figure>
+        <div class="flow"><div class="node">128×128<small>×3 = 49,152</small></div><span class="arr"></span><div class="node">64×64</div><span class="arr"></span><div class="node">32×32</div><span class="arr"></span><div class="node nz">16×16<small>×4 = 1,024</small></div></div>
+        <figcaption>÷2 three times = ÷8 per side.</figcaption>
+      </figure>
+      <div><h4>Why exactly 4?</h4><p>It was a design choice by the VAE's authors: enough to rebuild images well, small enough to keep diffusion cheap. You do not choose it; it comes with the pretrained VAE.</p></div>
+      <div><h4>Your run printed</h4><p><span class="mono">image (1, 3, 128, 128) = 49,152 values</span><br><span class="mono">latent (1, 4, 16, 16) = 1,024 values (compression 48x)</span> <span class="badge b-real">From your run</span></p></div>
+    </div>
+    <p class="one-line"><b>In one sentence:</b> each latent position is a 4-number summary of an 8×8 patch of the image.</p>
+  </article>
+
+  <article class="step" data-title="Scaling & caching">
+    <h3>Latent scaling and latent caching</h3>
+    <div class="grid2">
+      <div class="card">
+        <h4>Scaling: s = 0.18215</h4>
+        <p>Raw latents have values spread much wider than the noise the diffusion process adds (standard deviation about 7 in your run). Multiplying by <b>s</b> shrinks them to roughly the same spread as the noise. Before decoding, divide by s again.</p>
+        <div class="eq">z₀ = <span class="s">0.18215</span> × encoder(x) &nbsp;·&nbsp; image = decoder(z₀ ÷ <span class="s">0.18215</span>)</div>
+        <p class="small">Analogy: converting a recipe from cups to grams so it matches the scale on the counter.</p>
+        <div class="real"><span class="badge b-real">From your run</span><p>Scaled latents had spread (standard deviation) <b>1.269</b>, not 1. FashionMNIST is mostly black background, unlike the photos s was tuned on. Training still worked.</p></div>
+      </div>
+      <div class="card">
+        <h4>Caching: encode once</h4>
+        <p>The VAE never changes during training, so each image always gives the same latent distribution. The notebook encodes all 70,000 images once and stores the results. Training then reads latents directly instead of running the big encoder 50 times over the data.</p>
+        <div class="flow"><div class="node">70,000 images</div><span class="arr"></span><div class="node acc">encode once</div><span class="arr"></span><div class="node nz">cache</div><span class="arr"></span><div class="node">50 epochs read it</div></div>
+        <div class="real"><span class="badge b-real">From your run</span><p>Encoded 70,000 images in <b>76 s</b>.</p></div>
+      </div>
+    </div>
+    <div class="why"><b>Why do we need scaling?</b> The noise schedule assumes data with roughly unit spread. If the latents were much wider, the noise would hide them too slowly and the schedule would be off.</div>
+    <div class="panel"><b>What could go wrong</b><span>Decoding without dividing by s gives garbage. Forgetting to multiply by s makes the noise schedule mismatched.</span></div>
+  </article>
+
+  <article class="step" data-title="Measuring reconstruction">
+    <h3>Measuring reconstruction quality</h3>
+    <div class="concept">
+      <div><h4>How MSE is calculated</h4><p><span class="t" data-g="mse">MSE</span> (mean squared error): for every pixel, subtract the reconstructed value from the original, square it, and average over all pixels. 0 means identical.</p></div>
+      <div><h4>Tiny worked example</h4><p>Original pixels 0.8, 0.2 · reconstructed 0.7, 0.2 → errors 0.1, 0 → squared 0.01, 0 → mean <b>0.005</b>.</p></div>
+      <div><h4>Why compare with the original?</h4><p>The assignment asks for error "relative to the original inputs". The VAE's input is a resized copy, not the original. Comparing only with that copy hides part of the error.</p></div>
+      <div><h4>Why measure the resize round trip separately?</h4><p>Resizing 28 → 128 → 28 with no VAE at all already loses a little detail. Measuring that alone shows how much error the VAE itself adds.</p></div>
+    </div>
+    <div class="real">
+      <span class="badge b-real">From your run · 10,000 test images</span>
+      <div class="tw"><table>
+        <tr><th>Comparison</th><th class="num">MSE</th></tr>
+        <tr><td>VAE output vs VAE input (RGB, scale −1..1)</td><td class="num">0.00062</td></tr>
+        <tr><td>VAE output vs VAE input (gray, scale 0..1) · PSNR 38.67 dB</td><td class="num">0.00015</td></tr>
+        <tr><td>Reconstruction vs <b>original 28×28</b> (gray, 0..1)</td><td class="num">0.00285</td></tr>
+        <tr><td>Resize round trip alone, no VAE</td><td class="num">0.00256</td></tr>
+      </table></div>
+      <div class="svgbox"><svg viewBox="0 0 420 70" width="420" role="img" aria-label="Of the 0.00285 error against the original, 0.00256 comes from resizing and about 0.0003 from the VAE"><rect x="10" y="14" width="360" height="22" fill="var(--accent)" rx="3"/><rect x="370" y="14" width="40" height="22" fill="var(--real)" rx="3"/><text x="190" y="54" text-anchor="middle" font-size="11" fill="var(--ink)">resize round trip 0.00256</text><text x="390" y="54" text-anchor="middle" font-size="11" fill="var(--ink)">VAE ≈0.0003</text></svg></div>
+      <p>Most of the error against the original comes from resizing, not from the VAE. The VAE is not what limits image quality.</p>
+    </div>
+    <div class="check" data-correct="a">
+      <p class="q">Knowledge check: why do we divide by s before decoding?</p>
+      <div class="opts"><button data-k="a">To undo the scaling applied after encoding</button><button data-k="b">To make the image brighter</button><button data-k="c">To convert gray to RGB</button></div>
+      <p class="fb" data-ok="Right. Multiply after encoding, divide before decoding." data-no="Not quite. We multiplied by s after encoding, so we divide by s before decoding."></p>
+    </div>
+    <div class="check" data-correct="b">
+      <p class="q">Knowledge check: why are latents cached?</p>
+      <div class="opts"><button data-k="a">The U-Net needs pixel images</button><button data-k="b">The VAE is frozen, so its output never changes and recomputing is wasted time</button><button data-k="c">To make the latents smaller</button></div>
+      <p class="fb" data-ok="Right. A frozen encoder gives the same result every time." data-no="Not quite. The encoder is frozen, so encoding again each epoch repeats identical work."></p>
+    </div>
+  </article>
+  </div>
+</section>
+
+<!-- ============================ LATENT ============================ -->
+<section class="view" data-view="latent" hidden>
+  <div class="view-head">
+    <span class="eyebrow">Compression</span>
+    <h2>Latent space, and why it makes diffusion cheap</h2>
+    <p class="lede">The small packed form of an image has a name: a latent representation. All of the diffusion work in your homework happens there.</p>
+  </div>
+  <div class="stepper">
+  <article class="step" data-title="Latent representation">
+    <h3>What a latent representation is</h3>
+    <div class="concept">
+      <div><h4>Plain English</h4><p>A <span class="t" data-g="latent">latent representation</span> is a compact set of numbers that captures the important content of an image. "Latent" means hidden: you never look at it directly, it lives inside the model.</p></div>
+      <div><h4>Analogy</h4><p>A recipe versus a cake. The recipe is short, but anyone with an oven (the decoder) can turn it back into the cake.</p></div>
+      <figure>
+        <div class="flow"><div class="node"><canvas class="px md" data-kind="sneaker" data-size="128" width="128" height="128"></canvas><small>pixel space · 3×128×128</small></div><span class="arr"></span><div class="node nz"><div class="tiles"><canvas class="px sm" data-kind="sneaker" data-latent="0" width="16" height="16"></canvas><canvas class="px sm" data-kind="sneaker" data-latent="1" width="16" height="16"></canvas><canvas class="px sm" data-kind="sneaker" data-latent="2" width="16" height="16"></canvas><canvas class="px sm" data-kind="sneaker" data-latent="3" width="16" height="16"></canvas></div><small>latent space · 4×16×16</small></div></div>
+        <figcaption>Blue = negative, amber = positive. Latent maps are a made-up visualization. <span class="badge b-ill">Illustration</span></figcaption>
+      </figure>
+      <div><h4>Pixel space vs latent space</h4><p><b>Pixel space</b> is the set of all possible images. <b>Latent space</b> is the set of all possible latents. Every point in latent space decodes to some image.</p></div>
+      <div><h4>In your homework</h4><p>The U-Net never sees a picture. It only sees and produces 4 × 16 × 16 latents.</p></div>
+    </div>
+    <p class="one-line"><b>In one sentence:</b> a latent is a short "recipe" for an image that the decoder can cook back into pixels.</p>
+  </article>
+
+  <article class="step" data-title="Why it is efficient">
+    <h3>Why latent diffusion is more efficient than pixel-space diffusion</h3>
+    <div class="grid2">
+      <figure class="card" style="margin:0;justify-items:center"><canvas id="dotsPix" width="224" height="224" style="width:224px;max-width:100%;height:auto"></canvas><figcaption class="small">Pixel space: 49,152 numbers (each dot = 1 number)</figcaption></figure>
+      <figure class="card" style="margin:0;justify-items:center"><canvas id="dotsLat" width="224" height="224" style="width:224px;max-width:100%;height:auto"></canvas><figcaption class="small">Latent space: 1,024 numbers, at the same dot size</figcaption></figure>
+    </div>
+    <ul class="clean">
+      <li>Generating one image runs the U-Net <b>1,000 times</b> (2,000 with guidance). Each run touches every number, so 48× fewer numbers means far less work per step.</li>
+      <li>Self-attention compares every position with every other. 16×16 = 256 positions is cheap; 128×128 = 16,384 positions would be 4,096 times more comparisons.</li>
+      <li>The decoder runs <b>only once</b>, at the very end.</li>
+    </ul>
+    <div class="real"><span class="badge b-real">From your run</span><p>The full 64-image grid (1,000 steps, two U-Net passes per step) took <b>10.2 s</b> on the A100. Training 50 epochs took <b>17.3 min</b>.</p></div>
+    <p class="one-line"><b>In one sentence:</b> latent diffusion does the expensive, repeated work on a small summary and decodes only once.</p>
+  </article>
+
+  <article class="step" data-title="Stable Diffusion">
+    <h3>What Stable Diffusion is</h3>
+    <div class="concept">
+      <div><h4>Plain English</h4><p><span class="t" data-g="stable-diffusion">Stable Diffusion</span> is a famous text-to-image model built exactly this way: a VAE for compression, a U-Net that removes noise in latent space, and a text encoder so you can describe what you want.</p></div>
+      <div><h4>Analogy</h4><p>Your homework is a small model kitchen with the same layout as a restaurant kitchen. Same stations, smaller scale, and the order is a class number instead of a sentence.</p></div>
+    </div>
+    <div class="tw"><table>
+      <tr><th></th><th>Your homework</th><th>Stable Diffusion</th></tr>
+      <tr><td>Images</td><td>128×128 gray clothing</td><td>512×512 color photos and art</td></tr>
+      <tr><td>VAE</td><td>The same SD VAE (sd-vae-ft-mse)</td><td>SD VAE</td></tr>
+      <tr><td>Latent</td><td>4 × 16 × 16</td><td>4 × 64 × 64</td></tr>
+      <tr><td>What you ask for</td><td>A class number 0–9</td><td>A text prompt</td></tr>
+      <tr><td>How the request enters</td><td>Label embedding added to the time embedding</td><td>Cross-attention to text tokens</td></tr>
+      <tr><td>Guidance</td><td>Classifier-free, w = 3</td><td>Classifier-free, scale ≈ 7.5</td></tr>
+    </table></div>
+    <p class="one-line"><b>In one sentence:</b> Stable Diffusion is latent diffusion plus text conditioning, and your homework builds the same machine with class labels.</p>
+    <div class="check" data-correct="c">
+      <p class="q">Knowledge check: what does the U-Net in your homework see?</p>
+      <div class="opts"><button data-k="a">128×128 pixel images</button><button data-k="b">Text prompts</button><button data-k="c">4 × 16 × 16 latents</button></div>
+      <p class="fb" data-ok="Right. All diffusion work happens in latent space." data-no="Not quite. The U-Net only ever sees 4 × 16 × 16 latents."></p>
+    </div>
+  </article>
+  </div>
+</section>
+
+<!-- ============================ DIFFUSION ============================ -->
+<section class="view" data-view="diffusion" hidden>
+  <div class="view-head">
+    <span class="eyebrow">Diffusion</span>
+    <h2>Diffusion: destroy an image slowly, then learn to rebuild it</h2>
+    <p class="lede">The core idea of the whole homework. We look at it visually first; the formula comes at the end.</p>
+  </div>
+  <div class="stepper">
+  <article class="step" data-title="The idea">
+    <h3>What a diffusion model is</h3>
+    <div class="concept">
+      <div><h4>Plain English</h4><p>Take real images and add a little noise, again and again, until only noise is left. That direction is easy and needs no learning. A <span class="t" data-g="diffusion">diffusion model</span> is a network trained to do the reverse: remove a little noise at a time. Starting from pure noise and repeating the reverse step produces a brand-new image.</p></div>
+      <div><h4>Analogy</h4><p>A drop of ink spreading in water until the glass is evenly gray. Imagine filming it and learning to play the film backwards, frame by frame.</p></div>
+      <figure>
+        <div class="flow"><div class="node"><canvas class="px sm" data-kind="tshirt" width="28" height="28"></canvas><small>clean</small></div><span class="arr"></span><div class="node"><canvas class="px sm" data-kind="tshirt" data-t="200" width="28" height="28"></canvas><small>a bit noisy</small></div><span class="arr"></span><div class="node"><canvas class="px sm" data-kind="tshirt" data-t="500" width="28" height="28"></canvas><small>very noisy</small></div><span class="arr"></span><div class="node nz"><canvas class="px sm" data-kind="tshirt" data-t="1000" width="28" height="28"></canvas><small>pure noise</small></div></div>
+        <figcaption>Forward: easy, fixed rule. The model learns the reverse. <span class="badge b-ill">Illustration</span></figcaption>
+      </figure>
+      <div><h4>In your homework</h4><p>The noise is added to the 4 × 16 × 16 latents, not to the pixels. The idea is identical.</p></div>
+      <div><h4>Why we need it</h4><p>Jumping from noise to a perfect image in one step is too hard. A thousand small cleanup steps are each easy to learn.</p></div>
+    </div>
+    <p class="one-line"><b>In one sentence:</b> a diffusion model learns to undo gradual noising, one small step at a time.</p>
+  </article>
+
+  <article class="step" data-title="Forward diffusion slider">
+    <h3>Forward diffusion: drag the timestep</h3>
+    <p class="small">The <span class="t" data-g="timestep">timestep</span> t counts how many noise steps have been applied: t = 0 is clean, t = 1000 is pure noise. The same random noise is used at every t, so you see only the amount change.</p>
+    <div class="chips" id="fwdKinds"></div>
+    <div class="grid2" style="align-items:center">
+      <div style="display:grid;justify-items:center;gap:6px"><canvas id="fwdImg" class="px lg" width="28" height="28"></canvas><span class="small">image view</span></div>
+      <div style="display:grid;justify-items:center;gap:6px"><canvas id="fwdLat" class="px lg" width="16" height="16"></canvas><span class="small">one latent channel (what the homework actually noises)</span></div>
+    </div>
+    <label for="tSlider" class="small">Timestep t = <b id="tVal" class="mono">0</b></label>
+    <input id="tSlider" type="range" min="0" max="1000" value="0" step="1">
+    <div class="chips"><button class="chip" data-t="0">t = 0</button><button class="chip" data-t="200">200</button><button class="chip" data-t="500">500</button><button class="chip" data-t="800">800</button><button class="chip" data-t="1000">1000</button><span class="small" style="align-self:center">the timesteps in your homework figure</span></div>
+    <div class="readout"><div><small>new noise this step β<sub>t</sub></small><b id="rBeta">–</b></div><div><small>total kept ᾱ<sub>t</sub></small><b id="rAbar">–</b></div><div><small>image weight √ᾱ<sub>t</sub></small><b id="rSig">–</b></div><div><small>noise weight √(1−ᾱ<sub>t</sub>)</small><b id="rNoi">–</b></div></div>
+    <div class="meter" aria-hidden="true"><i id="mSig" style="background:var(--accent)"></i><i id="mNoi" style="background:var(--noise)"></i></div>
+    <span class="badge b-ill">Illustration · the schedule numbers are exact, the images are drawn by this page</span>
+  </article>
+
+  <article class="step" data-title="Timesteps & Gaussian noise">
+    <h3>Timesteps, why 1,000 of them, and Gaussian noise</h3>
+    <div class="concept">
+      <div><h4>What a timestep is</h4><p>A position on the noise scale from 0 (clean) to 1000 (pure noise). During training a random t is picked for every example, so the model practices every noise level.</p></div>
+      <div><h4>Why 1,000?</h4><p>With many tiny steps, each cleanup step only needs to remove a small, nearly Gaussian amount of noise. That is a simple job a network can learn well. Fewer, larger steps would each be much harder.</p></div>
+      <div><h4>Gaussian noise</h4><p>Random values from a bell curve centered at 0. Adding two Gaussian noises gives another Gaussian noise, which is why we can combine 1,000 small steps into one formula.</p></div>
+      <div><h4>Analogy</h4><p>Walking down a long staircase is easy one step at a time. Jumping the whole flight at once is not.</p></div>
+    </div>
+    <p class="one-line"><b>In one sentence:</b> 1,000 tiny Gaussian steps make each cleanup step easy to learn.</p>
+  </article>
+
+  <article class="step" data-title="β, α and ᾱ">
+    <h3>The beta schedule, alpha and cumulative alpha</h3>
+    <div class="concept">
+      <div><h4>β (beta): new noise per step</h4><p><span class="t" data-g="beta">β<sub>t</sub></span> is how much fresh noise step t adds. In the homework it grows in a straight line from 0.0001 (step 1) to 0.02 (step 1000). That is the "linear beta schedule".</p></div>
+      <div><h4>α (alpha): kept per step</h4><p>α<sub>t</sub> = 1 − β<sub>t</sub>, the share of the previous step that survives.</p></div>
+      <div><h4>ᾱ (alpha-bar): kept in total</h4><p><span class="t" data-g="alphabar">ᾱ<sub>t</sub></span> multiplies all the α's up to step t. It is the share of the original image's signal left after t steps.</p></div>
+      <div><h4>Analogy</h4><p>A photo left in the sun. β = how much it fades today; α = how much survives today; ᾱ = how much of the original color survives after t days.</p></div>
+    </div>
+    <div class="card">
+      <div class="svgbox"><svg id="abarChart" viewBox="0 0 520 220" width="520" role="img" aria-label="Chart of alpha-bar falling from 1 at t equals 0 to nearly 0 at t equals 1000"></svg></div>
+      <p class="small">Exact values for this schedule: ᾱ = 0.659 at t = 200, 0.079 at t = 500, 0.0015 at t = 800, 0.00004 at t = 1000. By t ≈ 500 almost all of the image is gone.</p>
+    </div>
+    <p class="one-line"><b>In one sentence:</b> β is today's fading, and ᾱ is how much of the original is left overall.</p>
+  </article>
+
+  <article class="step" data-title="The formula">
+    <h3>The forward diffusion formula, in plain English first</h3>
+    <div class="prose">
+      <p><b>In words:</b> "The noisy latent at step t is a blend: a shrunken copy of the clean latent plus a scaled amount of random noise. As t grows, the image part shrinks and the noise part grows."</p>
+    </div>
+    <div class="eq">z<sub>t</sub> = <span class="s">√ᾱ<sub>t</sub></span> · <span class="s">z₀</span> + <span class="n">√(1 − ᾱ<sub>t</sub>)</span> · <span class="n">ε</span></div>
+    <div class="grid3">
+      <div class="panel"><b class="mono">z₀</b><span>the clean, scaled latent</span></div>
+      <div class="panel"><b class="mono">ε</b><span>(epsilon) fresh Gaussian noise of the same shape</span></div>
+      <div class="panel"><b class="mono">z<sub>t</sub></b><span>the noisy latent at step t</span></div>
+    </div>
+    <div class="why"><b>Why the model can jump directly to any timestep:</b> because all the small Gaussian steps combine into this single blend, we do not need to run 500 steps to get z<sub>500</sub>. One line of code gives it. Training can therefore pick a random t for every example at almost no cost.</div>
+    <p class="small">The two weights always satisfy (image weight)² + (noise weight)² = 1, so the overall spread of z<sub>t</sub> stays about the same.</p>
+    <p class="one-line"><b>In one sentence:</b> z<sub>t</sub> is "some image plus some noise", with the mix set by ᾱ<sub>t</sub>.</p>
+  </article>
+
+  <article class="step" data-title="Reverse diffusion">
+    <h3>Reverse diffusion: removing noise</h3>
+    <div class="concept">
+      <div><h4>Plain English</h4><p>Start at t = 1000 with pure noise. Ask the network "how much of this is noise?", remove a small part of that estimate, add back a tiny bit of fresh randomness, and step to t = 999. Repeat until t = 0.</p></div>
+      <div><h4>Analogy</h4><p>A sculptor removing a thin layer of stone at a time until the figure appears.</p></div>
+    </div>
+    <div class="card">
+      <div class="chips" id="revKinds"></div>
+      <div style="display:grid;justify-items:center;gap:8px"><canvas id="revImg" class="px lg" width="28" height="28"></canvas><span class="small mono" id="revT">t = 1000</span><button class="btn primary" id="revPlay">Play reverse process</button></div>
+      <span class="badge b-ill">Illustration · this animation knows the answer in advance; the real model has to predict the noise at every step</span>
+    </div>
+    <p class="one-line"><b>In one sentence:</b> generation is 1,000 small "predict the noise, remove a bit" steps, starting from pure noise.</p>
+    <div class="check" data-correct="b">
+      <p class="q">Knowledge check: at t = 1000, what is z<sub>t</sub>?</p>
+      <div class="opts"><button data-k="a">The clean latent</button><button data-k="b">Almost pure noise</button><button data-k="c">Half image, half noise</button></div>
+      <p class="fb" data-ok="Right. ᾱ is about 0.00004, so almost nothing of the image remains." data-no="Not quite. At t = 1000, ᾱ ≈ 0.00004, so it is almost pure noise."></p>
+    </div>
+    <div class="check" data-correct="a">
+      <p class="q">Knowledge check: why can training jump straight to t = 700?</p>
+      <div class="opts"><button data-k="a">All the small Gaussian steps combine into one formula</button><button data-k="b">The model skips steps when it is confident</button><button data-k="c">The VAE does it</button></div>
+      <p class="fb" data-ok="Right. The closed-form blend gives z_t in one step." data-no="Not quite. Gaussian steps combine into one formula, so z_t is one line of code."></p>
+    </div>
+  </article>
+  </div>
+</section>
+
+<!-- ============================ UNET ============================ -->
+<section class="view" data-view="unet" hidden>
+  <div class="view-head">
+    <span class="eyebrow">Diffusion</span>
+    <h2>The U-Net: the network that predicts the noise</h2>
+    <p class="lede">This is the model you trained. It looks at a noisy latent and answers one question: which part of this is noise?</p>
+  </div>
+  <div class="stepper">
+  <article class="step" data-title="What it does">
+    <h3>What a U-Net does</h3>
+    <div class="concept">
+      <div><h4>Plain English</h4><p>A <span class="t" data-g="unet">U-Net</span> first shrinks its input step by step to understand the big picture, then grows it back to full size to produce a detailed output. Shortcuts called <span class="t" data-g="skip">skip connections</span> carry details from the shrinking side directly to the growing side.</p></div>
+      <div><h4>Analogy</h4><p>Step back from a painting to see the whole object ("it's a coat"), then walk up close to fix small details. Skip connections are notes you took up close before stepping back, so no detail is forgotten.</p></div>
+      <figure>
+        <div class="flow"><div class="node nz">noisy latent<small>4×16×16</small></div><span class="arr"></span><div class="node">shrink<small>16→8→4</small></div><span class="arr"></span><div class="node acc">bottleneck<small>big picture</small></div><span class="arr"></span><div class="node">grow<small>4→8→16</small></div><span class="arr"></span><div class="node nz">predicted noise<small>4×16×16</small></div></div>
+        <figcaption>Drawn as a U: down the left, across the bottom, up the right.</figcaption>
+      </figure>
+      <div class="io" style="grid-column:1/-1;background:none;padding:0">
+        <div><b class="lab">What goes in</b><span>A noisy latent z<sub>t</sub> (4×16×16), the timestep t, and a class label y (or the null label)</span></div>
+        <div><b class="lab">What comes out</b><span>A noise estimate ε̂ with the same shape, 4×16×16</span></div>
+      </div>
+    </div>
+    <div class="why"><b>Why do we need this?</b> Removing noise needs both a global view (what object is forming?) and pixel-level precision (where exactly is each edge?). The U shape gives both.</div>
+    <p class="one-line"><b>In one sentence:</b> the U-Net looks at the noisy latent from far and near, then outputs its guess of the noise.</p>
+  </article>
+
+  <article class="step" data-title="Explore the U-Net">
+    <h3>Explore your U-Net: click any block</h3>
+    <div class="grid2" style="align-items:start">
+      <div class="unet" id="unet">
+        <button class="ub uio" data-u="in">Noisy latent z<sub>t</sub><small>4 × 16 × 16</small></button><div></div><button class="ub uio" data-u="out">Predicted noise ε̂<small>4 × 16 × 16</small></button>
+        <button class="ub attn" data-u="l1">ResBlocks + self-attention<small>64 ch @ 16×16</small></button><div class="skip" title="skip connection"></div><button class="ub attn" data-u="r1">ResBlocks + self-attention<small>64 ch @ 16×16</small></button>
+        <div class="down">↓ downsample</div><div></div><div class="up">↑ upsample</div>
+        <button class="ub" data-u="l2">ResBlocks<small>128 ch @ 8×8</small></button><div class="skip"></div><button class="ub" data-u="r2">ResBlocks<small>128 ch @ 8×8</small></button>
+        <div class="down">↓ downsample</div><div></div><div class="up">↑ upsample</div>
+        <button class="ub" data-u="l3">ResBlocks<small>256 ch @ 4×4</small></button><div class="skip"></div><button class="ub" data-u="r3">ResBlocks<small>256 ch @ 4×4</small></button>
+        <button class="ub attn mid" data-u="mid">Bottleneck: Res → self-attention → Res<small>256 ch @ 4×4</small></button>
+        <div class="mid" style="display:grid;gap:6px;margin-top:6px">
+          <div class="flow"><button class="ub" data-u="time">time t → sinusoidal + MLP</button><span class="plus">+</span><button class="ub" data-u="label">label y → embedding</button></div>
+          <span class="small" style="text-align:center">sum feeds every ResBlock</span>
+        </div>
+      </div>
+      <div class="panel" id="unetInfo" aria-live="polite" style="position:sticky;top:90px"></div>
+    </div>
+    <p class="small">Dashed purple lines are skip connections. Double borders mark self-attention. 11.29 million parameters in total. <span class="badge b-real">From your run</span></p>
+  </article>
+
+  <article class="step" data-title="Building blocks">
+    <h3>The building blocks, in plain English</h3>
+    <div class="stack" id="blocks"></div>
+  </article>
+
+  <article class="step" data-title="Time information">
+    <h3>Why the U-Net is told the timestep</h3>
+    <div class="concept">
+      <div><h4>Plain English</h4><p>One single network handles all 1,000 noise levels. At t = 900 it must guess a big, rough object from almost pure noise. At t = 10 it must remove a whisper of noise without damaging details. It needs to know which job it is doing.</p></div>
+      <div><h4>Analogy</h4><p>A restorer told "this painting is 900 years old" works very differently from one told "this was painted last week".</p></div>
+      <div><h4>How t is encoded</h4><p>The number t is turned into 64 sine and cosine waves of different speeds (a <span class="t" data-g="sinusoidal">sinusoidal embedding</span>), like reading many clock hands at once. A small MLP then turns those into a 256-number <span class="t" data-g="embedding">embedding</span>.</p></div>
+      <div><h4>Where it goes</h4><p>That vector is added into every ResBlock, so every layer knows the noise level.</p></div>
+    </div>
+    <div class="io"><div><b class="lab">What goes in</b><span>One whole number t between 0 and 999</span></div><div><b class="lab">What comes out</b><span>A 256-number time embedding</span></div></div>
+    <p class="one-line"><b>In one sentence:</b> the time embedding tells every layer how noisy the input is, so one network can handle all noise levels.</p>
+    <div class="check" data-correct="c">
+      <p class="q">Knowledge check: what do skip connections do?</p>
+      <div class="opts"><button data-k="a">Skip training steps to save time</button><button data-k="b">Remove noise directly</button><button data-k="c">Carry fine details from the shrinking side to the growing side</button></div>
+      <p class="fb" data-ok="Right. They are the notes taken up close before stepping back." data-no="Not quite. They pass detailed features across the U so they are not lost."></p>
+    </div>
+    <div class="check" data-correct="a">
+      <p class="q">Knowledge check: why is self-attention only used at 16×16 and below?</p>
+      <div class="opts"><button data-k="a">Its cost grows with the square of the number of positions</button><button data-k="b">It only works on square images</button><button data-k="c">The VAE requires it</button></div>
+      <p class="fb" data-ok="Right. 256 positions is cheap; thousands would be very expensive." data-no="Not quite. Attention compares every position with every other, so cost grows quickly with size."></p>
+    </div>
+  </article>
+  </div>
+</section>
+
+<!-- ============================ CONDITIONING ============================ -->
+<section class="view" data-view="conditioning" hidden>
+  <div class="view-head">
+    <span class="eyebrow">Diffusion</span>
+    <h2>Conditioning: telling the model what to make</h2>
+    <p class="lede">Without extra information, the model would produce a random clothing item. Conditioning lets you request a class.</p>
+  </div>
+  <div class="stepper">
+  <article class="step" data-title="Conditioning">
+    <h3>What conditioning means</h3>
+    <div class="concept">
+      <div><h4>Plain English</h4><p><span class="t" data-g="conditioning">Conditioning</span> means giving the model extra input that describes what you want. The model learns to use it while removing noise.</p></div>
+      <div><h4>Analogy</h4><p>A café with no menu choice serves whatever the chef feels like. Giving your order (the condition) tells the chef what to make.</p></div>
+      <figure><div class="flow"><div class="node nz">noisy latent</div><span class="plus">+</span><div class="node">timestep</div><span class="plus">+</span><div class="node acc">"Bag" (label 8)</div><span class="arr"></span><div class="node">U-Net</div><span class="arr"></span><div class="node nz">noise estimate that steers toward a bag</div></div><figcaption>The condition is one more input.</figcaption></figure>
+      <div><h4>In your homework</h4><p>The condition is the class label 0–9.</p></div>
+      <div><h4>Why we need it</h4><p>The assignment asks for a grid where you choose each image's class.</p></div>
+    </div>
+    <p class="one-line"><b>In one sentence:</b> conditioning is giving the model your order along with the noisy input.</p>
+  </article>
+
+  <article class="step" data-title="Labels & embeddings">
+    <h3>Class labels and the label embedding</h3>
+    <div class="concept">
+      <div><h4>Plain English</h4><p>A label is just a number, but "8" being larger than "3" means nothing. So each label gets its own learned list of 256 numbers, its <span class="t" data-g="embedding">embedding</span>. The table has 11 rows: classes 0–9 plus a special <span class="t" data-g="null-label">null label</span> (10) that means "no class given".</p></div>
+      <div><h4>Analogy</h4><p>Each class gets a personal "flavor profile" the model learns to recognize, instead of a meaningless ticket number.</p></div>
+    </div>
+    <div class="tw"><table id="embTable"></table></div>
+    <div class="flow"><div class="node">time embedding<small>256 numbers</small></div><span class="plus">+</span><div class="node acc">label embedding<small>256 numbers</small></div><span class="arr"></span><div class="node">one combined vector<small>added inside every ResBlock</small></div></div>
+    <div class="io"><div><b class="lab">What goes in</b><span>A label number 0–10</span></div><div><b class="lab">What comes out</b><span>A learned 256-number vector, added to the time embedding</span></div></div>
+    <p class="one-line"><b>In one sentence:</b> each label becomes a learned vector that is added to the time information.</p>
+  </article>
+
+  <article class="step" data-title="Additive vs cross-attention">
+    <h3>Additive conditioning versus cross-attention</h3>
+    <div class="vs">
+      <div><h3>Additive (your homework)</h3><p>The label vector is <b>added</b> to the time vector. Every position in the image gets the same nudge.</p><div class="flow"><div class="node acc">label vector</div><span class="arr"></span><div class="node">same shift everywhere</div></div><p class="small">Simple, cheap, perfect for one label.</p></div>
+      <div><h3>Cross-attention (Stable Diffusion)</h3><p>Each image position <b>looks up</b> which words in the prompt matter to it. "Red" can affect the hat while "boots" affects the feet.</p><div class="flow"><div class="node">positions ask</div><span class="arr"></span><div class="node acc">word tokens answer</div></div><p class="small">Needed when the condition is a sequence of words.</p></div>
+    </div>
+    <div class="why"><b>Why the assignment mentions cross-attention but specifies label + time embeddings:</b> the introduction describes Stable Diffusion in general. The detailed architecture list asks for label embeddings combined with time embeddings, so that is what was built. With only one label "word", cross-attention has nothing to choose between: every position would get the same answer, which is exactly what adding the label vector already does.</div>
+    <p class="one-line"><b>In one sentence:</b> with a single class label, cross-attention collapses to the same per-class nudge that additive conditioning provides.</p>
+    <div class="check" data-correct="b">
+      <p class="q">Knowledge check: how many rows does the label embedding table have?</p>
+      <div class="opts"><button data-k="a">10, one per class</button><button data-k="b">11, ten classes plus the null label</button><button data-k="c">256</button></div>
+      <p class="fb" data-ok="Right. The extra row is the null label used for guidance." data-no="Not quite. There are 11 rows: 10 classes and the null label."></p>
+    </div>
+  </article>
+  </div>
+</section>
+
+<!-- ============================ CFG ============================ -->
+<section class="view" data-view="cfg" hidden>
+  <div class="view-head">
+    <span class="eyebrow">Diffusion</span>
+    <h2>Classifier-free guidance: turning up the request</h2>
+    <p class="lede">A trick that makes the generated image match the requested class much more strongly. It is used by Stable Diffusion and was the key sampling step in your homework.</p>
+  </div>
+  <div class="stepper">
+  <article class="step" data-title="The idea">
+    <h3>Two instructions, and the difference between them</h3>
+    <div class="grid2">
+      <div class="card"><h4>Path A · conditional</h4><div class="flow"><div class="node nz">noisy latent</div><span class="plus">+</span><div class="node acc">"Sneaker"</div><span class="arr"></span><div class="node">ε<sub>cond</sub></div></div><p>"Draw a <b>sneaker</b>."</p></div>
+      <div class="card"><h4>Path B · unconditional</h4><div class="flow"><div class="node nz">noisy latent</div><span class="plus">+</span><div class="node">null label</div><span class="arr"></span><div class="node">ε<sub>uncond</sub></div></div><p>"Draw <b>any clothing item</b>."</p></div>
+    </div>
+    <div class="concept">
+      <div><h4>Plain English</h4><p>The difference between the two predictions is "what makes it a sneaker rather than just clothing". <span class="t" data-g="cfg">Classifier-free guidance</span> exaggerates that difference, pushing the image further toward the requested class.</p></div>
+      <div><h4>Analogy</h4><p>An artist asked for "any clothing" and for "a sneaker" makes two sketches. Compare them, note what the sneaker version added, and then emphasize those features even more.</p></div>
+    </div>
+    <p class="one-line"><b>In one sentence:</b> CFG finds what the label adds and adds extra of it.</p>
+  </article>
+
+  <article class="step" data-title="Dropping labels">
+    <h3>Why labels are dropped during training</h3>
+    <div class="concept">
+      <div><h4>Plain English</h4><p>To make Path B possible, the same U-Net must also know how to work <b>without</b> a label. So during training, each example's label is replaced by the null label 10% of the time. The model learns both jobs at once.</p></div>
+      <div><h4>Why "classifier-free"?</h4><p>An older method needed a separate classifier to steer generation. Here the model's own two predictions do the steering, so no extra classifier is needed.</p></div>
+    </div>
+    <div class="card"><h4>One batch of 10 examples (on average)</h4><div class="thumbrow" id="dropRow"></div><p class="small">Grey card = label replaced by the null label.</p></div>
+    <div class="real"><span class="badge b-real">From your run</span><p>Measured label-drop rate over one pass of the training labels: <b>0.1013</b> (target 0.1). Labels were dropped per example, not for whole batches.</p></div>
+    <div class="panel"><b>What could go wrong</b><span>Dropping the labels of a whole batch at once (as the class demo did) still works, but it is not what the method describes. Never dropping labels means there is no unconditional prediction, and guidance is impossible.</span></div>
+  </article>
+
+  <article class="step" data-title="Combining (w slider)">
+    <h3>Combining the two predictions</h3>
+    <div class="eq">ε̂ = (1 + <span class="r">w</span>) · <span class="s">ε<sub>cond</sub></span> − <span class="r">w</span> · <span class="n">ε<sub>uncond</sub></span> &nbsp;=&nbsp; <span class="s">ε<sub>cond</sub></span> + <span class="r">w</span> · (<span class="s">ε<sub>cond</sub></span> − <span class="n">ε<sub>uncond</sub></span>)</div>
+    <p>In words: start from the conditional prediction, then move further in the direction that separates "sneaker" from "any clothing", by an amount set by the <span class="t" data-g="guidance-scale">guidance scale</span> w.</p>
+    <div class="card">
+      <label for="wSlider" class="small">Guidance scale w = <b id="wVal" class="mono">3</b></label>
+      <input id="wSlider" type="range" min="0" max="3" step="1" value="2" aria-describedby="wNote">
+      <div class="grid2" style="align-items:center">
+        <div class="svgbox"><svg id="cfgSvg" viewBox="0 0 340 260" width="340" role="img" aria-label="Arrow diagram of conditional, unconditional and guided predictions"></svg></div>
+        <div class="real" id="cfgReal"></div>
+      </div>
+      <p class="small" id="wNote">The arrows are a 2-D cartoon of directions in latent space <span class="badge b-ill">Illustration</span>. The numbers on the right are measured on 1,000 generated images at each w your notebook tested.</p>
+    </div>
+    <div class="why"><b>Why does the model run twice per step?</b> Each step needs both ε<sub>cond</sub> and ε<sub>uncond</sub>. Your notebook stacks both into one batch, so sampling costs about twice as much: 61 s versus 32 s per 1,000 images in your run.</div>
+  </article>
+
+  <article class="step" data-title="Too low, too high">
+    <h3>What w = 3 means, and what happens if w is too low or too high</h3>
+    <div class="grid3">
+      <div class="card"><h4>w = 0</h4><p>No guidance: plain conditional sampling. More variety, but some images look like the wrong class.</p></div>
+      <div class="card"><h4>w = 3 (assignment)</h4><p>Strong guidance: the difference is added 3 extra times. Images become clear examples of their class.</p></div>
+      <div class="card"><h4>Very high w</h4><p>Over-guided: images become stereotyped and similar, contrast gets extreme, and eventually artifacts appear.</p></div>
+    </div>
+    <div class="real">
+      <span class="badge b-real">From your run</span>
+      <ul class="clean">
+        <li>Hard classes improved most: <b>Shirt 55% → 100%</b> and <b>Coat 65% → 100%</b> correct from w = 0 to w = 3.</li>
+        <li>At w = 3, all 1,000 samples were classified as their requested class, more often than real images (92.2%).</li>
+        <li>Variety within a class fell from 19.9 (w = 0) to 15.9 (w = 3); real images score 22.0.</li>
+        <li>Overall realism (Fréchet distance, lower is better) was best at <b>w = 1</b> (72.9), not w = 3 (80.9).</li>
+      </ul>
+    </div>
+    <div class="panel"><b>Convention trap</b><span>The Hugging Face diffusers library writes the same formula as ε<sub>uncond</sub> + s·(ε<sub>cond</sub> − ε<sub>uncond</sub>). Your w = 3 equals its guidance_scale = 4.</span></div>
+    <p class="one-line"><b>In one sentence:</b> raising w trades variety for class clarity, and the best balance depends on what you measure.</p>
+    <div class="check" data-correct="c">
+      <p class="q">Knowledge check: why are labels dropped 10% of the time in training?</p>
+      <div class="opts"><button data-k="a">To make training faster</button><button data-k="b">To prevent the model from overfitting the test set</button><button data-k="c">So the same model learns the unconditional prediction that guidance needs</button></div>
+      <p class="fb" data-ok="Right. No null-label training means no ε_uncond." data-no="Not quite. It teaches the model to predict without a label, which guidance needs."></p>
+    </div>
+    <div class="check" data-correct="a">
+      <p class="q">Knowledge check: with w = 0, the formula gives…</p>
+      <div class="opts"><button data-k="a">Just ε_cond</button><button data-k="b">Just ε_uncond</button><button data-k="c">Zero</button></div>
+      <p class="fb" data-ok="Right. (1 + 0)·ε_cond − 0·ε_uncond = ε_cond." data-no="Not quite. Plug in w = 0: (1 + 0)·ε_cond − 0 = ε_cond."></p>
+    </div>
+  </article>
+  </div>
+</section>
+
+<!-- ============================ TRAINING ============================ -->
+<section class="view" data-view="training" hidden>
+  <div class="view-head">
+    <span class="eyebrow">Putting it together</span>
+    <h2>Training: teaching the U-Net to spot noise</h2>
+    <p class="lede">Training uses real images. Because we add the noise ourselves, we always know the right answer.</p>
+  </div>
+  <div class="stepper">
+  <article class="step" data-title="One training step">
+    <h3>One training step</h3>
+    <ol class="steps-list" id="trainList">
+      <li>Take a batch of 128 real images' latents from the cache (z₀).</li>
+      <li>Replace about 10% of their labels with the null label.</li>
+      <li>Pick a random timestep t (1–1000) for each example.</li>
+      <li>Draw fresh noise ε and blend: z<sub>t</sub> = √ᾱ<sub>t</sub>·z₀ + √(1−ᾱ<sub>t</sub>)·ε.</li>
+      <li>Ask the U-Net to predict the noise: ε̂ = U-Net(z<sub>t</sub>, t, label).</li>
+      <li>Measure the error: MSE between ε̂ and the true ε.</li>
+      <li>Nudge all 11.29 M parameters to reduce the error (Adam, learning rate 0.00002).</li>
+    </ol>
+    <button class="btn" id="trainPlay">Walk through the steps</button>
+    <div class="why"><b>Why predict the noise instead of the clean image?</b> The noise always has the same size (spread 1) at every timestep, which makes the target easy to learn. Knowing the noise also tells you the clean image: subtract it. And this choice gave the best images in the original DDPM paper.</div>
+  </article>
+
+  <article class="step" data-title="Batches & epochs">
+    <h3>Batches, epochs, learning rate, EMA and checkpoints</h3>
+    <div class="grid2">
+      <div class="panel"><b>Batch = 128</b><span>Examples processed together in one step. 60,000 ÷ 128 ≈ 469 steps per epoch.</span></div>
+      <div class="panel"><b>Epoch = 1 pass</b><span>50 epochs × 469 = <b>23,450</b> parameter updates.</span></div>
+      <div class="panel"><b>Learning rate = 0.00002</b><span>How big each nudge is. Small means stable but slow.</span></div>
+      <div class="panel"><b><span class="t" data-g="ema">EMA</span> weights</b><span>A smoothed running average of the parameters, used for generating. It removes the jitter of individual updates.</span></div>
+      <div class="panel"><b><span class="t" data-g="checkpoint">Checkpoint</span></b><span>The saved parameters (≈90 MB). If Colab disconnects, you reload instead of retraining.</span></div>
+      <div class="panel"><b><span class="t" data-g="gpu">GPU</span> (A100)</b><span>Runs thousands of multiplications in parallel. The same training would take many hours on a CPU.</span></div>
+    </div>
+    <p class="one-line"><b>In one sentence:</b> 23,450 small, careful nudges, saved to disk at the end.</p>
+  </article>
+
+  <article class="step" data-title="Your training run">
+    <h3>Your training run</h3>
+    <div class="real">
+      <span class="badge b-real">From your run</span>
+      <div class="svgbox"><svg id="lossChart" viewBox="0 0 560 260" width="560" role="img" aria-label="Loss falls from about 0.9 at epoch 1 to about 0.1 at epoch 50"></svg></div>
+      <p class="small">Points at epochs 1, 5, 10, 20, 30, 40 and 50. Test loss uses the EMA weights.</p>
+      <ul class="clean">
+        <li>Error started at 1.0 (the untrained network predicts zero noise) and ended at <b>0.0958</b> on test images with labels, <b>0.0966</b> with the null label.</li>
+        <li>Test loss is slightly below training loss because training runs with dropout and 10% missing labels.</li>
+        <li>Still falling at epoch 50: the small learning rate meant the model had not fully converged.</li>
+        <li>Total: 17.3 minutes on the A100.</li>
+      </ul>
+    </div>
+    <div class="check" data-correct="b">
+      <p class="q">Knowledge check: during training, where does the "right answer" come from?</p>
+      <div class="opts"><button data-k="a">A human labels the noise</button><button data-k="b">We added the noise ourselves, so we know it exactly</button><button data-k="c">The VAE computes it</button></div>
+      <p class="fb" data-ok="Right. The true ε is the noise we just drew." data-no="Not quite. We draw the noise ourselves, so the correct answer is known."></p>
+    </div>
+  </article>
+  </div>
+</section>
+
+<!-- ============================ SAMPLING ============================ -->
+<section class="view" data-view="sampling" hidden>
+  <div class="view-head">
+    <span class="eyebrow">Putting it together</span>
+    <h2>Sampling: making brand-new images</h2>
+    <p class="lede">After training, the U-Net is used in a loop to turn pure noise into a latent, which the decoder turns into an image.</p>
+  </div>
+  <div class="stepper">
+  <article class="step" data-title="The sampling loop">
+    <h3>The sampling loop</h3>
+    <ol class="steps-list">
+      <li>Draw a random latent z (4×16×16) from pure Gaussian noise.</li>
+      <li>For t = 999 down to 0: run the U-Net twice (with the label and with the null label) and combine with w = 3.</li>
+      <li>Use that noise estimate to remove a small amount of noise, and add a little fresh randomness (except at the last step).</li>
+      <li>After the last step, divide by s and run the VAE decoder.</li>
+      <li>Average the 3 output channels to gray and display.</li>
+    </ol>
+    <div class="card">
+      <div class="chips" id="smpKinds"></div>
+      <div style="display:grid;justify-items:center;gap:8px"><canvas id="smpImg" class="px lg" width="28" height="28"></canvas><span class="small mono" id="smpT">t = 1000</span><button class="btn primary" id="smpPlay">Generate</button></div>
+      <span class="badge b-ill">Illustration · the real model predicts the noise; this animation already knows the answer</span>
+    </div>
+  </article>
+
+  <article class="step" data-title="Training vs sampling">
+    <h3>Training versus sampling, side by side</h3>
+    <div class="vs">
+      <div><h3>Training</h3><ol class="steps-list"><li>Start with a <b>real</b> image</li><li>Encode it to a latent</li><li>Add <b>known</b> noise at a random t</li><li>U-Net predicts the noise</li><li>Compare with the true noise</li><li>Update the U-Net</li></ol></div>
+      <div><h3>Sampling</h3><ol class="steps-list"><li>Start with <b>random noise</b></li><li>Ask the U-Net what noise to remove</li><li>Remove a small amount</li><li>Repeat from t = 999 to 0</li><li>Decode the final latent</li><li>The U-Net is <b>not</b> changed</li></ol></div>
+    </div>
+    <div class="why"><b>Why is the true noise known in training but not in sampling?</b> In training we create the noisy latent ourselves from a real image, so we know exactly which noise we added. In sampling there is no real image. The noise we start from is all there is, so the model's prediction is our only guide.</div>
+  </article>
+
+  <article class="step" data-title="The 8×8 grid">
+    <h3>The required 8×8 grid</h3>
+    <div class="grid2" style="align-items:center">
+      <div id="gridLabels" style="display:grid;grid-template-columns:repeat(8,1fr);gap:3px;max-width:320px"></div>
+      <div class="prose"><p>64 images are generated in one batch, shape [64, 4, 16, 16]. Their requested labels are 0, 1, …, 9, 0, 1, … repeated, so the classes form diagonal stripes in an 8-wide grid. 64 = 6 full rounds of 10 plus 0, 1, 2, 3.</p><p>Each image is titled with its class so a reader can check that the label controlled the result.</p></div>
+    </div>
+    <div class="real"><span class="badge b-real">From your run</span><p>The grid took <b>10.2 s</b>. The final latents had spread 1.267, close to real latents (1.269). Every class is recognizable in <span class="mono">outputs/cfg_grid_w3.png</span>.</p></div>
+    <div class="check" data-correct="c">
+      <p class="q">Knowledge check: is the U-Net updated during sampling?</p>
+      <div class="opts"><button data-k="a">Yes, after every image</button><button data-k="b">Yes, after every step</button><button data-k="c">No, it is only used</button></div>
+      <p class="fb" data-ok="Right. Learning happens only in training." data-no="Not quite. Sampling only uses the trained U-Net; nothing is updated."></p>
+    </div>
+  </article>
+  </div>
+</section>
+
+<!-- ============================ PIPELINE ============================ -->
+<section class="view" data-view="pipeline" hidden>
+  <div class="view-head">
+    <span class="eyebrow">Putting it together</span>
+    <h2>The complete homework pipeline</h2>
+    <p class="lede">Every stage from a FashionMNIST image to the final grid, the plan for executing the notebook, and the design decisions behind it.</p>
+  </div>
+  <div class="tabs" role="tablist" id="pipeTabs">
+    <button role="tab" aria-selected="true" data-tab="p1">Pipeline stages</button>
+    <button role="tab" aria-selected="false" data-tab="p2">Execution plan</button>
+    <button role="tab" aria-selected="false" data-tab="p3">Design decisions</button>
+  </div>
+  <div data-pane="p1" class="stack">
+    <p class="small">Click a stage. <span style="border-left:4px solid var(--accent);padding-left:6px">blue edge = training path</span> · <span style="border-left:4px solid var(--noise);padding-left:6px">amber edge = generation path</span></p>
+    <div class="pipe" id="pipe"></div>
+    <div class="card" id="pipeInfo" aria-live="polite"></div>
+  </div>
+  <div data-pane="p2" class="stack" hidden><div class="stack" id="exec"></div></div>
+  <div data-pane="p3" class="stack" hidden><div class="stack" id="decisions"></div></div>
+</section>
+
+<!-- ============================ SHAPES ============================ -->
+<section class="view" data-view="shapes" hidden>
+  <div class="view-head">
+    <span class="eyebrow">Putting it together</span>
+    <h2>Tensor shapes, made visible</h2>
+    <p class="lede">A <span class="t" data-g="tensor">tensor</span> is a block of numbers with several directions. Its shape lists how long each direction is. Step through the homework and watch the shape change.</p>
+  </div>
+  <div class="card">
+    <h3>Reading a shape like [B, C, H, W]</h3>
+    <div class="grid2">
+      <div class="panel"><b style="color:var(--real)">B · batch</b><span>How many images are processed together. 128 in training, 64 for the grid.</span></div>
+      <div class="panel"><b style="color:var(--noise)">C · channels</b><span>How many layers each image has: 1 for gray, 3 for RGB, 4 for latents.</span></div>
+      <div class="panel"><b style="color:var(--accent)">H · height</b><span>Rows of the grid.</span></div>
+      <div class="panel"><b style="color:var(--accent)">W · width</b><span>Columns of the grid.</span></div>
+    </div>
+    <p class="small">Numbers per image = C × H × W. Think of it as B stacks, each stack C sheets thick, each sheet H × W squares.</p>
+  </div>
+  <div class="card">
+    <div class="chips" id="shapeBtns"></div>
+    <div class="stackvis" id="shapeVis" aria-hidden="true"></div>
+    <div class="shape" id="shapeTxt"></div>
+    <div class="panel" id="shapeInfo" aria-live="polite"></div>
+    <div class="stepnav"><button class="btn ghost" id="shapePrev">← Previous stage</button><button class="btn" id="shapeNext">Next stage →</button></div>
+    <p class="small">Sheets are drawn at relative size: 128 px wide for 128×128, 28 for 28×28, 16 for 16×16.</p>
+  </div>
+</section>
+
+<!-- ============================ ERRORS ============================ -->
+<section class="view" data-view="errors" hidden>
+  <div class="view-head">
+    <span class="eyebrow">Review</span>
+    <h2>Common confusions and common errors</h2>
+    <p class="lede">Pairs of ideas that beginners often mix up, followed by the errors you are most likely to meet when running the notebook.</p>
+  </div>
+  <div class="stack" id="confusions"></div>
+  <h3>Errors when running the notebook</h3>
+  <div class="stack" id="runErrors"></div>
+</section>
+
+<!-- ============================ GLOSSARY ============================ -->
+<section class="view" data-view="glossary" hidden>
+  <div class="view-head">
+    <span class="eyebrow">Review</span>
+    <h2>Beginner glossary</h2>
+    <p class="lede">Every technical word used in this guide, in plain English.</p>
+  </div>
+  <label for="glSearch" class="small">Filter terms</label>
+  <input id="glSearch" type="search" placeholder="Type a word, for example latent">
+  <dl id="glossary" style="margin:0"></dl>
+</section>
+
+<!-- ============================ QUIZ ============================ -->
+<section class="view" data-view="quiz" hidden>
+  <div class="view-head">
+    <span class="eyebrow">Review</span>
+    <h2>Final quiz</h2>
+    <p class="lede">Answer in your head or out loud, then click to reveal. Explaining aloud is the best interview practice.</p>
+  </div>
+  <div class="stack" id="quiz"></div>
+</section>
+
+<!-- ============================ INTERVIEW ============================ -->
+<section class="view" data-view="interview" hidden>
+  <div class="view-head">
+    <span class="eyebrow">Review</span>
+    <h2>Interview explanation and final summaries</h2>
+    <p class="lede">How to explain the project in one minute or five, the whole system on one diagram, and checklists for running and verifying.</p>
+  </div>
+  <div class="tabs" role="tablist" id="ivTabs">
+    <button role="tab" aria-selected="true" data-tab="i1">1-minute</button>
+    <button role="tab" aria-selected="false" data-tab="i2">5-minute</button>
+    <button role="tab" aria-selected="false" data-tab="i3">System diagram</button>
+    <button role="tab" aria-selected="false" data-tab="i4">Requirements map</button>
+    <button role="tab" aria-selected="false" data-tab="i5">Checklists</button>
+  </div>
+  <div data-pane="i1" class="card">
+    <h3>One-minute explanation</h3>
+    <div class="prose">
+      <p>I built a small version of Stable Diffusion that generates clothing images of a requested class. A pretrained VAE compresses each 128×128 FashionMNIST image into a 4×16×16 latent, 48 times smaller. I trained a U-Net with self-attention to predict the noise that was added to those latents, giving it the timestep and the class label. Labels were hidden 10% of the time, so the same network also learned to work without a label.</p>
+      <p>To generate, I start from pure noise and run 1,000 denoising steps. At each step the U-Net predicts the noise twice, with and without the label, and classifier-free guidance pushes the result toward the requested class. The decoder then turns the final latent into an image.</p>
+      <p>With guidance scale 3, a separate classifier recognized all 1,000 evaluation samples as their requested class. The sweep over guidance values showed the expected trade-off: stronger guidance gives clearer classes but less variety, and overall realism was best at guidance 1.</p>
+    </div>
+    <span class="badge b-real">Numbers from your run</span>
+  </div>
+  <div data-pane="i2" class="stack" hidden id="fiveMin"></div>
+  <div data-pane="i3" class="card" hidden>
+    <h3>The whole system</h3>
+    <div class="svgbox"><svg id="sysSvg" viewBox="0 0 760 330" width="760" role="img" aria-label="System diagram: training path from FashionMNIST through VAE encoder and noising to the U-Net loss; sampling path from noise through the U-Net with guidance to the VAE decoder and the grid"></svg></div>
+  </div>
+  <div data-pane="i4" class="card" hidden>
+    <h3>Homework requirement → concept → where</h3>
+    <div class="tw"><table id="reqTable"></table></div>
+  </div>
+  <div data-pane="i5" class="stack" hidden>
+    <div class="card"><h3>Checklist: running the notebook</h3><div class="cl" id="runCL"></div></div>
+    <div class="card"><h3>Checklist: verifying the results are correct</h3><p class="small">Expected values come from your run. If you rerun with the same seed and settings, you should see the same or very close numbers.</p><div class="cl" id="verCL"></div></div>
+  </div>
+</section>
+
+</main>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------------- storage (per-viewer convenience) ---------------- */
+function load(key, fallback){ try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }catch(e){ return fallback; } }
+function save(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+
+/* ---------------- sections ---------------- */
+var SECTIONS = [
+  {id:"start", label:"Start Here", group:"Start"},
+  {id:"image-basics", label:"Image Basics", group:"Foundations"},
+  {id:"vae", label:"VAE", group:"Compression"},
+  {id:"latent", label:"Latent Space", group:"Compression"},
+  {id:"diffusion", label:"Diffusion", group:"Diffusion"},
+  {id:"unet", label:"U-Net", group:"Diffusion"},
+  {id:"conditioning", label:"Conditioning", group:"Diffusion"},
+  {id:"cfg", label:"Classifier-Free Guidance", group:"Diffusion"},
+  {id:"training", label:"Training", group:"Putting it together"},
+  {id:"sampling", label:"Sampling", group:"Putting it together"},
+  {id:"pipeline", label:"Complete Homework Pipeline", group:"Putting it together"},
+  {id:"shapes", label:"Tensor Shapes", group:"Putting it together"},
+  {id:"errors", label:"Common Errors", group:"Review"},
+  {id:"glossary", label:"Glossary", group:"Review"},
+  {id:"quiz", label:"Quiz", group:"Review"},
+  {id:"interview", label:"Interview Explanation", group:"Review"}
+];
+var done = new Set(load("ldp-done", []));
+
+function el(tag, attrs, html){ var e = document.createElement(tag); if(attrs) for(var k in attrs){ if(k==="class") e.className = attrs[k]; else e.setAttribute(k, attrs[k]); } if(html!=null) e.innerHTML = html; return e; }
+
+var rail = document.getElementById("rail");
+function buildRail(){
+  rail.innerHTML = "";
+  var g = null;
+  SECTIONS.forEach(function(s){
+    if(s.group !== g){ g = s.group; rail.appendChild(el("div",{class:"rail-group"}, g)); }
+    var b = el("button",{"data-go":s.id}, '<span class="tick" aria-hidden="true"></span><span>'+s.label+'</span>');
+    rail.appendChild(b);
+  });
+}
+function buildDash(){
+  var d = document.getElementById("dash"); d.innerHTML = "";
+  SECTIONS.forEach(function(s,i){
+    var b = el("button",{"data-go":s.id}, '<span class="dn"><span>'+String(i+1).padStart(2,"0")+'</span><span class="done-pill"></span></span><span class="dt">'+s.label+'</span>');
+    d.appendChild(b);
+  });
+}
+function refreshProgress(){
+  document.querySelectorAll("[data-go]").forEach(function(b){
+    var isDone = done.has(b.getAttribute("data-go"));
+    b.classList.toggle("done", isDone);
+    var t = b.querySelector(".tick"); if(t) t.textContent = isDone ? "✓" : "";
+    var p = b.querySelector(".done-pill"); if(p) p.textContent = isDone ? "complete" : "";
+  });
+  var n = done.size;
+  document.getElementById("progTxt").textContent = n + " of " + SECTIONS.length + " topics complete";
+  document.getElementById("progBar").style.width = (100*n/SECTIONS.length) + "%";
+  document.querySelectorAll(".markbtn").forEach(function(b){
+    var on = done.has(b.getAttribute("data-sec"));
+    b.textContent = on ? "✓ Completed · click to undo" : "Mark topic as complete";
+    b.classList.toggle("primary", !on);
+  });
+}
+function setDone(id, val){ if(val) done.add(id); else done.delete(id); save("ldp-done", Array.from(done)); refreshProgress(); }
+
+/* view footers */
+function buildFooters(){
+  SECTIONS.forEach(function(s,i){
+    var v = document.querySelector('[data-view="'+s.id+'"]');
+    var f = el("div",{class:"vfoot"});
+    var prev = SECTIONS[i-1], next = SECTIONS[i+1];
+    f.appendChild(prev ? el("button",{class:"btn ghost","data-go":prev.id},"← "+prev.label) : el("span"));
+    if(s.id !== "start"){ var m = el("button",{class:"btn markbtn","data-sec":s.id}); f.appendChild(m); } else f.appendChild(el("span"));
+    f.appendChild(next ? el("button",{class:"btn ghost","data-go":next.id},next.label+" →") : el("span"));
+    v.appendChild(f);
+  });
+}
+
+/* router */
+function show(id){
+  if(!SECTIONS.some(function(s){return s.id===id;})) id = "start";
+  document.querySelectorAll(".view").forEach(function(v){ v.hidden = v.getAttribute("data-view") !== id; });
+  rail.querySelectorAll("button").forEach(function(b){ if(b.getAttribute("data-go")===id) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
+  rail.classList.remove("open"); document.getElementById("menuBtn").setAttribute("aria-expanded","false");
+  window.scrollTo(0,0);
+}
+function go(id){ if(location.hash.slice(1) === id) show(id); else location.hash = id; }
+window.addEventListener("hashchange", function(){ show(location.hash.slice(1)); });
+document.addEventListener("click", function(e){
+  var g = e.target.closest("[data-go]"); if(g){ go(g.getAttribute("data-go")); return; }
+  var m = e.target.closest(".markbtn"); if(m){ var id = m.getAttribute("data-sec"); setDone(id, !done.has(id)); }
+});
+document.getElementById("brand").addEventListener("click", function(){ go("start"); });
+document.getElementById("menuBtn").addEventListener("click", function(){ var o = rail.classList.toggle("open"); this.setAttribute("aria-expanded", o ? "true":"false"); });
+
+/* steppers */
+function initSteppers(){
+  document.querySelectorAll(".stepper").forEach(function(sp){
+    var view = sp.closest(".view").getAttribute("data-view");
+    var steps = Array.prototype.slice.call(sp.querySelectorAll(":scope > .step"));
+    var tabs = el("div",{class:"steptabs",role:"tablist","aria-label":"Steps"});
+    var nav = el("div",{class:"stepnav"});
+    var back = el("button",{class:"btn ghost"},"← Back");
+    var count = el("span",{class:"small"});
+    var next = el("button",{class:"btn primary"},"Next →");
+    nav.appendChild(back); nav.appendChild(count); nav.appendChild(next);
+    var cur = 0, seen = new Set([0]);
+    steps.forEach(function(st,i){
+      var b = el("button",{role:"tab","aria-selected":"false"}, '<span class="n">'+(i+1)+'</span>'+st.getAttribute("data-title"));
+      b.addEventListener("click", function(){ set(i); });
+      tabs.appendChild(b);
+    });
+    function set(i){
+      cur = i; seen.add(i);
+      steps.forEach(function(st,j){ st.hidden = j!==i; });
+      Array.prototype.forEach.call(tabs.children, function(b,j){ b.setAttribute("aria-selected", j===i ? "true":"false"); b.classList.toggle("seen", seen.has(j)); });
+      back.disabled = i===0;
+      count.textContent = "Step " + (i+1) + " of " + steps.length;
+      next.textContent = i===steps.length-1 ? "Finish topic ✓" : "Next →";
+    }
+    back.addEventListener("click", function(){ if(cur>0){ set(cur-1); tabs.scrollIntoView({block:"nearest"}); } });
+    next.addEventListener("click", function(){
+      if(cur < steps.length-1){ set(cur+1); sp.parentNode.querySelector(".view-head").scrollIntoView({block:"start"}); }
+      else { setDone(view, true); var idx = SECTIONS.findIndex(function(s){return s.id===view;}); if(SECTIONS[idx+1]) go(SECTIONS[idx+1].id); }
+    });
+    sp.insertBefore(tabs, sp.firstChild);
+    sp.appendChild(nav);
+    sp.style.display = "grid"; sp.style.gap = "18px";
+    set(0);
+  });
+}
+
+/* knowledge checks */
+function initChecks(){
+  document.querySelectorAll(".check").forEach(function(c){
+    var correct = c.getAttribute("data-correct"); var fb = c.querySelector(".fb");
+    c.querySelectorAll(".opts button").forEach(function(b){
+      b.addEventListener("click", function(){
+        c.querySelectorAll(".opts button").forEach(function(x){ x.classList.remove("ok","no"); });
+        var ok = b.getAttribute("data-k") === correct;
+        b.classList.add(ok ? "ok" : "no");
+        if(!ok) c.querySelector('.opts button[data-k="'+correct+'"]').classList.add("ok");
+        fb.textContent = ok ? fb.getAttribute("data-ok") : fb.getAttribute("data-no");
+        fb.className = "fb " + (ok ? "ok" : "no");
+      });
+    });
+  });
+}
+
+/* tabs */
+function initTabs(id){
+  var t = document.getElementById(id); var view = t.closest(".view");
+  t.querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click", function(){
+      t.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-selected", x===b ? "true":"false"); });
+      t.querySelectorAll("button").forEach(function(x){ var p = view.querySelector('[data-pane="'+x.getAttribute("data-tab")+'"]'); if(p) p.hidden = x!==b; });
+    });
+  });
+}
+
+/* ---------------- random + schedule ---------------- */
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gaussArr(n, seed){ var r = mulberry32(seed), out = new Float32Array(n); for(var i=0;i<n;i+=2){ var u = Math.max(r(),1e-9), v = r(); var m = Math.sqrt(-2*Math.log(u)); out[i] = m*Math.cos(2*Math.PI*v); if(i+1<n) out[i+1] = m*Math.sin(2*Math.PI*v); } return out; }
+var T = 1000, BETAS = [], ABAR = [1];
+(function(){ var p = 1; for(var i=0;i<T;i++){ var b = 1e-4 + (0.02-1e-4)*i/(T-1); BETAS.push(b); p *= (1-b); ABAR.push(p); } })();
+function abar(t){ return ABAR[Math.max(0,Math.min(T,t))]; }
+function beta(t){ return t<=0 ? 0 : BETAS[t-1]; }
+
+/* ---------------- drawing clothing items (illustrations) ---------------- */
+var KINDS = [
+  {k:"tshirt", name:"T-shirt/top"}, {k:"trouser", name:"Trouser"}, {k:"pullover", name:"Pullover"}, {k:"dress", name:"Dress"}, {k:"coat", name:"Coat"},
+  {k:"sandal", name:"Sandal"}, {k:"shirt", name:"Shirt"}, {k:"sneaker", name:"Sneaker"}, {k:"bag", name:"Bag"}, {k:"boot", name:"Ankle boot"}
+];
+var cache = {};
+function poly(ctx, pts){ ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]); for(var i=1;i<pts.length;i++) ctx.lineTo(pts[i][0],pts[i][1]); ctx.closePath(); ctx.fill(); }
+function gray(ctx, v){ var c = Math.round(v*255); ctx.fillStyle = "rgb("+c+","+c+","+c+")"; ctx.strokeStyle = ctx.fillStyle; }
+var LONG = [[9,4],[12,4],[14,6],[16,4],[19,4],[24,8],[26,24],[22,24],[20,12],[20,25],[8,25],[8,12],[6,24],[2,24],[4,8]];
+function drawKind(ctx, k){
+  ctx.fillStyle = "#000"; ctx.fillRect(0,0,28,28); ctx.lineCap = "round";
+  if(k==="tshirt"){ gray(ctx,.78); poly(ctx,[[9,4],[12,4],[14,6.5],[16,4],[19,4],[26,9],[23,13],[20,11],[20,25],[8,25],[8,11],[5,13],[2,9]]); gray(ctx,.55); ctx.fillRect(10,12,8,3); }
+  else if(k==="trouser"){ gray(ctx,.8); poly(ctx,[[9,3],[19,3],[19.5,26],[15.5,26],[14,10],[12.5,26],[8.5,26]]); gray(ctx,.6); ctx.fillRect(9,3,10,2); }
+  else if(k==="pullover"){ gray(ctx,.72); poly(ctx,LONG); gray(ctx,.6); ctx.fillRect(8,22,12,3); }
+  else if(k==="dress"){ gray(ctx,.82); poly(ctx,[[11,3],[17,3],[18,9],[22,26],[6,26],[10,9]]); gray(ctx,.62); ctx.fillRect(10,9,8,1.5); }
+  else if(k==="coat"){ gray(ctx,.66); poly(ctx,LONG); gray(ctx,.3); ctx.fillRect(13.5,6,1.2,19); gray(ctx,.85); poly(ctx,[[12,4],[14,8],[16,4],[15,4],[14,6],[13,4]]); }
+  else if(k==="shirt"){ gray(ctx,.6); poly(ctx,LONG); gray(ctx,.85); [8,12,16,20].forEach(function(y){ ctx.fillRect(13.6,y,1,1); }); }
+  else if(k==="sandal"){ gray(ctx,.85); ctx.fillRect(3,21,22,2.2); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(6,21); ctx.lineTo(12,15); ctx.lineTo(20,21); ctx.moveTo(15,18); ctx.lineTo(22,13); ctx.moveTo(21,21); ctx.lineTo(22,13); ctx.stroke(); }
+  else if(k==="sneaker"){ gray(ctx,.8); poly(ctx,[[3,16],[7,13.5],[9,11],[14,11],[19,15],[25,17],[26,20],[25,21.5],[3,21.5]]); gray(ctx,.95); ctx.fillRect(3,20,23,1.6); gray(ctx,.5); ctx.fillRect(9,12.5,5,1); }
+  else if(k==="bag"){ gray(ctx,.72); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(14,11,6,Math.PI,0); ctx.stroke(); poly(ctx,[[5,11],[23,11],[24,25],[4,25]]); gray(ctx,.5); ctx.fillRect(6,15,16,1); }
+  else if(k==="boot"){ gray(ctx,.62); poly(ctx,[[7,5],[14,5],[14.5,14],[24,17.5],[25,22.5],[4,22.5],[4,17],[6.5,15]]); gray(ctx,.85); ctx.fillRect(4,21,21,1.5); }
+}
+function item(k){
+  if(cache[k]) return cache[k];
+  var c = document.createElement("canvas"); c.width = 28; c.height = 28;
+  var ctx = c.getContext("2d"); drawKind(ctx, k);
+  var d = ctx.getImageData(0,0,28,28).data, out = new Float32Array(784);
+  var r = mulberry32(k.length*97 + k.charCodeAt(0));
+  for(var i=0;i<784;i++){ var v = d[i*4]/255; if(v>0.05) v *= 0.86 + 0.14*r(); out[i] = v; }
+  return cache[k] = out;
+}
+function upsample(arr, n, m){
+  var c = document.createElement("canvas"); c.width = n; c.height = n; putGray(c, arr, n);
+  var c2 = document.createElement("canvas"); c2.width = m; c2.height = m; var x = c2.getContext("2d");
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; x.drawImage(c,0,0,m,m);
+  var d = x.getImageData(0,0,m,m).data, out = new Float32Array(m*m);
+  for(var i=0;i<m*m;i++) out[i] = d[i*4]/255; return out;
+}
+function item128(k){ var key = k+"@128"; return cache[key] || (cache[key] = upsample(item(k),28,128)); }
+function latentOf(k){
+  var key = k+"@lat"; if(cache[key]) return cache[key];
+  var a = item128(k), p = new Float32Array(256);
+  for(var y=0;y<16;y++) for(var x=0;x<16;x++){ var s=0; for(var j=0;j<8;j++) for(var i=0;i<8;i++) s += a[(y*8+j)*128 + x*8+i]; p[y*16+x] = s/64; }
+  var r = mulberry32(k.charCodeAt(1)*13+5), ch = [0,1,2,3].map(function(){ return new Float32Array(256); });
+  for(var y2=0;y2<16;y2++) for(var x2=0;x2<16;x2++){
+    var i2 = y2*16+x2, v = p[i2], gx = (x2<15?p[i2+1]:v) - (x2>0?p[i2-1]:v), gy = (y2<15?p[i2+16]:v) - (y2>0?p[i2-16]:v);
+    ch[0][i2] = (v*2-0.6)*1.4 + (r()-.5)*.25; ch[1][i2] = gx*3.2 + (r()-.5)*.25; ch[2][i2] = gy*3.2 - 0.3 + (r()-.5)*.25; ch[3][i2] = (0.5-v)*1.8 + (r()-.5)*.3;
+  }
+  return cache[key] = ch;
+}
+function putGray(c, arr, n){
+  var x = c.getContext("2d"), img = x.createImageData(n,n);
+  for(var i=0;i<n*n;i++){ var v = Math.max(0,Math.min(1,arr[i]))*255; img.data[i*4]=v; img.data[i*4+1]=v; img.data[i*4+2]=v; img.data[i*4+3]=255; }
+  x.putImageData(img,0,0);
+}
+function putDiv(c, arr, n){
+  var x = c.getContext("2d"), img = x.createImageData(n,n);
+  var neg = [47,111,163], mid = [228,234,238], pos = [208,128,46];
+  for(var i=0;i<n*n;i++){
+    var v = Math.max(-1,Math.min(1,arr[i]/2.2)), a = Math.abs(v), to = v<0 ? neg : pos;
+    img.data[i*4] = mid[0]+(to[0]-mid[0])*a; img.data[i*4+1] = mid[1]+(to[1]-mid[1])*a; img.data[i*4+2] = mid[2]+(to[2]-mid[2])*a; img.data[i*4+3] = 255;
+  }
+  x.putImageData(img,0,0);
+}
+function noisyGray(arr, n, t, seed){
+  var ab = abar(t), s = Math.sqrt(ab), q = Math.sqrt(1-ab), e = gaussArr(n*n, seed), out = new Float32Array(n*n);
+  for(var i=0;i<n*n;i++){ var x0 = arr[i]*2-1; out[i] = (s*x0 + q*e[i]*0.9 + 1)/2; }
+  return out;
+}
+function noisyLat(arr, t, seed){ var ab = abar(t), s = Math.sqrt(ab), q = Math.sqrt(1-ab), e = gaussArr(256, seed), out = new Float32Array(256); for(var i=0;i<256;i++) out[i] = s*arr[i] + q*e[i]*1.25; return out; }
+
+function renderTagged(c){
+  var k = c.getAttribute("data-kind"), t = +(c.getAttribute("data-t")||0), seed = +(c.getAttribute("data-seed")||42), n = c.width;
+  if(c.hasAttribute("data-latent")){ var lat = latentOf(k)[+c.getAttribute("data-latent")]; putDiv(c, t ? noisyLat(lat,t,seed) : lat, 16); return; }
+  if(k==="noise"){ var g = gaussArr(n*n, seed), o = new Float32Array(n*n); for(var i=0;i<n*n;i++) o[i] = (g[i]*0.9+1)/2; putGray(c,o,n); return; }
+  var base = n===128 ? item128(k) : item(k);
+  putGray(c, t ? noisyGray(base, n, t, seed) : base, n);
+}
+
+/* ---------------- section widgets ---------------- */
+function kindChips(container, onPick, initial, subset){
+  var host = document.getElementById(container);
+  (subset ? KINDS.filter(function(x){return subset.indexOf(x.k)>=0;}) : KINDS).forEach(function(o){
+    var b = el("button",{class:"chip","aria-pressed": o.k===initial ? "true":"false"}, o.name);
+    b.addEventListener("click", function(){ host.querySelectorAll(".chip").forEach(function(x){x.setAttribute("aria-pressed","false");}); b.setAttribute("aria-pressed","true"); onPick(o.k); });
+    host.appendChild(b);
+  });
+}
+
+function initPixelExplorer(){
+  var c = document.getElementById("pxCanvas"); putGray(c, item("tshirt"), 28);
+  var read = document.getElementById("pxRead"), arr = item("tshirt");
+  function at(ev){ var r = c.getBoundingClientRect(); var x = Math.floor((ev.clientX-r.left)/r.width*28), y = Math.floor((ev.clientY-r.top)/r.height*28); if(x<0||y<0||x>27||y>27) return; read.innerHTML = 'Row <b>'+y+'</b>, column <b>'+x+'</b>: value <b class="mono">'+Math.round(arr[y*28+x]*255)+'</b>'; }
+  c.addEventListener("mousemove", at); c.addEventListener("click", at);
+  var tb = document.getElementById("pxTable"), h = "";
+  for(var y=3;y<9;y++){ h += "<tr>"; for(var x=11;x<17;x++){ h += '<td class="num" style="padding:3px 6px">'+Math.round(arr[y*28+x]*255)+'</td>'; } h += "</tr>"; }
+  tb.innerHTML = h;
+}
+function initRGB(){
+  var r = document.getElementById("rS"), g = document.getElementById("gS"), b = document.getElementById("bS"), sw = document.getElementById("swatch");
+  function up(){ document.getElementById("rV").textContent = r.value; document.getElementById("gV").textContent = g.value; document.getElementById("bV").textContent = b.value; sw.style.background = "rgb("+r.value+","+g.value+","+b.value+")"; }
+  [r,g,b].forEach(function(s){ s.addEventListener("input", up); });
+  document.getElementById("grayBtn").addEventListener("click", function(){ var m = Math.round((+r.value + +g.value + +b.value)/3); r.value = g.value = b.value = m; up(); });
+  up();
+}
+function initClassRow(){
+  var row = document.getElementById("classRow");
+  KINDS.forEach(function(o,i){
+    var d = el("div",{class:"thumb"}); var c = el("canvas",{class:"px sm",width:"28",height:"28"}); putGray(c, item(o.k), 28);
+    d.appendChild(c); d.appendChild(el("span",null, i+" · "+o.name)); row.appendChild(d);
+  });
+}
+function initNN(){
+  var g = document.getElementById("nnSvg"), layers = [3,5,5,2], xs = [40,140,240,320], s = "";
+  var pos = layers.map(function(n,li){ var arr=[]; for(var i=0;i<n;i++) arr.push([xs[li], 75 + (i-(n-1)/2)*26]); return arr; });
+  for(var l=0;l<layers.length-1;l++) pos[l].forEach(function(a){ pos[l+1].forEach(function(b){ s += '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="var(--line)" stroke-width="1"/>'; }); });
+  pos.forEach(function(L,li){ L.forEach(function(p){ s += '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="8" fill="'+(li===0||li===3?"var(--noise-soft)":"var(--accent-soft)")+'" stroke="'+(li===0||li===3?"var(--noise)":"var(--accent)")+'" stroke-width="1.5"/>'; }); });
+  s += '<text x="40" y="146" text-anchor="middle" font-size="10" fill="var(--muted)">input</text><text x="190" y="146" text-anchor="middle" font-size="10" fill="var(--muted)">hidden layers</text><text x="320" y="146" text-anchor="middle" font-size="10" fill="var(--muted)">output</text>';
+  g.innerHTML = s;
+}
+function initBell(){
+  var d = "M"; for(var i=0;i<=80;i++){ var x = -4 + 8*i/80, y = Math.exp(-x*x/2); d += (i?" L":"") + (8+i*1.8).toFixed(1) + " " + (80 - y*68).toFixed(1); }
+  document.getElementById("bellPath").setAttribute("d", d);
+}
+
+var VAE_INFO = [
+  ["Original 28×28", "The FashionMNIST image: 1 channel, 28 × 28 = 784 numbers, values 0–255."],
+  ["Resize to 128×128", "Smoothly enlarged so the VAE's ÷8 shrink gives a 16×16 latent. No new detail is created; it is the same image, just more pixels."],
+  ["Copy to 3 channels + scale to [−1, 1]", "The gray layer is copied into red, green and blue, because the VAE expects color input. Values are rescaled so black = −1 and white = +1. Shape: 3 × 128 × 128 = 49,152 numbers."],
+  ["Encoder (frozen)", "The pretrained encoder squeezes the image down by 8 per side. It outputs a mean and a tiny spread; a latent is drawn from them and multiplied by s = 0.18215. You never train it."],
+  ["Latent 4×16×16", "1,024 numbers: 4 channels, each a 16×16 map. This is the only thing the U-Net ever sees. In the notebook these are cached once for all 70,000 images."],
+  ["Decoder (frozen)", "Divide the latent by s, then the decoder enlarges it back to 3 × 128 × 128. Used once at the end of generation and for the reconstruction check."],
+  ["Reconstruction", "Should look almost identical to the input. Your run: MSE 0.00015 (gray, 0..1), PSNR 38.7 dB. Against the original 28×28 image the error is 0.00285, mostly from resizing."]
+];
+function initVAELab(){
+  var info = document.getElementById("vaeInfo"), flow = document.getElementById("vaeFlow"), kind = "coat";
+  function draw(){
+    putGray(document.getElementById("vae0"), item(kind), 28);
+    ["vae1","vae2a","vae2b","vae2c","vae6"].forEach(function(id){ putGray(document.getElementById(id), item128(kind), 128); });
+    latentOf(kind).forEach(function(ch,i){ putDiv(document.getElementById("vaeL"+i), ch, 16); });
+  }
+  function pick(i){ flow.querySelectorAll("[data-st]").forEach(function(b){ var on = +b.getAttribute("data-st")===i; b.style.outline = on ? "3px solid var(--accent)" : ""; b.setAttribute("aria-pressed", on ? "true" : "false"); }); info.innerHTML = "<b>"+VAE_INFO[i][0]+"</b><span>"+VAE_INFO[i][1]+"</span>"; }
+  flow.querySelectorAll("[data-st]").forEach(function(b){ b.addEventListener("click", function(){ pick(+b.getAttribute("data-st")); }); });
+  kindChips("vaeKinds", function(k){ kind = k; draw(); }, kind);
+  draw(); pick(0);
+}
+function initDots(){
+  function dots(id, n){ var c = document.getElementById(id), x = c.getContext("2d"), cs = getComputedStyle(document.documentElement); x.clearRect(0,0,224,224); x.fillStyle = cs.getPropertyValue("--accent").trim() || "#1D6A86"; var side = Math.ceil(Math.sqrt(n)), step = 224/Math.ceil(Math.sqrt(49152)); for(var i=0;i<n;i++){ var r = Math.floor(i/side), cc = i%side; x.fillRect(cc*step, r*step, Math.max(step*0.75,0.6), Math.max(step*0.75,0.6)); } }
+  dots("dotsPix", 49152); dots("dotsLat", 1024);
+}
+
+function initForward(){
+  var kind = "tshirt", s = document.getElementById("tSlider"), seed = 2024;
+  function up(){
+    var t = +s.value, ab = abar(t);
+    document.getElementById("tVal").textContent = t;
+    putGray(document.getElementById("fwdImg"), noisyGray(item(kind), 28, t, seed), 28);
+    putDiv(document.getElementById("fwdLat"), noisyLat(latentOf(kind)[0], t, seed+1), 16);
+    document.getElementById("rBeta").textContent = beta(t).toFixed(5);
+    document.getElementById("rAbar").textContent = ab < 0.001 ? ab.toExponential(1) : ab.toFixed(4);
+    document.getElementById("rSig").textContent = Math.sqrt(ab).toFixed(3);
+    document.getElementById("rNoi").textContent = Math.sqrt(1-ab).toFixed(3);
+    var a = Math.sqrt(ab), b = Math.sqrt(1-ab); document.getElementById("mSig").style.width = (100*a/(a+b))+"%"; document.getElementById("mNoi").style.width = (100*b/(a+b))+"%";
+  }
+  s.addEventListener("input", up);
+  s.closest(".step").querySelectorAll(".chip[data-t]").forEach(function(b){ b.addEventListener("click", function(){ s.value = b.getAttribute("data-t"); up(); }); });
+  kindChips("fwdKinds", function(k){ kind = k; up(); }, kind, ["tshirt","trouser","sneaker","bag","dress","boot"]);
+  up();
+}
+function initAbarChart(){
+  var svg = document.getElementById("abarChart"), X0 = 50, Y0 = 180, W = 450, H = 150, h = "";
+  for(var gy=0; gy<=4; gy++){ var v = gy/4, y = Y0 - v*H; h += '<line x1="'+X0+'" y1="'+y+'" x2="'+(X0+W)+'" y2="'+y+'" stroke="var(--line)" stroke-width="1"/><text x="'+(X0-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+v.toFixed(2)+'</text>'; }
+  [0,200,400,600,800,1000].forEach(function(t){ var x = X0 + t/1000*W; h += '<text x="'+x+'" y="'+(Y0+18)+'" text-anchor="middle" font-size="11" fill="var(--muted)">'+t+'</text>'; });
+  var d = ""; for(var t=0;t<=1000;t+=5){ d += (t?" L":"M") + (X0+t/1000*W).toFixed(1) + " " + (Y0 - abar(t)*H).toFixed(1); }
+  var d2 = ""; for(var t2=0;t2<=1000;t2+=5){ d2 += (t2?" L":"M") + (X0+t2/1000*W).toFixed(1) + " " + (Y0 - (1-abar(t2))*H).toFixed(1); }
+  h += '<path d="'+d2+'" fill="none" stroke="var(--noise)" stroke-width="2.5" stroke-dasharray="6 4"/><path d="'+d+'" fill="none" stroke="var(--accent)" stroke-width="3"/>';
+  [200,500,800].forEach(function(t){ var x = X0+t/1000*W, y = Y0-abar(t)*H; h += '<circle cx="'+x+'" cy="'+y+'" r="4.5" fill="var(--accent)"/>'; });
+  h += '<text x="'+(X0+W/2)+'" y="'+(Y0+36)+'" text-anchor="middle" font-size="12" fill="var(--muted)">timestep t</text>';
+  h += '<line x1="330" y1="22" x2="355" y2="22" stroke="var(--accent)" stroke-width="3"/><text x="361" y="26" font-size="12" fill="var(--ink)">ᾱ (image kept)</text><line x1="330" y1="42" x2="355" y2="42" stroke="var(--noise)" stroke-width="2.5" stroke-dasharray="6 4"/><text x="361" y="46" font-size="12" fill="var(--ink)">1 − ᾱ (noise)</text>';
+  svg.innerHTML = h;
+}
+function initReverse(prefix, chipsId, initial){
+  var kind = initial, c = document.getElementById(prefix+"Img"), lab = document.getElementById(prefix+"T"), btn = document.getElementById(prefix+"Play"), timer = null, seed = 777;
+  function frame(t){ putGray(c, noisyGray(item(kind), 28, t, seed), 28); lab.textContent = "t = " + t; }
+  function play(){
+    if(timer) clearInterval(timer);
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var ts = []; for(var t=1000;t>=0;t-=20) ts.push(t); if(ts[ts.length-1]!==0) ts.push(0);
+    if(reduce){ frame(0); return; }
+    var i = 0; seed = Math.floor(Math.random()*1e6); btn.disabled = true;
+    timer = setInterval(function(){ frame(ts[i]); i++; if(i>=ts.length){ clearInterval(timer); timer = null; btn.disabled = false; } }, 60);
+  }
+  btn.addEventListener("click", play);
+  kindChips(chipsId, function(k){ kind = k; frame(1000); }, kind);
+  frame(1000);
+}
+
+var UNET = {
+  "in": ["Input: noisy latent z_t", "4 × 16 × 16, a clean latent blended with noise at timestep t.", "The latent at the current step of training or generation.", "First a 3×3 convolution widens it to 64 channels."],
+  "l1": ["Level 1 (down): 64 channels at 16×16", "Two residual blocks look at small neighbourhoods, then self-attention lets every one of the 256 positions look at every other one.", "64 × 16 × 16 features", "Its output is saved for the skip connection, then halved to 8×8."],
+  "l2": ["Level 2 (down): 128 channels at 8×8", "Two residual blocks. Fewer positions but more channels: coarser view, richer description.", "64 × 8 × 8 in, 128 × 8 × 8 out", "Saved for the skip connection, then halved to 4×4."],
+  "l3": ["Level 3 (down): 256 channels at 4×4", "Two residual blocks at the coarsest level. Each position now summarizes a large part of the item.", "128 × 4 × 4 in, 256 × 4 × 4 out", "Saved for the skip connection."],
+  "mid": ["Bottleneck: Res → self-attention → Res", "The smallest, most abstract view: the 'step back from the painting' moment. Attention here relates the 16 coarse regions to each other, e.g. sleeves to body.", "256 × 4 × 4", "Passed into the up path."],
+  "r3": ["Level 3 (up): 256 channels at 4×4", "Concatenates the bottleneck output with the level-3 skip, then two residual blocks.", "512 × 4 × 4 in (after joining the skip)", "Then doubled to 8×8."],
+  "r2": ["Level 2 (up): 128 channels at 8×8", "Joins the level-2 skip to recover medium-scale detail.", "256 + 128 channels in", "Then doubled to 16×16."],
+  "r1": ["Level 1 (up): 64 channels at 16×16 + self-attention", "Joins the level-1 skip with the finest detail, then attention for global consistency at full latent size.", "128 + 64 channels in, 64 out", "A final GroupNorm, SiLU and 3×3 convolution give 4 channels."],
+  "out": ["Output: predicted noise ε̂", "Same shape as the input, 4 × 16 × 16. It is the network's guess of the noise ε inside z_t.", "64 × 16 × 16 features", "Compared with the true noise in training; used to remove noise in sampling."],
+  "time": ["Time embedding", "t → 64 sine/cosine waves → small MLP → 256 numbers. Tells every block how noisy the input is.", "A whole number 0–999", "Added (with the label embedding) inside every residual block."],
+  "label": ["Label embedding", "A learned table with 11 rows (classes 0–9 + null). Looks up the row for the requested class.", "A label 0–10", "Added to the time embedding; the sum conditions every residual block."]
+};
+function initUNet(){
+  var info = document.getElementById("unetInfo"), host = document.getElementById("unet");
+  function pick(k){
+    host.querySelectorAll(".ub").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-u")===k ? "true":"false"); });
+    var u = UNET[k]; info.innerHTML = "<h3>"+u[0]+"</h3><p>"+u[1]+"</p><p><b>Goes in:</b> "+u[2]+"</p><p><b>Then:</b> "+u[3]+"</p>";
+  }
+  host.querySelectorAll(".ub").forEach(function(b){ b.addEventListener("click", function(){ pick(b.getAttribute("data-u")); }); });
+  pick("in");
+}
+var BLOCKS = [
+  ["Residual block", "Two small convolution layers, plus a shortcut that adds the block's input to its output. The block only has to learn a correction, not rebuild everything.", "Editing a draft instead of rewriting it from scratch.", "Keeps learning stable in a deep network."],
+  ["GroupNorm", "Rescales the numbers inside one image so groups of channels have a standard average and spread.", "Adjusting the volume of each instrument section so none drowns out the others.", "Works the same no matter how many images are in the batch or which noise levels they have."],
+  ["SiLU activation", "The bend applied after each layer: x × sigmoid(x). Negative inputs are mostly turned off, positive ones pass through, with a smooth curve.", "A dimmer switch rather than an on/off switch.", "Without bends, stacked layers would collapse into one simple straight-line rule.", true],
+  ["Skip connection", "Copies features from the shrinking side and joins them to the growing side at the same size.", "Notes taken up close before stepping back.", "Fine details survive the trip through the bottleneck."],
+  ["Self-attention", "Every position compares itself with every other position and borrows information from the most relevant ones.", "Everyone in a meeting can hear everyone else, not just their neighbours.", "Convolutions only see nearby pixels; attention keeps far-apart parts consistent (both sleeves the same length)."],
+  ["Downsampling / upsampling", "Down: a stride-2 convolution halves width and height. Up: nearest-neighbour doubling plus a convolution.", "Zooming out, then zooming back in.", "Coarse levels see the whole item; fine levels place the edges."],
+  ["Bottleneck", "The smallest point of the U (4×4 here) with the most channels (256).", "The one-sentence summary of a long story.", "Forces a compact, global understanding before details are rebuilt."]
+];
+function initBlocks(){
+  var host = document.getElementById("blocks");
+  BLOCKS.forEach(function(b,i){
+    var d = el("details", i===0 ? {open:""} : null);
+    var body = '<div class="dbody"><p>'+b[1]+'</p><p><b>Analogy:</b> '+b[2]+'</p><p class="why"><b>Why do we need this?</b> '+b[3]+'</p>' + (b[4] ? '<div class="svgbox"><svg id="siluSvg" viewBox="0 0 240 130" width="240" role="img" aria-label="SiLU curve"></svg></div>' : '') + '</div>';
+    d.innerHTML = '<summary>'+b[0]+'</summary>'+body; host.appendChild(d);
+  });
+  var s = document.getElementById("siluSvg"), X0 = 120, Y0 = 95, sc = 18, p = "";
+  for(var i=0;i<=60;i++){ var x = -6 + 12*i/60, y = x/(1+Math.exp(-x)); p += (i?" L":"M") + (X0 + x*sc).toFixed(1) + " " + (Y0 - y*sc).toFixed(1); }
+  s.innerHTML = '<line x1="10" y1="'+Y0+'" x2="230" y2="'+Y0+'" stroke="var(--line)"/><line x1="'+X0+'" y1="5" x2="'+X0+'" y2="125" stroke="var(--line)"/><path d="'+p+'" fill="none" stroke="var(--accent)" stroke-width="3"/><text x="226" y="'+(Y0+14)+'" font-size="10" text-anchor="end" fill="var(--muted)">input</text><text x="'+(X0+6)+'" y="14" font-size="10" fill="var(--muted)">output</text>';
+}
+function initEmbTable(){
+  var h = '<tr><th>Row</th><th>Meaning</th><th>Learned vector (first 4 of 256 numbers, made up)</th></tr>', r = mulberry32(5);
+  for(var i=0;i<11;i++){ var v = [r(),r(),r(),r()].map(function(x){ return (x*2-1).toFixed(2); }).join(", "); h += '<tr><td class="num">'+i+'</td><td>'+(i<10 ? KINDS[i].name : "<b>null label</b> (no class)")+'</td><td class="mono" style="font-size:.8rem">['+v+', …]</td></tr>'; }
+  document.getElementById("embTable").innerHTML = h;
+}
+function initDropRow(){
+  var row = document.getElementById("dropRow"), names = ["T-shirt/top","Trouser","Pullover","Dress","Coat","Sandal","Shirt","Sneaker","Bag","Ankle boot"];
+  names.forEach(function(n,i){ var nul = i===6; row.appendChild(el("div",{class:"node"+(nul?"":" acc"),style:"min-width:76px"}, nul ? "null<small>was Shirt</small>" : n+"<small>label "+i+"</small>")); });
+}
+var CFG_REAL = {0:{acc:84.4,fd:102.9,div:19.9}, 1:{acc:97.5,fd:72.9,div:17.3}, 3:{acc:100.0,fd:80.9,div:15.9}, 5:{acc:100.0,fd:94.1,div:15.5}};
+function initCFG(){
+  var s = document.getElementById("wSlider"), W = [0,1,3,5], svg = document.getElementById("cfgSvg"), real = document.getElementById("cfgReal");
+  var O = [30,235], U = [116,-46], C = [130,-66], D = [C[0]-U[0], C[1]-U[1]];
+  function arrow(x1,y1,x2,y2,col,w,dash){ var a = Math.atan2(y2-y1,x2-x1), h = 9; return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="'+w+'"'+(dash?' stroke-dasharray="5 4"':'')+'/><path d="M'+x2+' '+y2+' L'+(x2-h*Math.cos(a-0.4))+' '+(y2-h*Math.sin(a-0.4))+' L'+(x2-h*Math.cos(a+0.4))+' '+(y2-h*Math.sin(a+0.4))+' Z" fill="'+col+'"/>'; }
+  function up(){
+    var w = W[+s.value]; document.getElementById("wVal").textContent = w;
+    var G = [C[0]+w*D[0], C[1]+w*D[1]];
+    var ux = O[0]+U[0], uy = O[1]+U[1], cx = O[0]+C[0], cy = O[1]+C[1], gx = O[0]+G[0], gy = O[1]+G[1];
+    var h = '<circle cx="'+O[0]+'" cy="'+O[1]+'" r="5" fill="var(--ink)"/><text x="'+(O[0]+8)+'" y="'+(O[1]+16)+'" font-size="11" fill="var(--muted)">current noisy latent</text>';
+    h += '<line x1="'+ux+'" y1="'+uy+'" x2="'+(O[0]+C[0]+6*D[0])+'" y2="'+(O[1]+C[1]+6*D[1])+'" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="2 4"/>';
+    h += arrow(O[0],O[1],ux,uy,"var(--noise)",2.5) + '<text x="'+(ux+8)+'" y="'+(uy+4)+'" font-size="11" fill="var(--noise)">ε uncond · "any clothing"</text>';
+    h += arrow(O[0],O[1],cx,cy,"var(--accent)",2.5) + '<text x="'+(cx+8)+'" y="'+(cy+4)+'" font-size="11" fill="var(--accent)">ε cond · "sneaker"</text>';
+    if(w>0) h += arrow(O[0],O[1],gx,gy,"var(--real)",3.5,false) + '<text x="'+(gx+8)+'" y="'+(gy+4)+'" font-size="11" font-weight="700" fill="var(--real)">guided, w = '+w+'</text>';
+    svg.innerHTML = h;
+    var r = CFG_REAL[w];
+    real.innerHTML = '<span class="badge b-real">From your run · w = '+w+'</span>' + bar("Label accuracy", r.acc, 100, "%", "higher = clearer class") + bar("Fréchet distance", r.fd, 120, "", "lower = more realistic overall") + bar("Variety within a class", r.div, 25, "", "real images: 22.0");
+  }
+  function bar(name, v, max, unit, note){ return '<div style="display:grid;gap:3px"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:.9rem">'+name+'</b><span class="mono">'+v.toFixed(1)+unit+'</span></div><div class="meter"><i style="width:'+(100*v/max)+'%;background:var(--real)"></i></div><span class="small">'+note+'</span></div>'; }
+  s.addEventListener("input", up); up();
+}
+function initTrainWalk(){
+  var btn = document.getElementById("trainPlay"), lis = document.querySelectorAll("#trainList li"), timer = null;
+  btn.addEventListener("click", function(){
+    if(timer) clearInterval(timer); var i = 0;
+    function stepHL(){ lis.forEach(function(l,j){ l.classList.toggle("hl", j===i); }); i++; if(i>lis.length){ clearInterval(timer); timer = null; lis.forEach(function(l){ l.classList.remove("hl"); }); } }
+    stepHL(); timer = setInterval(stepHL, 1300);
+  });
+}
+function initLossChart(){
+  var ep = [1,5,10,20,30,40,50], tr = [.6864,.1377,.1214,.1106,.1051,.1028,.0993], te = [.8995,.1742,.1173,.1061,.1012,.0981,.0958];
+  var X0 = 60, Y0 = 210, W = 470, H = 180, ymax = 1.0, h = "";
+  function X(e){ return X0 + (e-1)/49*W; } function Y(v){ return Y0 - v/ymax*H; }
+  [0,.2,.4,.6,.8,1].forEach(function(v){ h += '<line x1="'+X0+'" y1="'+Y(v)+'" x2="'+(X0+W)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="'+(X0-8)+'" y="'+(Y(v)+4)+'" font-size="11" text-anchor="end" fill="var(--muted)">'+v.toFixed(1)+'</text>'; });
+  ep.forEach(function(e){ h += '<text x="'+X(e)+'" y="'+(Y0+18)+'" font-size="11" text-anchor="middle" fill="var(--muted)">'+e+'</text>'; });
+  function line(arr,col,dash){ var d = arr.map(function(v,i){ return (i?"L":"M")+X(ep[i]).toFixed(1)+" "+Y(v).toFixed(1); }).join(" "); var pts = arr.map(function(v,i){ return '<circle cx="'+X(ep[i])+'" cy="'+Y(v)+'" r="3.5" fill="'+col+'"/>'; }).join(""); return '<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2.5"'+(dash?' stroke-dasharray="6 4"':'')+'/>'+pts; }
+  h += line(tr,"var(--accent)",false) + line(te,"var(--real)",true);
+  h += '<text x="'+(X0+W/2)+'" y="'+(Y0+38)+'" font-size="12" text-anchor="middle" fill="var(--muted)">epoch</text><text x="16" y="'+(Y0-H/2)+'" font-size="12" fill="var(--muted)" transform="rotate(-90 16 '+(Y0-H/2)+')" text-anchor="middle">MSE loss</text>';
+  h += '<line x1="330" y1="30" x2="355" y2="30" stroke="var(--accent)" stroke-width="2.5"/><text x="361" y="34" font-size="12" fill="var(--ink)">train</text><line x1="410" y1="30" x2="435" y2="30" stroke="var(--real)" stroke-width="2.5" stroke-dasharray="6 4"/><text x="441" y="34" font-size="12" fill="var(--ink)">test (EMA, labels)</text>';
+  h += '<text x="'+(X(50)-4)+'" y="'+(Y(.0958)-10)+'" font-size="11" text-anchor="end" fill="var(--ink)">0.0958</text>';
+  document.getElementById("lossChart").innerHTML = h;
+}
+function initGridLabels(){
+  var g = document.getElementById("gridLabels"), hues = ["var(--accent-soft)","var(--noise-soft)","var(--real-soft)","var(--good-soft)","var(--surface-2)"];
+  for(var i=0;i<64;i++){ var l = i%10; g.appendChild(el("div",{style:"aspect-ratio:1;border-radius:4px;display:grid;place-items:center;font-family:var(--f-mono);font-size:.8rem;background:"+hues[l%5]+";border:1px solid var(--line)",title:KINDS[l].name}, String(l))); }
+}
+
+/* ---------------- pipeline / exec / decisions ---------------- */
+var PIPE = [
+  {n:"FashionMNIST image", p:"tr", what:"Load a training image and its label from torchvision.", why:"These are the examples the model learns the look of clothing from.", i:"—", o:"[B, 1, 28, 28], values 0–255 · label 0–9", learn:"Nothing yet.", wrong:"Forgetting the labels, which conditioning needs."},
+  {n:"Resize 28→128", p:"tr", what:"Bicubic upscaling on the GPU, clamped to [0, 1].", why:"128 ÷ 8 = 16, so the latent is 16×16, where the U-Net's attention is required.", i:"[B, 1, 28, 28]", o:"[B, 1, 128, 128]", learn:"Nothing; fixed preprocessing.", wrong:"Resizing to 64 gives 8×8 latents and no 16×16 level."},
+  {n:"Gray → 3 channels", p:"tr", what:"Copy the gray layer into R, G and B.", why:"The SD VAE was trained on RGB images.", i:"[B, 1, 128, 128]", o:"[B, 3, 128, 128]", learn:"Nothing.", wrong:"Passing 1 channel gives a shape error in the VAE's first layer."},
+  {n:"Normalize to [−1, 1]", p:"tr", what:"x × 2 − 1.", why:"The VAE's training range, and centered like the noise.", i:"values 0..1", o:"values −1..1", learn:"Nothing.", wrong:"Leaving 0..1 gives dim, washed-out reconstructions."},
+  {n:"VAE encoder", p:"tr", what:"The frozen encoder outputs a mean and spread for each latent value.", why:"Compresses 49,152 numbers to 1,024.", i:"[B, 3, 128, 128]", o:"[B, 4, 16, 16] (mean and spread)", learn:"Nothing; it is frozen.", wrong:"Accidentally training it, or running it without torch.no_grad (slow, memory-hungry)."},
+  {n:"Latent", p:"tr", what:"Draw z = mean + spread × random.", why:"This is the compact form the diffusion works on.", i:"mean, spread", o:"[B, 4, 16, 16]", learn:"Nothing.", wrong:"Mixing up mean and sample is harmless here: the spread is tiny (0.0006)."},
+  {n:"Latent scaling", p:"tr", what:"Multiply by s = 0.18215.", why:"Brings the spread close to that of the noise (your run: 1.27).", i:"[B, 4, 16, 16]", o:"[B, 4, 16, 16], spread ≈ 1.27", learn:"Nothing.", wrong:"Forgetting it; or forgetting to divide by s before decoding."},
+  {n:"Cache the latents", p:"tr", what:"Store mean and spread for all 70,000 images once.", why:"The encoder is frozen, so recomputing each epoch is wasted time.", i:"70,000 images", o:"cached tensors (≈0.6 GB)", learn:"Nothing.", wrong:"A stale cache from a different image size: delete it if you change the resize."},
+  {n:"Add random noise", p:"tr", what:"Pick t for each example, draw ε, blend z_t = √ᾱ·z₀ + √(1−ᾱ)·ε. Drop 10% of labels.", why:"Creates training examples with a known answer (ε).", i:"z₀ [B, 4, 16, 16]", o:"z_t and ε, both [B, 4, 16, 16]", learn:"Nothing; this is the fixed forward process.", wrong:"Indexing t = 1000 in a 0-based array of length 1000 is out of range."},
+  {n:"U-Net predicts noise", p:"tr", what:"ε̂ = U-Net(z_t, t, label); loss = MSE(ε̂, ε); update weights.", why:"This is the only learning in the whole homework.", i:"z_t, t, label", o:"ε̂ [B, 4, 16, 16] and one loss number", learn:"How to recognize noise at every level, for every class and without a class.", wrong:"Out-of-memory with very large batches; loss stuck at 1.0 if the learning rate is wrong."},
+  {n:"Repeat (50 epochs)", p:"tr", what:"469 batches per epoch × 50 epochs = 23,450 updates. Save the checkpoint.", why:"One pass is far from enough.", i:"cached latents", o:"trained weights (+ EMA copy), loss curves", learn:"Gradually better noise predictions (test loss 1.0 → 0.0958).", wrong:"Colab disconnects; without a checkpoint you start over."},
+  {n:"Start from pure noise", p:"sa", what:"Draw z_T from N(0, I) for 64 images; labels 0–9 repeated.", why:"There is no real image at generation time; randomness is the starting point.", i:"—", o:"[64, 4, 16, 16]", learn:"Nothing; the model is fixed now.", wrong:"Forgetting to set a seed makes results irreproducible."},
+  {n:"Reverse diffusion", p:"sa", what:"For t = 999 … 0: predict noise, remove a bit, add a little fresh noise (except the last step).", why:"Turns noise into a realistic latent step by step.", i:"z_t", o:"z_{t−1}, finally z₀", learn:"Nothing.", wrong:"Using the training-mode network (dropout on); use eval mode and no_grad."},
+  {n:"Classifier-free guidance", p:"sa", what:"Run the U-Net with the label and with the null label; ε̂ = (1+w)·ε_cond − w·ε_uncond, w = 3.", why:"Strengthens the requested class.", i:"z_t, label, null label", o:"guided ε̂", learn:"Nothing.", wrong:"w too high gives stereotyped, low-variety images."},
+  {n:"VAE decoder", p:"sa", what:"Divide by s and decode.", why:"Turns the latent back into pixels.", i:"[64, 4, 16, 16]", o:"[64, 3, 128, 128]", learn:"Nothing; frozen.", wrong:"Forgetting ÷ s produces noisy, over-saturated images."},
+  {n:"Generated image", p:"sa", what:"Average the 3 channels to gray and clamp to the display range.", why:"FashionMNIST is gray; the 3 channels are nearly equal.", i:"[64, 3, 128, 128]", o:"64 gray images", learn:"—", wrong:"Displaying without un-normalizing from [−1, 1] looks too dark."},
+  {n:"8×8 sample grid", p:"sa", what:"Arrange the 64 images 8 per row, each titled with its class.", why:"The assignment's required deliverable.", i:"64 images", o:"cfg_grid_w3.png", learn:"—", wrong:"Forgetting the titles makes it hard to check that labels were followed."}
+];
+function initPipe(){
+  var host = document.getElementById("pipe"), info = document.getElementById("pipeInfo");
+  PIPE.forEach(function(s,i){
+    if(i) host.appendChild(el("span",{class:"pa","aria-hidden":"true"},"→"));
+    var b = el("button",{class:s.p,"aria-pressed":"false"}, '<span class="n">'+(i+1)+'</span>'+s.n);
+    b.addEventListener("click", function(){ pick(i); }); host.appendChild(b);
+  });
+  function pick(i){
+    host.querySelectorAll("button").forEach(function(b,j){ b.setAttribute("aria-pressed", j===i ? "true":"false"); });
+    var s = PIPE[i];
+    info.innerHTML = '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3>'+(i+1)+' · '+s.n+'</h3><span class="badge '+(s.p==="tr"?"b-concept":"b-ill")+'">'+(s.p==="tr"?"training path":"generation path")+'</span></div><dl class="kv"><dt>What happens</dt><dd>'+s.what+'</dd><dt>Why it is necessary</dt><dd>'+s.why+'</dd><dt>Input shape</dt><dd class="mono">'+s.i+'</dd><dt>Output shape</dt><dd class="mono">'+s.o+'</dd><dt>What the model learns</dt><dd>'+s.learn+'</dd><dt>What could go wrong</dt><dd>'+s.wrong+'</dd></dl><div class="stepnav"><button class="btn ghost" '+(i===0?"disabled":"")+' id="pPrev">← Previous stage</button><button class="btn" '+(i===PIPE.length-1?"disabled":"")+' id="pNext">Next stage →</button></div>';
+    document.getElementById("pPrev").onclick = function(){ pick(i-1); };
+    document.getElementById("pNext").onclick = function(){ pick(i+1); };
+  }
+  pick(0);
+}
+var EXEC = [
+  ["Set up the environment", "Install diffusers, import libraries, set seeds, pick the GPU.", "Printed versions and the GPU name.", "That device is cuda and the GPU is listed.", "No GPU runtime selected; diffusers not installed.", 'Your run: "GPU: NVIDIA A100-SXM4-80GB", diffusers 0.42.1.'],
+  ["Load FashionMNIST", "Download 60,000 training and 10,000 test images.", "Shapes (60000, 28, 28) and (10000, 28, 28), 10 class names.", "The example image grid looks like clothing.", "Download interrupted: rerun the cell.", "Your run printed both shapes and all 10 class names."],
+  ["Load the pretrained VAE", "Download stabilityai/sd-vae-ft-mse, set eval mode, freeze it.", "VAE parameter count and its scaling factor.", "83.7 M parameters, scaling factor 0.18215.", "Hugging Face rate limits (a warning about HF_TOKEN is normal).", "Your run: 83.7 M, scaling_factor 0.18215."],
+  ["Preprocess images", "Resize to 128, copy to 3 channels, scale to [−1, 1].", "VAE input shape (20, 3, 128, 128), range [−1.00, 1.00].", "Range exactly −1 to 1.", "Wrong channel count or range.", "Your run printed exactly that shape and range."],
+  ["Test VAE reconstruction", "Encode, scale, unscale, decode the test set; compute MSE.", "Small MSE values and a figure of originals vs reconstructions.", "The difference row is nearly black.", "Forgetting ÷ s before decoding gives large errors.", "Your run: MSE 0.00062 (RGB), 0.00015 (gray), PSNR 38.67 dB."],
+  ["Cache latent representations", "Encode all 70,000 images once.", "A timing line and cached shapes (60000, 4, 16, 16).", "Shapes have 4 × 16 × 16.", "Out of GPU memory with huge encode batches: lower the batch.", "Your run: 70,000 images encoded in 76 s."],
+  ["Define the noise schedule", "Linear β from 1e-4 to 0.02, ᾱ, and the forward function.", "A table of ᾱ at several t, the schedule plot, the forward-diffusion figure.", "ᾱ near 1 at t = 1 and near 0 at t = 1000.", "Off-by-one: t = 1000 does not exist in a 0-indexed array.", "Your run: ᾱ = 0.65904 at t = 200, 0.00004 at t = 1000."],
+  ["Build the conditional U-Net", "Define blocks, attention, embeddings and the full model.", "Parameter count and a shape test.", "Output shape equals input shape (8, 4, 16, 16).", "GroupNorm needs channel counts divisible by 32; a mismatch raises an error.", "Your run: 11.29 M parameters, shapes matched."],
+  ["Run a small validation check", "Check label dropout rate and the untrained loss.", "≈10% labels dropped; loss ≈ 1.0 before training.", "Both numbers as expected.", "Loss far from 1.0 means the output layer is not zero-initialized or the noise is wrong.", "Your run: 0.1013 dropped; loss 1.0000."],
+  ["Train for 50 epochs", "The training loop with EMA and test loss each epoch.", "50 epoch lines with falling losses.", "Loss decreases steadily; no NaN.", "Colab timeouts; NaN loss from a too-high learning rate.", "Your run: 17.3 min, final test loss 0.0958."],
+  ["Save checkpoints", "Save model, EMA weights and history.", "A saved .pt file (≈90 MB).", "The file exists in outputs/.", "Saving only to the Colab disk and losing it on disconnect: download it.", "Your run saved ldm_cfg_fashionmnist.pt."],
+  ["Generate conditional samples", "Sample 64 latents with w = 3 and decode.", "The 8×8 grid and the reverse-trajectory figure.", "Each image matches its title.", "Running in training mode (dropout on) or without no_grad.", "Your run: 10.2 s for the grid."],
+  ["Calculate evaluation metrics", "Train a small classifier; measure accuracy, FD and variety for w = 0, 1, 3, 5 and unconditional.", "A results table.", "Real-image rows are the best achievable reference.", "SciPy versions differ in sqrtm's arguments; a 'matrix is singular' warning is expected.", "Your run: classifier 92.0% on real test images; w = 3 gives 100% label accuracy."],
+  ["Create figures", "Save all plots to outputs/.", "14 PNG files and metrics.json.", "Every figure in the notebook has a matching file.", "Figures not saved if a cell errors before savefig.", "Your run produced all 14 figures."],
+  ["Write the discussion and README", "Interpret the numbers and document the work.", "Discussion cell, README, METRICS, RUN_LOG, AI_USE.", "Every claim matches a printed number.", "Writing conclusions before seeing results.", "Done after the run, from the real outputs."]
+];
+function initExec(){
+  var host = document.getElementById("exec");
+  EXEC.forEach(function(s,i){
+    var d = el("details", i===0 ? {open:""} : null);
+    d.innerHTML = '<summary><span class="mono" style="color:var(--muted)">'+String(i+1).padStart(2,"0")+'</span> '+s[0]+'</summary><div class="dbody"><dl class="kv"><dt>Purpose</dt><dd>'+s[1]+'</dd><dt>Expected output</dt><dd>'+s[2]+'</dd><dt>What to inspect</dt><dd>'+s[3]+'</dd><dt>Common errors</dt><dd>'+s[4]+'</dd><dt>Success looks like</dt><dd><span class="badge b-real">From your run</span> '+s[5]+'</dd></dl></div>';
+    host.appendChild(d);
+  });
+}
+var DECISIONS = [
+  ["Why 128×128 input images", "The VAE divides each side by 8. 64×64 would give an 8×8 latent, and the required self-attention at 16×16 would have nowhere to go. 128×128 gives exactly 16×16."],
+  ["Why that creates 16×16 latents", "128 → 64 → 32 → 16: three halvings inside the encoder."],
+  ["Why self-attention at 16×16", "The assignment requires it. 16×16 is the largest level of the U-Net, and with only 256 positions attention is still cheap. It keeps far-apart parts of the item consistent."],
+  ["Why additive label conditioning", "The detailed specification asks for label embeddings combined with time embeddings. Adding the two vectors is the standard way to do that."],
+  ["Additive vs cross-attention", "Additive: one vector nudges every position equally. Cross-attention: each position chooses which condition tokens to listen to. With a single label token there is nothing to choose between, so cross-attention would give the same per-class nudge."],
+  ["Why the assignment mentions cross-attention", "The introduction describes Stable Diffusion, which uses cross-attention for text. The detailed architecture asks for label + time embeddings. The notebook follows the detailed list and explains the gap."],
+  ["Why latent caching saves time", "A frozen encoder gives the same result every time. Encoding once (76 s) instead of every epoch avoids 50 repeated passes through an 83.7 M-parameter network."],
+  ["Why an A100 GPU", "Large memory (80 GB) and fast mixed-precision math. Training took 17.3 min; sampling 1,000 images with guidance took about a minute."],
+  ["Why checkpointing", "Colab sessions can disconnect. A saved checkpoint lets you skip training (LOAD_CHECKPOINT = True) and still regenerate samples and figures."]
+];
+function initDecisions(){
+  var host = document.getElementById("decisions");
+  DECISIONS.forEach(function(d,i){ var x = el("details", i<2 ? {open:""} : null); x.innerHTML = '<summary>'+d[0]+'</summary><div class="dbody"><p>'+d[1]+'</p></div>'; host.appendChild(x); });
+}
+
+/* ---------------- shapes ---------------- */
+var SHAPES = [
+  {name:"Original FashionMNIST", s:["B","1","28","28"], C:1, H:28, d:"Each image: 1 gray channel, 28 rows, 28 columns = 784 numbers. In training B = 128."},
+  {name:"After resize", s:["B","1","128","128"], C:1, H:128, d:"Same single channel, now 128 × 128 = 16,384 numbers. Smooth enlargement, no new information."},
+  {name:"After preprocessing", s:["B","3","128","128"], C:3, H:128, d:"Gray copied to 3 channels (R, G, B), values in [−1, 1]: 3 × 128 × 128 = 49,152 numbers. This is what the VAE encoder takes."},
+  {name:"After VAE encoding", s:["B","4","16","16"], C:4, H:16, d:"4 latent channels, each 16 × 16: 1,024 numbers, 48× fewer. Multiplied by s = 0.18215."},
+  {name:"Noisy latent", s:["B","4","16","16"], C:4, H:16, noisy:true, d:"Exactly the same shape. Only the values change: image and noise blended according to t. The U-Net's output (predicted noise) has this shape too."},
+  {name:"Generated batch", s:["64","4","16","16"], C:4, H:16, B:64, d:"For the grid, B is 64: 64 latents start as noise and are denoised together."},
+  {name:"Decoded output", s:["64","3","128","128"], C:3, H:128, B:64, d:"The decoder returns 64 RGB images. Averaging the 3 channels gives the gray images in the 8×8 grid."}
+];
+var DIM = {B:"B (batch): how many images are processed together. Not part of a single image.", C:"Channels: layers of the same image (gray = 1, RGB = 3, latent = 4).", H:"Height: number of rows.", W:"Width: number of columns."};
+function initShapes(){
+  var btns = document.getElementById("shapeBtns"), cur = 0;
+  SHAPES.forEach(function(s,i){ var b = el("button",{class:"chip","aria-pressed":"false"}, (i+1)+" · "+s.name); b.addEventListener("click", function(){ set(i); }); btns.appendChild(b); });
+  function set(i){
+    cur = i; var s = SHAPES[i];
+    btns.querySelectorAll(".chip").forEach(function(b,j){ b.setAttribute("aria-pressed", j===i ? "true":"false"); });
+    var vis = document.getElementById("shapeVis"), sz = s.H*1.15, off = 9, h = "";
+    var nStack = 3;
+    for(var k=nStack-1;k>=0;k--){
+      var stk = '<div class="chstack" style="width:'+(sz+off*(s.C-1)+2)+'px;height:'+(sz+off*(s.C-1)+2)+'px;opacity:'+(1-k*0.28)+'">';
+      for(var c=0;c<s.C;c++){ var col = s.C===4 ? ["var(--accent-soft)","var(--noise-soft)","var(--real-soft)","var(--good-soft)"][c] : (s.C===3 ? ["#e8b4b0","#b5d8b5","#b3c7e6"][c] : "var(--surface-2)"); if(s.noisy) col = "repeating-conic-gradient(var(--noise-soft) 0 25%, var(--surface) 0 50%) 0 0/4px 4px"; stk += '<i style="left:'+(c*off)+'px;top:'+((s.C-1-c)*off)+'px;width:'+sz+'px;height:'+sz+'px;background:'+col+'"></i>'; }
+      stk += '</div>'; h += stk;
+    }
+    vis.innerHTML = h + '<div style="font-family:var(--f-mono);color:var(--muted)">× '+(s.B||"B")+'</div>';
+    var labels = ["B","C","H","W"];
+    document.getElementById("shapeTxt").innerHTML = "[" + s.s.map(function(v,j){ return '<button class="dim" data-d="'+labels[j]+'">'+v+'</button>'; }).join(", ") + "]";
+    var info = document.getElementById("shapeInfo"), per = s.C*s.H*s.H;
+    info.innerHTML = "<b>"+(i+1)+" · "+s.name+"</b><span>"+s.d+"</span><span class='small'>Numbers per image: "+s.C+" × "+s.H+" × "+s.H+" = <b>"+per.toLocaleString()+"</b>. Click a part of the shape to see what it means.</span>";
+    document.querySelectorAll("#shapeTxt .dim").forEach(function(b){ b.addEventListener("click", function(){ info.innerHTML = "<b>"+(i+1)+" · "+s.name+"</b><span>"+DIM[b.getAttribute("data-d")]+" Here: <b>"+b.textContent+"</b>.</span>"; }); });
+    document.getElementById("shapePrev").disabled = i===0; document.getElementById("shapeNext").disabled = i===SHAPES.length-1;
+  }
+  document.getElementById("shapePrev").addEventListener("click", function(){ if(cur>0) set(cur-1); });
+  document.getElementById("shapeNext").addEventListener("click", function(){ if(cur<SHAPES.length-1) set(cur+1); });
+  set(0);
+}
+
+/* ---------------- confusions & errors ---------------- */
+var CONF = [
+  ["Pixel space", "Latent space", "Pixel space is actual images (3×128×128). Latent space is their compressed codes (4×16×16). Diffusion in your homework happens in latent space; you look at pixel space."],
+  ["Encoder", "Decoder", "The encoder packs an image into a latent. The decoder unpacks a latent into an image. Training uses the encoder; generation uses the decoder."],
+  ["VAE", "U-Net", "The VAE compresses and decompresses (pretrained, frozen). The U-Net predicts noise in latent space (trained by you). Different jobs, different models."],
+  ["Noise addition", "Noise removal", "Adding noise is a fixed formula used to make training examples. Removing noise is what the trained U-Net does, step by step, during generation."],
+  ["Training", "Sampling", "Training starts from real images, knows the true noise, and updates the U-Net. Sampling starts from random noise, has no true answer, and does not change the U-Net."],
+  ["Label conditioning", "Classifier-free guidance", "Conditioning gives the label to the U-Net. Guidance runs the U-Net with and without the label and exaggerates the difference. Guidance needs conditioning, plus label dropout during training."],
+  ["Image channels", "Image classes", "Channels are layers of one image (1, 3 or 4). Classes are categories (10 clothing types). A 3-channel image still belongs to one class."],
+  ["Batch size", "Number of images", "Batch size is how many go through together (128). The dataset has 60,000; one epoch takes about 469 batches."],
+  ["Epoch", "Timestep", "An epoch is one pass over the training data (you did 50). A timestep is a noise level from 0 to 1000 inside the diffusion process."],
+  ["Latent scaling", "Image normalization", "Normalization maps pixels to [−1, 1] before the VAE. Latent scaling multiplies the VAE's output by 0.18215 before diffusion. Different stages, different purposes."],
+  ["Reconstruction", "Generation", "Reconstruction encodes a real image and decodes it back (checks the VAE). Generation creates a new image from noise (tests the whole model)."],
+  ["Predict the noise", "Predict the image", "The model predicts noise because noise always has the same spread at every timestep, which is an easier, well-scaled target. Knowing the noise gives the image anyway: subtract it."]
+];
+var RUNERR = [
+  ["ModuleNotFoundError: diffusers", "Run the pip install cell first (pip -q install diffusers)."],
+  ["CUDA out of memory", "Reduce the encode, decode or sampling chunk size; restart the runtime to free memory."],
+  ["Hugging Face download slow or rate-limited", "Retry. The 'unauthenticated requests' warning is normal and harmless."],
+  ["IndexError at t = 1000", "Arrays are 0-indexed with length 1000, so the last valid index is 999. The notebook maps t = k to index k − 1."],
+  ["GroupNorm error about channels", "Channel counts must be divisible by the number of groups (32). 64, 128, 192, 256, 384 and 512 all are."],
+  ["Images look like coloured noise after decoding", "You forgot to divide the latent by s = 0.18215 before decoding."],
+  ["TypeError: sqrtm() got an unexpected keyword argument 'disp'", "Newer SciPy removed that argument. The notebook calls sqrtm without it."],
+  ["Colab disconnected during training", "Reconnect, set LOAD_CHECKPOINT = True if the checkpoint was saved, and run all cells."],
+  ["Loss is NaN", "Learning rate too high or a bad input; with LR 2e-5 and gradient clipping this should not happen."],
+  ["Samples ignore the requested class", "Check that labels reach the model, that the null label is 10, and that w is above 0."]
+];
+function initConfusions(){
+  var host = document.getElementById("confusions");
+  CONF.forEach(function(c){ var d = el("details"); d.innerHTML = '<summary>'+c[0]+' <span class="small">vs</span> '+c[1]+'</summary><div class="dbody"><p>'+c[2]+'</p></div>'; host.appendChild(d); });
+  var h2 = document.getElementById("runErrors");
+  RUNERR.forEach(function(c){ var d = el("details"); d.innerHTML = '<summary><span class="mono" style="font-size:.85rem">'+c[0]+'</span></summary><div class="dbody"><p>'+c[1]+'</p></div>'; h2.appendChild(d); });
+}
+
+/* ---------------- glossary + tooltips ---------------- */
+var GLOSS = {
+  "dotted":["Dotted underline","A glossary word. Hover or tap it for a short definition."],
+  "activation":["Activation","A simple bend applied after a layer (here SiLU), so stacked layers can learn curved, complex rules."],
+  "alphabar":["ᾱ (alpha-bar)","The share of the original image signal left after t noise steps. Near 1 at the start, near 0 at t = 1000."],
+  "batch":["Batch","A group of examples processed together in one training step. 128 in your training."],
+  "beta":["β (beta) schedule","How much new noise each step adds. Linear from 0.0001 to 0.02 over 1,000 steps in your homework."],
+  "bottleneck":["Bottleneck","The smallest, most compressed level in the middle of the U-Net (4×4 here)."],
+  "channel":["Channel","One layer of an image: 1 for gray, 3 for RGB, 4 for the VAE latent."],
+  "checkpoint":["Checkpoint","A saved copy of the model's learned parameters, so you can reload instead of retraining."],
+  "classification":["Classification","Deciding which category an image belongs to."],
+  "cfg":["Classifier-free guidance","Running the model with and without the label, then exaggerating the difference to strengthen the requested class."],
+  "compression":["Compression","Storing the same information with fewer numbers."],
+  "conditioning":["Conditioning","Giving the model extra input that describes what to produce, such as a class label."],
+  "cross-attention":["Cross-attention","Attention where image positions look up information in a separate sequence, such as text tokens."],
+  "dataset":["Dataset","The collection of examples a model learns from."],
+  "ddpm":["DDPM","Denoising Diffusion Probabilistic Model: the standard 1,000-step diffusion method your sampler follows."],
+  "decoder":["Decoder","The half of the VAE that turns a latent back into an image."],
+  "diffusion":["Diffusion model","A model that learns to remove noise step by step, and so can turn pure noise into a new image."],
+  "downsampling":["Downsampling","Halving width and height to see a coarser, bigger-picture view."],
+  "ema":["EMA (exponential moving average)","A smoothed running average of the model's weights, used for generating cleaner samples."],
+  "embedding":["Embedding","A learned list of numbers that represents something like a class or a timestep."],
+  "encoder":["Encoder","The half of the VAE that compresses an image into a latent."],
+  "epoch":["Epoch","One full pass over the training data. You trained for 50."],
+  "fd":["Fréchet distance","Compares the statistics of real and generated images' features. Lower means more realistic and varied overall."],
+  "gaussian":["Gaussian noise","Random numbers from a bell curve centered at 0."],
+  "generation":["Generation","Producing a new image instead of describing an existing one."],
+  "gpu":["GPU","A processor that does thousands of calculations in parallel; essential for training neural networks."],
+  "grayscale":["Grayscale","An image with one brightness number per pixel."],
+  "groupnorm":["GroupNorm","Rescales numbers within each image over groups of channels so they have a standard average and spread."],
+  "guidance-scale":["Guidance scale (w)","How strongly classifier-free guidance pushes toward the label. w = 3 in the assignment."],
+  "label":["Label","The correct category of an example, as a number (0–9 here)."],
+  "latent":["Latent (representation)","A compact set of numbers that captures an image's important content; 4×16×16 here."],
+  "learning-rate":["Learning rate","How big each parameter adjustment is during training (0.00002 here)."],
+  "loss":["Loss","A number measuring how wrong the model's output is. Training makes it smaller."],
+  "mse":["MSE (mean squared error)","Average of the squared differences between two sets of numbers. 0 means identical."],
+  "neural-network":["Neural network","A function made of many layers of adjustable numbers that learns its rule from examples."],
+  "noise":["Noise","Random numbers with no pattern."],
+  "normalization":["Normalization","Rescaling values to a standard range, such as pixels to [−1, 1]."],
+  "null-label":["Null label","The special label (10) that means 'no class given', used for the unconditional prediction."],
+  "parameter":["Parameter","One adjustable number inside a model. The U-Net has 11.29 million."],
+  "pixel":["Pixel","One square of an image's grid, holding a brightness or color value."],
+  "psnr":["PSNR","Peak signal-to-noise ratio, another way to express reconstruction error. Higher is better; 38.7 dB is very good."],
+  "reconstruction":["Reconstruction","An image that has been encoded and decoded again, used to check the VAE."],
+  "residual":["Residual block","A block whose input is added to its output, so it only learns a correction."],
+  "rgb":["RGB","Color images with red, green and blue channels."],
+  "sampling":["Sampling","Generating new images by running the reverse diffusion loop."],
+  "scaling":["Scaling factor s","0.18215: multiplies VAE latents so their spread is closer to the noise's."],
+  "self-attention":["Self-attention","Every position compares itself with every other position in the same image and borrows relevant information."],
+  "silu":["SiLU","The smooth activation x × sigmoid(x)."],
+  "sinusoidal":["Sinusoidal embedding","Encoding a number as many sine and cosine waves of different speeds."],
+  "skip":["Skip connection","A shortcut that carries detailed features from the U-Net's down path to its up path."],
+  "stable-diffusion":["Stable Diffusion","A text-to-image latent diffusion model: VAE + U-Net + text encoder with cross-attention."],
+  "tensor":["Tensor","A block of numbers with several directions, described by its shape, e.g. [B, C, H, W]."],
+  "timestep":["Timestep","A noise level from 0 (clean) to 1000 (pure noise)."],
+  "training":["Training","Repeatedly showing examples, measuring the error and adjusting parameters to reduce it."],
+  "unet":["U-Net","A network that shrinks its input to understand it and grows it back to full size, with skip connections."],
+  "upsampling":["Upsampling","Doubling width and height to recover a detailed view."],
+  "vae":["VAE (Variational Autoencoder)","An encoder–decoder pair that compresses images into a smooth latent space and rebuilds them."]
+};
+function initGlossary(){
+  var dl = document.getElementById("glossary"), keys = Object.keys(GLOSS).filter(function(k){return k!=="dotted";}).sort(function(a,b){ return GLOSS[a][0].localeCompare(GLOSS[b][0]); });
+  keys.forEach(function(k){ var d = el("div",{class:"gl-item","data-k":(GLOSS[k][0]+" "+GLOSS[k][1]).toLowerCase()}); d.innerHTML = "<dt>"+GLOSS[k][0]+"</dt><dd>"+GLOSS[k][1]+"</dd>"; dl.appendChild(d); });
+  document.getElementById("glSearch").addEventListener("input", function(){ var q = this.value.trim().toLowerCase(); dl.querySelectorAll(".gl-item").forEach(function(d){ d.hidden = q && d.getAttribute("data-k").indexOf(q)<0; }); });
+  var tip = document.getElementById("tip");
+  function showTip(t){ var g = GLOSS[t.getAttribute("data-g")]; if(!g) return; tip.innerHTML = "<b>"+g[0]+"</b>"+g[1]; tip.hidden = false; var r = t.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight; var x = Math.min(Math.max(8, r.left + r.width/2 - tw/2), window.innerWidth - tw - 8), y = r.top - th - 8; if(y < 60) y = r.bottom + 8; tip.style.left = x+"px"; tip.style.top = y+"px"; }
+  function hideTip(){ tip.hidden = true; }
+  document.querySelectorAll(".t[data-g]").forEach(function(t){ t.setAttribute("tabindex","0"); t.addEventListener("mouseenter", function(){ showTip(t); }); t.addEventListener("mouseleave", hideTip); t.addEventListener("focus", function(){ showTip(t); }); t.addEventListener("blur", hideTip); });
+  window.addEventListener("scroll", hideTip, {passive:true});
+}
+
+/* ---------------- quiz ---------------- */
+var QUIZ = [
+  ["What is the shape of one FashionMNIST image after preprocessing, and why 3 channels?", "3 × 128 × 128. The gray image is copied into R, G and B because the Stable Diffusion VAE expects color input."],
+  ["Why does 128×128 become 16×16 in the latent?", "The VAE encoder halves width and height three times: a factor of 8 per side."],
+  ["What does the scaling factor s = 0.18215 do?", "It shrinks latents to roughly the same spread as the diffusion noise. Multiply after encoding; divide before decoding."],
+  ["What is ᾱ_t in plain English?", "The share of the original image signal still present after t noise steps."],
+  ["Write the forward diffusion formula and explain each part.", "z_t = √ᾱ_t · z₀ + √(1−ᾱ_t) · ε: a weighted blend of the clean latent and fresh Gaussian noise. As t grows, the image weight shrinks and the noise weight grows."],
+  ["Why can training jump directly to any timestep?", "Many small Gaussian steps combine into one Gaussian, so z_t can be computed from z₀ in one line."],
+  ["What does the U-Net take in and give out?", "In: noisy latent z_t (4×16×16), timestep t, class label (or null). Out: predicted noise ε̂ with shape 4×16×16."],
+  ["Why is the timestep given to the U-Net?", "One network handles all noise levels; it must know how noisy the input is to decide how much and what kind of noise to remove."],
+  ["What are skip connections for?", "Carrying fine details from the down path to the up path so they survive the bottleneck."],
+  ["Why are labels dropped 10% of the time during training?", "So the same model learns the unconditional prediction (null label) that classifier-free guidance needs."],
+  ["Write the CFG formula and say what w = 3 means.", "ε̂ = (1 + w)·ε_cond − w·ε_uncond. The difference between the conditional and unconditional prediction is added 3 extra times on top of the conditional one."],
+  ["What happens when w is too high?", "Images become stereotyped and less varied, with exaggerated contrast and eventually artifacts. In your run, realism (FD) was best at w = 1."],
+  ["Why is the true noise known in training but not in sampling?", "In training we add the noise ourselves to a real image. In sampling there is no real image, only the random start, so the model's prediction is the only guide."],
+  ["Why is latent diffusion cheaper than pixel diffusion?", "The U-Net runs 1,000 (or 2,000 with guidance) times per image; doing that on 1,024 numbers instead of 49,152 is far cheaper, and the decoder runs only once."],
+  ["Why measure the resize round-trip error separately?", "To separate the error caused by resizing (0.00256) from the error the VAE adds (≈0.0003). Otherwise you would blame the VAE for the resize."],
+  ["How would you turn this into text-to-image?", "Replace the label embedding with a text encoder and add cross-attention so image positions attend to the text tokens; use the empty prompt as the null condition."]
+];
+function initQuiz(){
+  var host = document.getElementById("quiz");
+  QUIZ.forEach(function(q,i){ var d = el("details"); d.innerHTML = '<summary><span class="mono" style="color:var(--muted)">Q'+(i+1)+'</span> '+q[0]+'</summary><div class="dbody"><p>'+q[1]+'</p></div>'; host.appendChild(d); });
+}
+
+/* ---------------- interview ---------------- */
+var FIVE = [
+  ["1 · The problem", "Generate new FashionMNIST images of a requested class, using the latent diffusion approach behind Stable Diffusion. Diffusion gives high quality but is slow because the network runs 1,000 times per image."],
+  ["2 · Compression", "A pretrained, frozen SD VAE turns 3×128×128 images into 4×16×16 latents, 48× smaller. I resized from 28 to 128 so the latent would be 16×16. Reconstruction was nearly perfect: PSNR 38.7 dB, and most error against the original came from resizing, not the VAE."],
+  ["3 · Forward process", "Linear β from 1e-4 to 0.02 over 1,000 steps. The closed form z_t = √ᾱ·z₀ + √(1−ᾱ)·ε lets training pick any timestep directly."],
+  ["4 · The model", "A U-Net with 64/128/256 channels at 16/8/4 resolution, residual blocks with GroupNorm and SiLU, self-attention at 16×16 and in the bottleneck, skip connections, a sinusoidal time embedding, and an 11-row label embedding added to it. 11.29 M parameters."],
+  ["5 · Training", "Predict the noise with an MSE loss, dropping labels 10% of the time. 50 epochs at LR 2e-5, batch 128, with EMA weights: 23,450 updates in 17.3 minutes on an A100. Test loss fell from 1.0 to 0.0958."],
+  ["6 · Sampling", "1,000 DDPM steps from pure noise. At each step the U-Net runs with and without the label, combined with classifier-free guidance at w = 3, then the VAE decodes."],
+  ["7 · Results", "At w = 3 all 1,000 evaluation samples were classified as their requested class, above the 92.2% for real images. A sweep over w showed the fidelity-diversity trade-off: variety fell as w rose, and overall realism (Fréchet distance) was best at w = 1."],
+  ["8 · What I learned", "Latent diffusion moves the expensive work into a small space. The standard scaling factor did not give unit variance on this data (1.27). The unconditional model was weakest because it saw the null label only 10% of the time. Next steps: tune the scaling, train longer, try DDIM for faster sampling."]
+];
+function initInterview(){
+  var host = document.getElementById("fiveMin");
+  host.appendChild(el("p",{class:"small"},'Talk through these eight cards in order, about 30–40 seconds each. <span class="badge b-real">Numbers from your run</span>'));
+  FIVE.forEach(function(f){ host.appendChild(el("div",{class:"card"}, "<h3>"+f[0]+"</h3><p>"+f[1]+"</p>")); });
+  var svg = document.getElementById("sysSvg");
+  function box(x,y,w,h,t,sub,kind){ var fill = kind==="n" ? "var(--noise-soft)" : kind==="a" ? "var(--accent-soft)" : kind==="r" ? "var(--real-soft)" : "var(--surface)"; var st = kind==="n" ? "var(--noise)" : kind==="a" ? "var(--accent)" : kind==="r" ? "var(--real)" : "var(--line)"; return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="8" fill="'+fill+'" stroke="'+st+'" stroke-width="1.5"/><text x="'+(x+w/2)+'" y="'+(y+h/2-(sub?3:-4))+'" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">'+t+'</text>'+(sub?'<text x="'+(x+w/2)+'" y="'+(y+h/2+13)+'" text-anchor="middle" font-size="10" fill="var(--muted)">'+sub+'</text>':''); }
+  function ar(x1,y1,x2,y2){ return '<line x1="'+x1+'" y1="'+y1+'" x2="'+(x2-6)+'" y2="'+y2+'" stroke="var(--muted)" stroke-width="1.5"/><path d="M'+x2+' '+y2+' l-8 -4 v8 z" fill="var(--muted)"/>'; }
+  var h = '<text x="10" y="22" font-size="12" font-weight="700" fill="var(--accent)">TRAINING</text>';
+  h += box(10,34,110,50,"FashionMNIST","28×28 + label") + ar(120,59,140,59) + box(140,34,110,50,"Preprocess","3×128×128") + ar(250,59,270,59) + box(270,34,110,50,"VAE encoder","× s → 4×16×16","a") + ar(380,59,400,59) + box(400,34,110,50,"Add noise","random t, ε","n") + ar(510,59,530,59) + box(530,34,100,50,"U-Net","ε̂","r") + ar(630,59,650,59) + box(650,34,100,50,"MSE(ε̂, ε)","update U-Net");
+  h += '<text x="10" y="138" font-size="12" font-weight="700" fill="var(--noise)">GENERATION</text>';
+  h += box(10,150,110,50,"Pure noise","64×4×16×16","n") + ar(120,175,140,175) + box(140,150,170,50,"U-Net × 2","label and null label","r") + ar(310,175,330,175) + box(330,150,130,50,"Guidance w = 3","(1+w)ε_c − wε_u") + ar(460,175,480,175) + box(480,150,110,50,"Remove noise","t → t − 1") + ar(590,175,610,175) + box(610,150,140,50,"VAE decoder","÷ s → 3×128×128","a");
+  h += '<path d="M535 200 C 535 240, 225 240, 225 205" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="380" y="248" text-anchor="middle" font-size="11" fill="var(--muted)">repeat 1,000 times (t = 999 … 0)</text>';
+  h += ar(680,200,680,262) + box(600,262,150,50,"8×8 grid","labels 0–9 repeated");
+  h += '<text x="10" y="300" font-size="11" fill="var(--muted)">The same trained U-Net is used in both paths. VAE: frozen. U-Net: trained.</text>';
+  svg.innerHTML = h;
+
+  var REQ = [
+    ["Load pretrained VAE (sd-vae-ft-mse)","VAE, encoder, decoder","Part 1 · VAE"],
+    ["Encode FashionMNIST into latents","Latent representation, caching","Part 1 · latent cache"],
+    ["Scale latents with s = 0.18215","Latent scaling","Part 1"],
+    ["Reconstruction MSE vs original inputs","Reconstruction, MSE, resize round trip","Part 1 · reconstruction check"],
+    ["Forward process q(z_t | z₀), T = 1000, linear β","Forward diffusion, β, ᾱ","Part 2"],
+    ["Noise injection + decoded z_t at t ∈ {0, 200, 500, 800, 1000}","Timesteps, closed-form jump","Part 2 · figure"],
+    ["U-Net on latents, base 64, multipliers (1, 2, 4)","U-Net, downsampling, upsampling","Part 3"],
+    ["Sinusoidal time embedding + MLP","Time information","Part 3"],
+    ["Residual blocks + GroupNorm + SiLU","Building blocks","Part 3"],
+    ["Self-attention at 16×16 + bottleneck","Self-attention, bottleneck","Part 3"],
+    ["Down/upsampling and skip connections","Skip connections","Part 3"],
+    ["Label embeddings (10 + null), combined with time","Conditioning, label embedding","Part 3"],
+    ["Drop labels with p = 0.1","Classifier-free guidance training","Part 3 · Part 4"],
+    ["50 epochs, LR 2e-5, predict noise","Training","Part 4"],
+    ["Conditional + unconditional predictions, (1+w)ε_c − wε_u, w = 3","Classifier-free guidance","Part 5"],
+    ["64-image grid, labels 0–9 repeated","Sampling, the 8×8 grid","Part 5"],
+    ["Cross-attention conditioning (introduction)","Additive vs cross-attention","Part 3 note"]
+  ];
+  document.getElementById("reqTable").innerHTML = "<tr><th>Requirement</th><th>Concept to understand</th><th>Notebook section</th></tr>" + REQ.map(function(r){ return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td></tr>"; }).join("");
+
+  var RUN = [
+    ["Select a GPU runtime (A100 if available)","Runtime → Change runtime type"],
+    ["Upload or open the notebook in Colab",""],
+    ["Run the pip install cell first","installs diffusers"],
+    ["Check the setup cell prints device: cuda and the GPU name",""],
+    ["Confirm LOAD_CHECKPOINT is False for a fresh run","True only to skip training"],
+    ["Use Run all; do not run cells out of order",""],
+    ["Watch the training cell print 50 epoch lines",""],
+    ["Wait for the final zip cell to finish",""],
+    ["Download the executed notebook (File → Download → .ipynb)",""],
+    ["Download hw9_outputs.zip and, optionally, the checkpoint",""]
+  ];
+  var VER = [
+    ["VAE latent shape is (1, 4, 16, 16)","compression 48x"],
+    ["Reconstruction MSE (gray, 128×128) is about 0.00015; PSNR about 38.7 dB",""],
+    ["Reconstruction vs original 28×28 is about 0.00285, resize alone about 0.00256",""],
+    ["Label drop rate is close to 0.10","your run: 0.1013"],
+    ["Loss before training is about 1.0","zero-initialized output layer"],
+    ["Training loss falls steadily with no NaN; final test loss about 0.096",""],
+    ["Final grid latents have spread close to 1.27","your run: 1.267"],
+    ["Every image in the 8×8 grid matches its title",""],
+    ["Classifier accuracy on real test images about 92%","your run: 0.9198"],
+    ["Label accuracy rises with w (84% → 97.5% → 100%)",""],
+    ["All 14 figures and metrics.json exist in outputs/",""]
+  ];
+  function cl(id, items, key){ var host = document.getElementById(id), st = load(key, {}); items.forEach(function(it,i){ var lab = el("label"); var cb = el("input",{type:"checkbox",id:key+"-"+i}); cb.checked = !!st[i]; cb.addEventListener("change", function(){ st[i] = cb.checked; save(key, st); }); lab.appendChild(cb); lab.appendChild(el("span",null, it[0] + (it[1] ? "<small>"+it[1]+"</small>" : ""))); host.appendChild(lab); }); }
+  cl("runCL", RUN, "ldp-run"); cl("verCL", VER, "ldp-ver");
+}
+
+/* ---------------- boot ---------------- */
+buildRail(); buildDash(); buildFooters();
+initSteppers(); initChecks(); initTabs("pipeTabs"); initTabs("ivTabs");
+document.querySelectorAll("canvas[data-kind]").forEach(renderTagged);
+initPixelExplorer(); initRGB(); initClassRow(); initNN(); initBell();
+initVAELab(); initDots(); initForward(); initAbarChart();
+initReverse("rev","revKinds","sneaker"); initReverse("smp","smpKinds","bag");
+initUNet(); initBlocks(); initEmbTable(); initDropRow(); initCFG();
+initTrainWalk(); initLossChart(); initGridLabels();
+initPipe(); initExec(); initDecisions(); initShapes(); initConfusions();
+initGlossary(); initQuiz(); initInterview();
+refreshProgress();
+show(location.hash.slice(1) || "start");
+})();
+</script>
+
+</body></html>
